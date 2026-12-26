@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>تشخيص</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#F5FAF9;margin:0;padding:16px;direction:rtl}
+h1{font-size:18px;color:#22A89B;margin:0 0 12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 3px 12px rgba(58,26,80,.08)}
+.k{font-size:13px;color:#6A8885;margin-bottom:4px}.v{font-size:15px;font-weight:700;color:#1B3331;word-break:break-all;direction:ltr;text-align:left}
+.ok{color:#1E9E5B}.bad{color:#C0392B}</style></head><body>
+<h1>تشخيص الحساب</h1><div id="out"><div class="card">بيتحمّل…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient('https://uiufzbuwqdhmfpjizawl.supabase.co','sb_publishable_6du9X6_wwgZVbXuJs7Lizg_QibLJIJH');
+function row(k,v,cls){return '<div class="card"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>';}
+(async function(){
+ var o='';
+ try{
+  var r=await sb.auth.getSession(); var s=r.data&&r.data.session;
+  o+=row('اللينك','<span dir="ltr">'+location.host+'</span>');
+  if(!s){ o+='<div class="card"><div class="k">الحالة</div><div class="v bad">مش داخل — مفيش جلسة على الدومين ده</div></div>'; document.getElementById('out').innerHTML=o; return; }
+  o+=row('الإيميل (اسم الدخول)',s.user.email,'ok');
+  var m=s.user.user_metadata||{};
+  o+=row('الرقم في الملف',m.phone||'(فاضي)');
+  o+=row('الاسم',m.full_name||'(فاضي)');
+  o+=row('معرّف المستخدم',s.user.id);
+  var a=await sb.rpc('am_i_admin');
+  o+=row('أدمن؟',(a.error?('خطأ: '+a.error.message):String(a.data)),(a.data?'ok':'bad'));
+  var t=await sb.rpc('my_subscription');
+  o+=row('الاشتراك',t.error?('خطأ: '+t.error.message):JSON.stringify(t.data));
+  var p=await sb.from('payment_proofs').select('id,status,created_at').order('created_at',{ascending:false}).limit(3);
+  o+=row('طلبات الدفع',p.error?('خطأ: '+p.error.message):(p.data||[]).map(function(x){return x.status+' '+x.created_at}).join(' | ')||'مفيش');
+ }catch(e){ o+=row('خطأ',e.message); }
+ document.getElementById('out').innerHTML=o;
+})();
+</script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Taj;src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300}
+@font-face{font-family:Taj;src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:430px;height:932px;overflow:hidden;background:#22A89B}
+#sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#22A89B}
+.tile{width:168px;height:168px;border-radius:39px;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.28);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.tile img{width:74%;height:74%;object-fit:contain;display:block}
+.name{position:relative;margin-top:40px;font-family:Taj,sans-serif;font-weight:300;font-size:40px;line-height:1.2;color:#fff;white-space:nowrap}
+.name .base{position:absolute;inset:0;color:#82E8DE;z-index:0}
+.name #wh{position:relative;z-index:1;-webkit-mask-image:linear-gradient(to left,#000 0%,#000 0%,transparent 0%);mask-image:linear-gradient(to left,#000 0%,#000 0%,transparent 0%)}
+.ring{width:36px;height:36px;border-radius:50%;margin-top:40px;border:3.4px solid rgba(255,255,255,.22);border-top-color:#fff}
+</style></head><body>
+<div id="sp">
+  <div class="tile" id="tile"><img id="ic" src="icons/app-icon-512-v6.png"></div>
+  <div class="name"><span class="base" id="base">مرشد المعلم</span><span id="wh">مرشد المعلم</span></div>
+  <div class="ring" id="ring"></div>
+</div>
+<script>
+var DUR=7.0;
+function ease(t){return t<0?0:t>1?1:t*t*(3-2*t);}
+window.render=function(t){
+  // icon: fade+scale in 0 -> .7s
+  var k=ease(Math.min(1,t/0.7));
+  var tile=document.getElementById('tile');
+  tile.style.opacity=(0.15+0.85*k).toFixed(3);
+  tile.style.transform='scale('+(0.92+0.08*k).toFixed(3)+')';
+  // word: base faint purple -> white gradually from .8s to 5.6s
+  var el=document.getElementById('wh');
+  var N=(window.__B&&window.__B.length)||8;
+  var k=Math.min(N,Math.floor(t/7*N));
+  var BW=window.__BW||el.getBoundingClientRect().width, B=window.__B||[];
+  var left = k<=0 ? BW : (B[k-1]!==undefined?B[k-1]:Math.round(BW*0.9));
+  el.style.webkitMaskImage='none'; el.style.maskImage='none';
+  el.style.clipPath='inset(0 0 0 '+left.toFixed(1)+'px)';
+  // ring: appears with word, brightens, spins
+  var r=ease(Math.min(1,Math.max(0,(t-0.8)/3.2)));
+  var ring=document.getElementById('ring');
+  ring.style.opacity=(0.25+0.75*r).toFixed(3);
+  ring.style.borderColor='rgba(255,255,255,'+(0.12+0.26*r).toFixed(3)+')';
+  ring.style.borderTopColor='rgba(255,255,255,'+(0.35+0.65*r).toFixed(3)+')';
+  ring.style.transform='rotate('+((t*327)%360).toFixed(1)+'deg)';
+};
+(function(){
+  var el=document.getElementById('wh'), node=el.firstChild, txt=node.textContent||'';
+  var allq=[];
+  for(var q=0;q<txt.length;q++){ if(!/\s/.test(txt.charAt(q))) allq.push(q); }
+  var order=allq.slice(0,Math.max(1,allq.length-1));
+  var BW=el.getBoundingClientRect().width, base=el.getBoundingClientRect().left, arr=[];
+  var r=document.createRange();
+  for(var i=0;i<order.length;i++){ r.setStart(node,order[i]); r.setEnd(node,order[i]+1); arr.push(Math.max(0,Math.round(r.getBoundingClientRect().left-base))); }
+  window.__B=arr; window.__BW=BW; window.__N=arr.length;
+})();
+render(0);
+</script>
+</body></html>

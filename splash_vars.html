@@ -1,0 +1,26 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Taj;src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:430px;height:932px;overflow:hidden;background:#22A89B}
+#sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#22A89B}
+.tile{border-radius:46px;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.28);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.tile img{width:74%;height:74%;object-fit:contain;display:block}
+.name{position:relative;margin-top:40px;font-family:Taj,sans-serif;font-weight:300;line-height:1.2;white-space:nowrap}
+.name .base{position:absolute;inset:0;color:#82E8DE;z-index:0}
+.name #wh{position:relative;z-index:1;color:#fff}
+.ring{width:36px;height:36px;border-radius:50%;margin-top:40px;border:3.4px solid rgba(255,255,255,.30);border-top-color:#fff}
+</style></head><body>
+<div id="sp">
+  <div class="tile" id="tile"><img src="icons/app-icon-512-v6.png"></div>
+  <div class="name"><span class="base">مرشد المعلم</span><span id="wh">مرشد المعلم</span></div>
+  <div class="ring"></div>
+</div>
+<script>
+var q=new URLSearchParams(location.search);
+var TS=+(q.get('tile')||196), FS=+(q.get('fs')||44), RT=+(q.get('r')||46), MT=+(q.get('mt')||40);
+var tile=document.getElementById('tile');
+tile.style.width=TS+'px'; tile.style.height=TS+'px'; tile.style.borderRadius=Math.round(TS*RT/196)+'px';
+var nm=document.querySelector('.name'); nm.style.fontSize=FS+'px'; nm.style.marginTop=MT+'px';
+</script>
+</body></html>

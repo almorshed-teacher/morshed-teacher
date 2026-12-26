@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>درس ١ — إزاي تتعمل الشاشة</title>
+<style>
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'TajawalApp',system-ui,sans-serif;background:#F2F8F7;color:#123;padding-bottom:40px}
+.top{background:linear-gradient(135deg,#00A99D,#00867c);padding:22px 18px 26px;color:#fff;border-radius:0 0 24px 24px}
+.top h1{font-size:21px;font-weight:700}
+.top p{font-size:13px;opacity:.88;margin-top:5px;font-weight:300}
+.wrap{padding:16px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;border:1.5px solid #E6EFEE}
+.num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#F4B522;color:#3a2c00;font-weight:700;font-size:13px;align-items:center;justify-content:center;margin-left:8px;vertical-align:middle}
+.h{font-size:17px;font-weight:700;color:#0B3B38;display:flex;align-items:center;margin-bottom:6px}
+.sub{font-size:13.5px;color:#6B7C80;line-height:1.65;margin-bottom:12px;font-weight:300}
+pre{background:#0F2E2B;color:#D8F3EE;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.75;overflow-x:auto;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace}
+pre .t{color:#7FD8CB}
+pre .a{color:#F4B522}
+pre .s{color:#BFE6A0}
+.demo{border:1.5px dashed #9FD9D3;border-radius:12px;padding:14px;margin-top:10px;background:#F7FCFB;text-align:center}
+.demo button{border:none;border-radius:12px;padding:12px 22px;font-family:inherit;font-size:14.5px;font-weight:700;background:#00A99D;color:#fff;cursor:pointer}
+.res{font-size:13px;color:#00867C;font-weight:700;margin-top:10px;min-height:18px}
+.foot{font-size:12.5px;color:#8B9AA0;text-align:center;margin-top:6px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>درس ١ — إزاي الشاشة بتتعمل</h1>
+  <p>كل شاشة في التطبيق = تلات حاجات بس</p>
+</div>
+<div class="wrap">
+
+  <div class="card">
+    <div class="h"><span class="num">١</span>الهيكل — HTML</div>
+    <div class="sub">ده اللي بيقول: فيه عنوان، وفيه زرار، وفيه كلام. من غير شكل ولا ألوان.</div>
+<pre>&lt;<span class="t">h1</span>&gt;مرشد المعلم&lt;/<span class="t">h1</span>&gt;
+&lt;<span class="t">button</span>&gt;ارفع الملف&lt;/<span class="t">button</span>&gt;</pre>
+  </div>
+
+  <div class="card">
+    <div class="h"><span class="num">٢</span>الشكل — CSS</div>
+    <div class="sub">ده اللي بيلوّن ويقرّب ويبعّد. غيّر اللون هنا، والشكل بيتغيّر.</div>
+<pre><span class="s">button</span> {
+  <span class="a">background</span>: <span class="s">#00A99D</span>;
+  <span class="a">color</span>: <span class="s">white</span>;
+  <span class="a">border-radius</span>: <span class="s">12px</span>;
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="h"><span class="num">٣</span>الحركة — JavaScript</div>
+    <div class="sub">ده اللي بيخلّي الزرار يعمل حاجة لما تدوس عليه. دوس وجرّب:</div>
+<pre><span class="s">button</span>.<span class="a">onclick</span> = () =&gt; {
+  alert(<span class="s">'تم الرفع'</span>);
+};</pre>
+    <div class="demo">
+      <button id="b">ارفع الملف</button>
+      <div class="res" id="r"></div>
+    </div>
+  </div>
+
+  <div class="foot">الشاشة اللي بعتهالك قبل كده = التلاتة دول مع بعض.<br>HTML يحط الأزرار، CSS يلوّنها، JavaScript تخليها تشتغل.</div>
+</div>
+<script>
+document.getElementById('b').onclick=function(){
+  document.getElementById('r').textContent='تم الرفع ✓ (دي JavaScript)';
+};
+</script>
+</body>
+</html>
