@@ -826,7 +826,7 @@ body.term2 .tile{background:radial-gradient(120% 120% at 20% 6%,rgba(255,255,255
 .go{width:30px;height:30px;border-radius:50%;background:#EDEDED;display:grid;place-items:center;flex:0 0 auto}
 .go svg{width:15px;height:15px;stroke:#0E2E36;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
-.card .name{color:#22A89B;font-weight:800}
+.card .name{color:#0E2E36;font-weight:800}
 .gcard{background:#EFE5D3;border:1px solid #E1D4BE;border-radius:26px;box-shadow:0 6px 16px rgba(14,46,54,.07);padding:12px 10px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:134px;justify-content:center;cursor:pointer;transition:transform .12s;font-family:inherit}
 .gcard:active{transform:scale(.97)}
 .gtile{width:auto;height:auto;min-width:0;border-radius:0;background:none !important;display:grid;place-items:center;color:#0E2E36;font-size:52px;font-weight:800;line-height:.95;letter-spacing:-1px;text-shadow:none;padding:0}
@@ -2705,7 +2705,7 @@ SC.grades=function(){
 SC.sections=function(){
  var s=SUBS[S.sub];
  return '<div class="shead">'+hero(isEng()?EN_SUB:s.n,subline())+
- '<div class="terms"><button class="term'+(S.term===1?' on':'')+'" data-term="1">'+tname(1)+'</button><button class="term'+(S.term===2?' on':'')+'" data-term="2">'+tname(2)+'</button></div></div>'+wrapOpen+
+ '</div>'+wrapOpen+
  (function(){
   var cc=card({t:L('عمل شهادة تقدير','Make a Certificate'),s:L('شهادة تقدير جاهزة للطالب','A ready-made student certificate'),icon:I.award,attrs:' data-go="cert"'});
   var pkt=null;
@@ -2907,6 +2907,9 @@ try{var _q=new URLSearchParams(location.search);
  if(_q.get('go')==='msgs'){stack=[{n:'stage'},{n:'msgs'}];}
  if(_q.get('go')==='dm'){var _w=_q.get('who')||'';if(_w){try{clubDM=decodeURIComponent(_w);}catch(e){clubDM=_w;}stack=[{n:'stage'},{n:'dm'}];}}
 }catch(e){}
+var EMPTYV={dist:1,perf:1,assess:1,cert:1,radio:1,holidays:1};
+var EMPTYL={dist:['توزيعة المنهج','Curriculum Distribution'],perf:['الأداءات اليومية','Daily Performance'],assess:['التقييم الأسبوعي','Weekly Assessment'],cert:['عمل شهادة تقدير','Make a Certificate'],radio:['الإذاعة المدرسية','School Broadcast'],holidays:['الإجازات والعطلات الرسمية','Official Holidays']};
+function EMPTYVIEW(n){var a=EMPTYL[n]||['',''];return '<div class="shead">'+hero(L(a[0],a[1]),subline())+'</div><div class="wrap"></div>';}
 function render(){
  try{localStorage.setItem('mr_sub',String(S.sub));}catch(e){}
  var cur=stack[stack.length-1];
@@ -2915,7 +2918,7 @@ function render(){
  document.body.classList.toggle('term2',S.term===2);
  document.body.classList.remove('dim1','dim2','dim3');
  if(S.read)document.body.classList.add('dim3');
- try{view.innerHTML=SC[cur.n]();}catch(e){view.innerHTML='<div class="wrap"><div class="secrow"><b>خطأ</b></div></div>';console.error(e);}
+ try{view.innerHTML=(EMPTYV[cur.n]?EMPTYVIEW(cur.n):SC[cur.n]());}catch(e){view.innerHTML='<div class="wrap"><div class="secrow"><b>خطأ</b></div></div>';console.error(e);}
  view.scrollTop=0;
  try{view.classList.toggle('lock',cur.n==='stage');}catch(e){}
  var bk=view.querySelector('.back');if(bk)bk.classList.toggle('off',stack.length<2);
@@ -3719,16 +3722,16 @@ try{window.__CI=((location.search.match(/[?&]ci=([123])/)||[])[1])||'1';}catch(e
   }catch(e){}
 })();
 </script>
-<style id="v8pal">
-html body .tile{background:#F4B522!important;box-shadow:0 5px 12px rgba(200,140,20,.22)!important}
-html body .tile svg{stroke:#fff!important}
-html body .tile *{stroke:#fff!important}
-html body .card{background:#E1F4F0!important;border:1px solid #CFEAE4!important;box-shadow:0 6px 14px rgba(0,120,110,.06)!important}
-html body .card .name{color:#123B3F!important}
-</style>
 <style id="morningsec">
 html body .shead + .wrap .card{background:radial-gradient(120% 90% at 78% 6%,rgba(255,255,255,.85),rgba(255,255,255,0) 55%),linear-gradient(320deg,#EAF9F7 0%,#D5F1EC 45%,#C0E7E0 100%)!important;border:1px solid rgba(34,168,155,.18)!important}
 html body .shead + .wrap .card .name{color:#0E2E36!important}
+html body .shead + .wrap .card .tile{background:#F4B522!important;box-shadow:0 4px 10px rgba(244,181,34,.28)!important}
+html body .shead + .wrap .card .tile svg{stroke:#fff!important}
+html body .shead + .wrap .card .tile span{color:#fff!important}
+html body .shead .hero{padding-bottom:58px!important}
+html body .shead .htitle{background:transparent!important;margin-top:-56px!important;padding:0 16px 4px!important;text-align:center!important;position:relative!important;z-index:3!important}
+html body .shead .htitle h1{color:#FFFFFF!important;font-size:19px!important;text-shadow:none!important}
+html body .shead .htitle .sub{color:rgba(255,255,255,.92)!important;opacity:1!important;text-shadow:none!important}
 </style>
 <style id="dmfix">
 html body .clubview.clean{display:flex!important;flex-direction:column!important;min-height:100%!important}
