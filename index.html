@@ -2417,9 +2417,16 @@ SC.grades=function(){
  }
  return hero(s.n,'المرحلة '+STAGE()+'ة · اختر الصف')+wrapOpen+'<div class="grid">'+h+'</div>'+wrapClose;
 };
+var ALLV=0;
+document.addEventListener('click',function(e){
+ var el=e.target&&e.target.closest?e.target.closest('.nh-allcell,.nh-sec a[data-go="sections"],[data-go^="grades"],[data-go="subjects"]'):null;
+ if(!el)return;
+ var isAll=el.classList.contains('nh-allcell')||(el.matches&&el.matches('.nh-sec a[data-go="sections"]'));
+ ALLV=isAll?1:0;
+},true);
 var _SECS=function(){
  var a=SECS.slice();
- if(S.sub===0)a.splice(a.length-1,0,{k:'radio',n:'الإذاعة المدرسية',e:'School Broadcast',ic:'spk'});
+ if(ALLV)a.splice(a.length-1,0,{k:'radio',n:'الإذاعة المدرسية',e:'School Broadcast',ic:'spk'});
  return a;
 };
 SC.sections=function(){
@@ -2699,9 +2706,17 @@ SC.sections=function(){
  var s=SUBS[S.sub];
  return '<div class="shead">'+hero(isEng()?EN_SUB:s.n,subline())+
  '<div class="terms"><button class="term'+(S.term===1?' on':'')+'" data-term="1">'+tname(1)+'</button><button class="term'+(S.term===2?' on':'')+'" data-term="2">'+tname(2)+'</button></div></div>'+wrapOpen+
- _SECS().map(function(x){return card({t:L(x.n,x.e),icon:I[x.ic],attrs:' data-go="'+x.k+'"'});}).join('')+
- card({t:L('عمل شهادة تقدير','Make a Certificate'),s:L('شهادة تقدير جاهزة للطالب','A ready-made student certificate'),icon:I.award,attrs:' data-go="cert"'})+
- card({t:L('الإجازات والعطلات الرسمية','Official Holidays'),s:L('العام الدراسي ٢٠٢٦ / ٢٠٢٧','Academic Year 2027 / 2028'),icon:I.calStar,attrs:' data-go="holidays"'})+
+ (function(){
+  var cc=card({t:L('عمل شهادة تقدير','Make a Certificate'),s:L('شهادة تقدير جاهزة للطالب','A ready-made student certificate'),icon:I.award,attrs:' data-go="cert"'});
+  var pkt=null;
+  var rows=_SECS().filter(function(x){if(x.k==='packet'){pkt=x;return false;}return true;}).map(function(x){
+   var c=card({t:L(x.n,x.e),icon:I[x.ic],attrs:' data-go="'+x.k+'"'});
+   return (ALLV&&x.k==='radio')?(cc+c):c;
+  }).join('');
+  return rows+
+   card({t:L('الإجازات والعطلات الرسمية','Official Holidays'),s:L('العام الدراسي ٢٠٢٦ / ٢٠٢٧','Academic Year 2027 / 2028'),icon:I.calStar,attrs:' data-go="holidays"'})+
+   (pkt?card({t:L(pkt.n,pkt.e),icon:I[pkt.ic],attrs:' data-go="packet"'}):'');
+ })()+
  wrapClose;
 };
 SC.dist=function(){
@@ -2917,8 +2932,8 @@ function renderTabs(cur){
   '<div class="msh"><b>'+T('المزيد','More')+'</b><i>'+T('كل أدوات المعلم المشتركة','All shared teacher tools')+'</i></div>'+
   '<div class="mslist">'+
    '<button class="msrow" data-go="cert"><span class="msic">'+I.award+'</span><span class="mslb">'+T('شهادة تقدير','Certificate')+'</span><span class="msgo">'+I.chevL+'</span></button>'+
-   '<button class="msrow" data-go="holidays"><span class="msic">'+I.calStar+'</span><span class="mslb">'+T('الإجازات والعطلات الرسمية','Official holidays')+'</span><span class="msgo">'+I.chevL+'</span></button>'+
    '<button class="msrow" data-go="radio"><span class="msic">'+I.spk+'</span><span class="mslb">الإذاعة المدرسية</span><span class="msgo">'+I.chevL+'</span></button>'+
+   '<button class="msrow" data-go="holidays"><span class="msic">'+I.calStar+'</span><span class="mslb">'+T('الإجازات والعطلات الرسمية','Official holidays')+'</span><span class="msgo">'+I.chevL+'</span></button>'+
    '<button class="msrow" data-go="packet"><span class="msic">'+I.doc+'</span><span class="mslb">'+T('ملزمة المرشد','Morshed booklet')+'</span><span class="msgo">'+I.chevL+'</span></button>'+
    '<button class="msrow" data-go="club"><span class="msic">'+svi('M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M2.5 20a6.5 6.5 0 0 1 13 0|M16.5 5.5a3.5 3.5 0 0 1 0 7|M17.5 14.2A6.5 6.5 0 0 1 21.5 20')+'</span><span class="mslb">'+T('مجتمع المعلمين','Teachers community')+'</span><span class="msgo">'+I.chevL+'</span></button>'+
    '<button class="msrow" data-go="msgs"><span class="msic">'+svi('M4 5.5h16v11H9l-5 4z')+'</span><span class="mslb">'+T('المراسلة','Messages')+'</span><span class="msgo">'+I.chevL+'</span></button>'+
@@ -3204,7 +3219,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='956';
+  var V='957';
   window.__V=V;
   var first=false;
   try{
