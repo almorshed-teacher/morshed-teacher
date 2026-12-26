@@ -665,6 +665,7 @@ body.term1{--c1:#05F0FF;--c2:#40FAE7;--on:#FFFFFF}
 body.term2{--c1:#F5C542;--c2:#FF8A3D;--on:#0E2E36}
 .phone{position:relative;width:100%;max-width:470px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#FFFFFF}
 html,body{overscroll-behavior-y:none;overscroll-behavior-x:none}
+#view.lock{overflow-y:hidden!important;overscroll-behavior:none}
 #view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:8px}
 #view::-webkit-scrollbar{width:0}
 .hero{background:linear-gradient(135deg,#F5C542 0%,#0BC8DE 100%);border-radius:0 0 24px 24px;padding:10px 16px 12px;color:#fff;position:relative;overflow:hidden}
@@ -1436,9 +1437,9 @@ var STAGE=function(){return S.stage===1?'الابتدائي':'الإعدادي';
 var arNum=function(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});};
 var pg3=function(n){return (n<10?'00':n<100?'0':'')+n;};
 var BOOKS={
- ar4t1:{dir:'ar4t1',pages:154,title:'كتاب الطالب — الترم الأول ٢٠٢٦/٢٠٢٧'},
- ar4t1a:{dir:'ar4t1a',pages:74,title:'الأداءات والتقييمات — الترم الأول ٢٠٢٦/٢٠٢٧'},
- ar4t2:{dir:'ar4t2',pages:144,title:'كتاب الطالب — الترم الثاني ٢٠٢٦/٢٠٢٧'}
+ ar4t1:{dir:'ar4t1',pages:154,pdf:'books/ar4-t1-student.pdf',title:'كتاب الطالب — الترم الأول ٢٠٢٦/٢٠٢٧'},
+ ar4t1a:{dir:'ar4t1a',pages:74,pdf:'books/ar4-t1-assmt.pdf',title:'الأداءات والتقييمات — الترم الأول ٢٠٢٦/٢٠٢٧'},
+ ar4t2:{dir:'ar4t2',pages:144,pdf:'books/ar4-t2-student-2526.pdf',title:'كتاب الطالب — الترم الثاني ٢٠٢٦/٢٠٢٧'}
 };
 var sIcon=function(s,sz){var st='font-size:'+Math.round((sz||25)*.78)+'px';if(s.tx)return '<span style="'+st+'">'+s.tx+'</span>';return I[s.ic];};
 var SUBSHORT=['عربي','إنجليزي','رياضيات','دراسات','علوم','دين','فنية','تكنولوجيا','مجالات','موسيقية','بدنية','توكاتسو'];
@@ -2901,6 +2902,7 @@ function render(){
  if(S.read)document.body.classList.add('dim3');
  try{view.innerHTML=SC[cur.n]();}catch(e){view.innerHTML='<div class="wrap"><div class="secrow"><b>خطأ</b></div></div>';console.error(e);}
  view.scrollTop=0;
+ try{view.classList.toggle('lock',cur.n==='stage');}catch(e){}
  var bk=view.querySelector('.back');if(bk)bk.classList.toggle('off',stack.length<2);
  try{renderTabs(cur);}catch(e){}
  if(_nav){view.classList.remove('navF','navB');void view.offsetWidth;view.classList.add(_nav>0?'navF':'navB');}
@@ -3159,6 +3161,8 @@ view.addEventListener('click',function(ev){
   ev.preventDefault();
   if(d.pdf==='ar4t2a'){toast('كتاب التقييمات للترم الثاني لسه بيتحمّل');return;}
   if(!BOOKS[d.pdf]){toast('الملف غير متاح');return;}
+  var _B=BOOKS[d.pdf];
+  if(_B&&_B.pdf&&window.pvOpen){try{window.pvOpen(_B.pdf,_B.title);return;}catch(e){}}
   S.book=d.pdf;S.page=1;tick();go('reader');return;}
  if(d.page){
   ev.preventDefault();
@@ -3200,7 +3204,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='954';
+  var V='956';
   window.__V=V;
   var first=false;
   try{
@@ -4542,5 +4546,6 @@ document.addEventListener('click',function(e){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<script src="pdfv.js"></script>
 </body>
 </html>
