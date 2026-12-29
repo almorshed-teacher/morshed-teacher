@@ -6173,8 +6173,16 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       return x;
     }catch(e){return '';}
   }
+  function cleanName(n){
+    n=String(n||'').replace(/\s+/g,' ').trim();
+    if(!n)return '';
+    if(/ERR|exceptionId|undefined|\[object|SecurityError|TypeError/i.test(n))return '';
+    if(n.length>40)n=n.slice(0,40).trim();
+    if(!/[\u0600-\u06FFA-Za-z]/.test(n))return '';
+    return n;
+  }
   function register(){
-    var nm=myName();
+    var nm=cleanName(myName());
     if(!nm)return Promise.resolve(false);
     return fetch(url('/api/register'),{
       method:'POST',headers:{'content-type':'application/json'},
