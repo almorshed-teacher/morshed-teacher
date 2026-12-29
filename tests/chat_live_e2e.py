@@ -81,12 +81,19 @@ def run():
     report = {'live': LIVE, 'steps': [], 'items': {}}
 
     def step(name, ok, detail=''):
-        report['steps'].append({'step': name, 'ok': bool(ok), 'detail': str(detail)[:400]})
-        print(('OK   ' if ok else 'FAIL ') + name + ((' | ' + str(detail)[:200]) if detail else ''))
+        report['steps'].append({'step': name, 'ok': bool(ok), 'detail': str(detail)[:2000]})
+        print(('OK   ' if ok else 'FAIL ') + name + ((' | ' + str(detail)[:2000]) if detail else ''))
 
     stamp = str(int(time.time()))
-    FA, LA = 'سلوى', 'النجار'
-    FB, LB = 'منير', 'الشاذلي'
+    pairs = [('سلوى','النجار'),('منير','الشاذلي'),('عبير','الشامي'),('حاتم','الديب'),('رتيبة','الفقي'),
+             ('صابر','الطناوي'),('نرجس','البدري'),('فؤاد','الشرقاوي'),('لطيفة','الجندي'),('مصطفى','الخولي'),
+             ('سامية','الزيات'),('رأفت','الهواري'),('إيمان','الشعراوي'),('جلال','المراغي'),('هند','الصياد'),
+             ('أنور','السعدني'),('صفاء','الحديدي'),('مجدي','العمري'),('ناهد','الراوي'),('يقظان','الفرماوي')]
+    existing = peers_of()
+    free = [p for p in pairs if (p[0] + ' ' + p[1]) not in existing]
+    if len(free) < 2:
+        print('no unused name pair left'); return {'items': {'names': 'fail'}}
+    FA, LA = free[0]; FB, LB = free[1]
     NA, NB = FA + ' ' + LA, FB + ' ' + LB
     profA = tempfile.mkdtemp(prefix='chrA'); profB = tempfile.mkdtemp(prefix='chrB')
     A = Tab(9241, profA); B = Tab(9242, profB)
@@ -106,10 +113,15 @@ def run():
             T.ev("document.getElementById('ddspecbtn').click()"); time.sleep(0.5)
             T.ev("[...document.querySelectorAll('#ddspeclist button')].find(function(b){return b.getAttribute('data-s').indexOf('لغة عربية')===0}).click()")
             time.sleep(0.5)
-            T.ev(SET + "var i=document.getElementById('tnin');s.call(i,%s);i.dispatchEvent(new Event('input',{bubbles:true}));" % json.dumps(first))
-            time.sleep(0.4)
-            T.ev(SET + "var i=document.getElementById('tnin2');s.call(i,%s);i.dispatchEvent(new Event('input',{bubbles:true}));" % json.dumps(last))
-            time.sleep(0.4)
+            def fill(fid, val):
+                for _k in range(4):
+                    T.ev(SET + "var i=document.getElementById(%s);s.call(i,%s);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));" % (json.dumps(fid), json.dumps(val)))
+                    time.sleep(0.5)
+                    if (T.ev("(document.getElementById(%s)||{}).value" % json.dumps(fid)) or '') == val:
+                        return True
+                return False
+            fill('tnin', first)
+            fill('tnin2', last)
             T.ev("document.getElementById('ddgenbtn').click()"); time.sleep(0.5)
             T.ev("[...document.querySelectorAll('#ddgenlist button')].find(function(b){return b.getAttribute('data-g')==='m'}).click()")
             time.sleep(0.5)
@@ -153,6 +165,7 @@ def run():
             T.tap('.dmsend')
             time.sleep(0.4)
 
+        A.ev("window.__posts=[];(function(){var f=window.fetch;window.fetch=function(u,o){return f.apply(window,arguments).then(function(r){try{var cl=r.clone();window.__posts.push(((o&&o.method)||'GET')+' '+String(u).split('?')[0].split('/api/')[1]+' -> '+r.status+(o&&o.body?(' body='+String(o.body).slice(0,120)):''));if(r.status>=400){cl.text().then(function(t){window.__posts.push('RESP '+String(t).slice(0,200));});}}catch(e){}return r;},function(e){try{window.__posts.push('ERR '+String(e&&e.message));}catch(x){}throw e;});};})()")
         long_txt = 'أهلًا منير 👋 ١٢٣٤ (تجربة) [قوس] {قوس} & % $ # @ 😀🚀 "اقتباس" ' + 'نص طويل جدا ' * 8
         t0 = time.time()
         send(A, long_txt)
@@ -164,11 +177,21 @@ def run():
                 break
             time.sleep(0.25)
         step('item10 live arrival < 3s', arrived is not None and arrived < 3, '%.2fs' % arrived if arrived else 'NEVER')
+        try:
+            devA = A.ev("localStorage.getItem('mr_dev')"); devB = B.ev("localStorage.getItem('mr_dev')")
+            ca = requests.get(RELAY + '/api/chats?k=' + KEY + '&device=' + devA, timeout=20).json()
+            step('server: sender chat list', bool(ca.get('chats')), json.dumps(ca.get('chats', [])[:1], ensure_ascii=False)[:220])
+            step('server: devices', True, 'A=%s B=%s' % (devA, devB))
+        except Exception as e:
+            step('server probe', False, e)
         report['items']['10_live_arrival'] = 'pass' if (arrived and arrived < 3) else 'fail'
 
         time.sleep(2)
         copies = B.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];return a.filter(function(m){return (m.x||'').indexOf('أهلًا منير')===0}).map(function(m){return m.f+(m.rd!=null?(':'+m.rd):'')})})()" % json.dumps(NA))
         exact = B.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];return a.some(function(m){return m.x===%s})})()" % (json.dumps(NA), json.dumps(long_txt)))
+        step('A thread state', True, A.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];return JSON.stringify(a.slice(-2).map(function(m){return {f:m.f,x:(m.x||'').slice(0,12),sid:!!m.sid,fail:!!m.fail,pend:!!m.pend}}))})()" % json.dumps(NB)))
+        step('A fetch log', True, A.ev("JSON.stringify((window.__posts||[]).slice(-10))"))
+        step('A errors', True, A.ev("JSON.stringify(window.__errs||[])")+' | deliver:'+A.ev("JSON.stringify(window.__deliverErr||[])"))
         step('item8 long/emoji exact once', exact and isinstance(copies, list) and len(copies) == 1, copies)
         report['items']['8_long_text'] = 'pass' if (exact and isinstance(copies, list) and len(copies) == 1) else 'fail'
 

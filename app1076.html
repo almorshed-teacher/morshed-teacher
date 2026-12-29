@@ -6242,8 +6242,10 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
             var bs0=score(nm,b0.name),all0=[];
             list.forEach(function(p){if(score(nm,p.name)===bs0&&p.name)all0.push(p);});
             var on0=all0.filter(function(p){return p.online;});
-            if(all0.length===1)targets=[all0[0].name];
-            else if(on0.length===1)targets=[on0[0].name];
+            var pick=null;
+            if(all0.length===1)pick=all0[0];
+            else if(on0.length===1)pick=on0[0];
+            if(pick)targets=[pick.id||pick.uid||pick.name];
             else if(all0.length>1){
               try{if(typeof toast2==='function')toast2('فيه أكتر من جهاز بالاسم ده، اختار المحادثة من القايمة');}catch(e){}
               patchMsg(nm,body,{fail:1,pend:0});
@@ -6257,9 +6259,9 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
           var res=null,j=null,target=targets[0];
           for(var ti=0;ti<targets.length;ti++){
             target=targets[ti];
-            res=await fetch(url('/api/chat')+'?_='+Date.now(),{
+            res=await fetch(url('/api/chat')+'&_='+Date.now(),{
               method:'POST',headers:{'content-type':'application/json'},
-              body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:mid})
+              body:JSON.stringify({from:dev(),fromName:myName(),to:target,text:String(body),msgId:mid})
             });
             j=res.ok?await res.json():null;
             if(j&&j.ok!==false&&(j.seq||j.id))break;
@@ -6276,7 +6278,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       repaint()
       sending[key]=0;
       return false;
-    }catch(e){sending[key]=0;return false;}
+    }catch(e){try{(window.__deliverErr=window.__deliverErr||[]).push(String(e&&e.message||e));}catch(x){}sending[key]=0;return false;}
   }
   function post2srv(name,body){deliver(name,body);}
   /* إعادة إرسال تلقائي للمعلّق، بالترتيب، من غير تكرار (نفس msgId) */
