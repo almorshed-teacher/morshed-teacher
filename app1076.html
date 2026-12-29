@@ -2544,7 +2544,7 @@ function clubDMHTML(){
    if(__dq){var _qx=String(m.x||'');if(!_qx||_qx.toLowerCase().indexOf(__dq)<0)return;}
    var __d=new Date(m.ts).toDateString();
    if(!__dq&&__d!==__prevD){__prevD=__d;h+='<div class="dmdate">'+esc(dmDayLabel(m.ts))+'</div>';}
-   var tick=(m.f==='me')?(m.fail?'<span class="dmfail" data-cmretry="'+mi+'" role="button">!</span>':(m.rd?'<svg class="dtk" viewBox="0 0 24 24"><path d="M2 13l4 4L15 8"/><path d="M9 17l11-9"/></svg>':'<svg class="dtk" viewBox="0 0 24 24"><path d="M2 13l4 4L15 8"/></svg>')):'';
+   var tick=(m.f==='me')?(m.fail?'<span class="dmfail" data-cmretry="'+mi+'" role="button">!</span>':(m.rd?'<svg class="dtk'+(m.rd===2?' rdk':'')+'" viewBox="0 0 24 24"><path d="M2 13l4 4L15 8"/><path d="M9 17l11-9"/></svg>':'<svg class="dtk" viewBox="0 0 24 24"><path d="M2 13l4 4L15 8"/></svg>')):'';
    var re=(m.r?'<span class="dmre">'+esc(m.r)+'</span>':'');
    if(m.img)h+='<div class="bub '+(m.f==='me'?'me':'them')+' imgb" data-mi="'+mi+'"><img class="dmimgpic" src="'+m.img+'" onerror="__dmImgErr(this)"><span class="btm">'+esc(agoT(m.ts))+tick+(m.edt?' (معدلة)':'')+'</span>'+re+'</div>';
    else if(m.doc)h+='<div class="bub '+(m.f==='me'?'me':'them')+' docb" data-mi="'+mi+'"><a class="docwrap" href="'+m.doc.d+'" download="'+esc(m.doc.n)+'"><span class="docic">PDF</span><span class="doctx"><span class="docnm">'+esc(m.doc.n)+'</span><span class="docsz">'+esc(Math.max(1,Math.round((m.doc.s||0)/1024)))+' كيلوبايت</span></span></a><span class="btm">'+esc(agoT(m.ts))+tick+(m.edt?' (معدلة)':'')+'</span>'+re+'</div>';
@@ -6183,7 +6183,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       fetch(url('/api/chat'),{
         method:'POST',headers:{'content-type':'application/json'},
         body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:msgId})
-      }).catch(function(){});
+      }).then(function(r){return r.ok?r.json():null;}).then(function(j){markSent(nm,body,j);}).catch(function(){});
     }).catch(function(){});
   }
   function store(){try{return (typeof ls==='function')?ls():JSON.parse(localStorage.getItem('mr_dm')||'{}')||{};}catch(e){return {};}}
@@ -6302,6 +6302,98 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     }catch(e){}
   }
 
+  /* ---------- علامات التسليم والقراءة ---------- */
+  function markSent(name,text,resp){
+    try{
+      if(!resp||resp.ok===false)return;
+      var all=store(),arr=all[name]||[];
+      for(var i=arr.length-1;i>=0;i--){
+        var m=arr[i];
+        if(m&&m.f==='me'&&!m.sid&&String(m.x||'')===String(text||'')){
+          m.sid=resp.id||'';m.rid=resp.seq||0;if(m.rd==null)m.rd=0;
+          save(all);break;
+        }
+      }
+    }catch(e){}
+  }
+  function refreshStatus(name){
+    var nm=String(name||'').trim();
+    if(!nm)return;
+    peersCached().then(function(list){
+      var t='';
+      if(list){var p=best(nm,list);if(p)t=p.name;}else{t=nm;}
+      if(!t)return;
+      return fetch(url('/api/chat/status')+'&device='+encodeURIComponent(dev())+'&peer='+encodeURIComponent(t),{cache:'no-store'})
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(j){
+          if(!j||!j.items)return;
+          var st={};
+          j.items.forEach(function(it){if(it&&it.id)st[it.id]=it.status;});
+          var all=store(),arr=all[nm]||[],changed=false;
+          arr.forEach(function(m){
+            if(!m||m.f!=='me'||!m.sid||!st[m.sid])return;
+            var v=st[m.sid]==='read'?2:(st[m.sid]==='delivered'?1:0);
+            if(m.rd!==v){m.rd=v;changed=true;}
+          });
+          if(changed){save(all);try{if(typeof render==='function')render();}catch(e){}}
+        });
+    }).catch(function(){});
+  }
+  function openThreadName(){
+    try{
+      var e=document.querySelector('.dmnm');
+      return e?String((e.childNodes[0]&&e.childNodes[0].nodeValue)||'').trim():'';
+    }catch(e){return '';}
+  }
+
+  /* ---------- بحث عن المسجلين لبدء محادثة ---------- */
+  var srvRes=[],srvQ='';
+  function searchPeers(q){
+    fetch(url('/api/search')+'&q='+encodeURIComponent(q)+'&device='+encodeURIComponent(dev()),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){srvRes=(j&&j.results)||[];paintSearch();})
+      .catch(function(){});
+  }
+  function ensureThread(nm){
+    try{var all=store();if(!all[nm]){all[nm]=[];save(all);}}catch(e){}
+  }
+  function paintSearch(){
+    try{
+      var list=document.querySelector('.msglist');
+      if(!list)return;
+      var old=list.querySelectorAll('.srvrow');
+      for(var i=0;i<old.length;i++)old[i].parentNode.removeChild(old[i]);
+      var inp=document.getElementById('dmqin');
+      var q=(inp&&inp.value||'').trim();
+      if(q.length<2||!srvRes.length)return;
+      var have={},rows=list.querySelectorAll('.msgrow[data-cdm]');
+      for(var k=0;k<rows.length;k++){have[decodeURIComponent(rows[k].getAttribute('data-cdm'))]=1;}
+      srvRes.forEach(function(p){
+        if(!p||!p.name||have[p.name])return;
+        var b=document.createElement('button');
+        b.className='msgrow srvrow';
+        b.setAttribute('data-cdm',encodeURIComponent(p.name));
+        b.innerHTML='<span class="mav"><svg viewBox="0 0 24 24" width="72%" height="72%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="4.1"/><path d="M3.9 21c.9-4.4 4.2-6.9 8.1-6.9s7.2 2.5 8.1 6.9z"/></svg></span><span class="mtx"><div class="mtn"></div><div class="mts">مسجل · ابدأ محادثة</div></span>';
+        b.querySelector('.mtn').textContent=p.name;
+        b.addEventListener('click',function(){ensureThread(p.name);},true);
+        list.appendChild(b);
+      });
+    }catch(e){}
+  }
+  setInterval(function(){
+    try{
+      if(document.hidden)return;
+      var inp=document.getElementById('dmqin');
+      if(inp){
+        var q=String(inp.value||'').trim();
+        if(q.length>=2){if(q!==srvQ){srvQ=q;searchPeers(q);}else{paintSearch();}}
+        else{srvQ='';srvRes=[];}
+      }
+      var open=openThreadName();
+      if(open)refreshStatus(open);
+    }catch(e){}
+  },2500);
+
   /* مقروء لما تكون فاتح محادثة (حتى لو الصفحة اتفتحت على المحادثة مباشرة) */
   setInterval(function(){
     try{
@@ -6358,6 +6450,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
 })();
 </script>
 
+<style>.dtk.rdk path{stroke:#22A89B!important}</style>
 </body>
 </html>
 <style id="chat-teal-gold-1">
