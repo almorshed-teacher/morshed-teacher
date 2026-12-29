@@ -6515,6 +6515,12 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       if(Date.now()-lastSt<3000)return;
       lastSt=Date.now();
       refreshStatus(nm);
+      /* المحادثة المفتوحة معناها إن الرسايل الواردة اتقرأت */
+      try{
+        var arr=(store()[nm]||[]),unread=false;
+        for(var i=0;i<arr.length;i++){if(arr[i]&&arr[i].f==='them'&&!arr[i].rd){unread=true;break;}}
+        if(unread)markRead(nm);
+      }catch(e){}
     }catch(e){}
   },2500);
 

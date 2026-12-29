@@ -57,6 +57,11 @@ class Tab:
         return self.ev("(function(){var e=document.querySelector(%s);if(!e)return 'NO';e.click();return 'OK'})()" % json.dumps(sel))
 
     def shot(self, path):
+        try:
+            self.send('Page.bringToFront')
+            time.sleep(0.4)
+        except Exception:
+            pass
         r = self.send('Page.captureScreenshot', format='png')
         import base64
         open(path, 'wb').write(base64.b64decode(r['data']))
