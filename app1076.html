@@ -6593,10 +6593,10 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       for(var i=0;i<old.length;i++)old[i].parentNode.removeChild(old[i]);
       var inp=document.getElementById('dmqin');
       var q=(inp&&inp.value||'').trim();
-      if(q.length<2||!srvRes.length)return;
+      if(q.length<2)return;
       var have={},rows=list.querySelectorAll('.msgrow[data-cdm]');
       for(var k=0;k<rows.length;k++){have[decodeURIComponent(rows[k].getAttribute('data-cdm'))]=1;}
-      srvRes.forEach(function(p){
+      (srvRes||[]).forEach(function(p){
         if(!p||!p.name||have[p.name])return;
         var b=document.createElement('button');
         b.className='msgrow srvrow';
