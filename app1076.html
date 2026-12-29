@@ -6175,7 +6175,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     if(!nm)return Promise.resolve(false);
     return fetch(url('/api/register'),{
       method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({device:dev(),name:nm,uid:acctUid()})
+      body:(function(){var b={device:dev(),name:nm};var u=acctUid();if(u)b.uid=u;return JSON.stringify(b);})()
     }).then(function(r){return r.ok;}).catch(function(){return false;});
   }
 
