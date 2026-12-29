@@ -6227,16 +6227,108 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
           lastSeq=j.seq;
           try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}
         }
+        if(msgs.length)refreshChats();
         setTimeout(poll,msgs.length?150:(chatOk?600:15000));
       })
       .catch(function(){polling=false;setTimeout(poll,15000);});
   }
   document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
 
+  /* ---------- قايمة المحادثات من السيرفر ---------- */
+  function refreshChats(){
+    fetch(url('/api/chats')+'&device='+encodeURIComponent(dev()),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j||!j.chats||!j.chats.length)return;
+        var all=store(),seen={},changed=false;
+        try{seen=JSON.parse(localStorage.getItem('mr_dm_seen')||'{}')||{};}catch(e){}
+        j.chats.forEach(function(c){
+          var nm=String(c.peerName||c.peer||'').trim();
+          if(!nm)return;
+          var arr=all[nm]||[],last=arr[arr.length-1];
+          if(c.lastText&&(!last||(c.lastTs||0)>(last.ts||0))){
+            arr.push({f:'them',x:String(c.lastText),ts:c.lastTs||Date.now(),rid:c.lastSeq||0});
+            all[nm]=arr;changed=true;
+          }
+          if(c.unread>0)seen[nm]=0;
+        });
+        if(changed)save(all);
+        try{localStorage.setItem('mr_dm_seen',JSON.stringify(seen));}catch(e){}
+        if(changed){try{if(typeof render==='function')render();}catch(e){}}
+      }).catch(function(){});
+  }
+
+  /* ---------- مقروء ---------- */
+  function markRead(name){
+    var nm=String(name||'').trim();
+    if(!nm)return;
+    peersCached().then(function(list){
+      var t='';
+      if(list){var p=best(nm,list);if(p)t=p.name;}
+      else{t=nm;}
+      if(!t)return;
+      fetch(url('/api/chat/read'),{
+        method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({device:dev(),peer:t})
+      }).catch(function(){});
+    }).catch(function(){});
+  }
+
+  /* ---------- إشعارات الويب ---------- */
+  function urlB64(s){
+    s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+    var pad=s.length%4;if(pad)s+='===='.slice(0,4-pad);
+    var raw=atob(s),arr=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+    return arr;
+  }
+  function pushSub(){
+    try{
+      if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
+      if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+      var vap=localStorage.getItem('mr_vapid');
+      if(!vap)return;
+      navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.getSubscription().then(function(sub){
+          return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(vap)});
+        });
+      }).then(function(sub){
+        if(!sub)return;
+        return fetch(url('/api/subscribe'),{
+          method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({device:dev(),subscription:sub})
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* مقروء لما تكون فاتح محادثة (حتى لو الصفحة اتفتحت على المحادثة مباشرة) */
+  setInterval(function(){
+    try{
+      if(document.hidden)return;
+      if(!document.querySelector('.dmpage'))return;
+      var e2=document.querySelector('.dmnm');
+      var nm=e2?String((e2.childNodes[0]&&e2.childNodes[0].nodeValue)||'').trim():'';
+      if(!nm)return;
+      var k='mr_dm_rd_'+nm,last=+(localStorage.getItem(k)||0);
+      if(Date.now()-last>10000){localStorage.setItem(k,String(Date.now()));markRead(nm);}
+    }catch(e){}
+  },4000);
+  document.addEventListener('click',function(e){
+    var r=e.target&&e.target.closest?e.target.closest('[data-cdm]'):null;
+    if(!r)return;
+    try{markRead(decodeURIComponent(r.getAttribute('data-cdm')||''));}catch(_e){}
+  },true);
   function boot(){
     register();
+    pushSub();
+    refreshChats();
+    setInterval(refreshChats,30000);
     poll();
     setInterval(function(){if(!document.hidden)register();},5*60*1000);
+    setTimeout(function(){
+      try{if(document.querySelector('.dmpage')&&typeof clubDM==='string'&&clubDM)markRead(clubDM);}catch(e){}
+    },1500);
   }
   /* بنستنى التطبيق يجهز، وبعدين بنلف على دالة الإرسال الموجودة */
   var tries=0;
@@ -6249,6 +6341,15 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         try{post2srv(name,body);}catch(e){}
         try{return prev.apply(window,arguments);}catch(e){return true;}
       };
+      var rt=setInterval(function(){
+        if(typeof window.__dmRead!=='function')return;
+        clearInterval(rt);
+        var pr=window.__dmRead;
+        window.__dmRead=function(name){
+          try{markRead(name);}catch(e){}
+          try{return pr.apply(window,arguments);}catch(e){}
+        };
+      },200);
       boot();
       return;
     }
