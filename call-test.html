@@ -35,6 +35,8 @@ button{font:inherit;border:0;cursor:pointer}
 .note{font-size:11.5px;color:#8AA9A4;margin-top:14px;line-height:1.8;border-top:1px solid #EAF5F2;padding-top:12px;font-weight:500}
 
 /* ===== شاشة المكالمة (نفس هيدر التطبيق) ===== */
+.cMic{margin-top:9px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.72);position:relative;z-index:2;letter-spacing:.2px}
+.cMic.bad{color:#FFE0A6}
 .spknote{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;background:rgba(9,58,54,.94);color:#fff;font-size:12px;line-height:1.7;padding:11px 15px;border-radius:15px;text-align:center;font-weight:500;box-shadow:0 10px 24px rgba(0,40,36,.25)}
 #callBox,#incomingBox{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,#12B7AA 0%,#00A99D 45%,#00877E 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 #callBox::before,#incomingBox::before{content:'';position:absolute;width:520px;height:520px;top:-260px;right:-170px;border-radius:50%;background:radial-gradient(circle at 55% 45%,rgba(255,255,255,.32) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);pointer-events:none}
@@ -112,6 +114,7 @@ button{font:inherit;border:0;cursor:pointer}
   <div class="cName" id="callName"></div>
   <div class="cState" id="callStatus"></div>
   <div class="cTimer" id="timer">00:00</div>
+  <div class="cMic hidden" id="micState">الميك شغال</div>
   <div class="cBtns">
     <div class="cbtn">
       <button id="muteBtn" class="rb" aria-label="كتم">
@@ -259,7 +262,7 @@ button{font:inherit;border:0;cursor:pointer}
     c.ontrack=function(e){remoteAudio.srcObject=e.streams[0];remoteAudio.play().catch(function(){});};
     c.onconnectionstatechange=function(){
       var s=c.connectionState;
-      if(s==='connected'){stopAllTones();startTimer();callStatus.textContent='المكالمة شغالة';applyRoute('ear');}
+      if(s==='connected'){stopAllTones();startTimer();startMicWatch();callStatus.textContent='المكالمة شغالة';applyRoute('ear');}
       else if(s==='connecting'){callStatus.textContent='بيتوصل…';}
       else if(s==='failed'){stopAllTones();callStatus.textContent='المكالمة فشلت — الشبكة دي غالباً محتاجة سيرفر وسيط';}
       else if(s==='disconnected'){callStatus.textContent='الاتصال اتقطع';}
@@ -282,22 +285,45 @@ button{font:inherit;border:0;cursor:pointer}
   async function mic(){
     if(localStream)return localStream;
     var base={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
-    var first=await navigator.mediaDevices.getUserMedia({audio:base,video:false});
-    /* أسماء الأجهزة بتفضل فاضية لحد ما إذن المايك يتاخد، فبنبص تاني بعد الإذن */
+    localStream=await navigator.mediaDevices.getUserMedia({audio:base,video:false});
+    micRoute='default';
+    return localStream;
+  }
+  function waitUnmuted(t,ms){
+    return new Promise(function(res){
+      if(t.readyState!=='live'||!t.muted)return res();
+      var done=false;
+      var fin=function(){if(done)return;done=true;t.removeEventListener('unmute',fin);res();};
+      t.addEventListener('unmute',fin);
+      setTimeout(fin,ms||900);
+    });
+  }
+  /* بنجرّب مايك سماعة الأذن بعد ما الصوت يبقى شغال بالمايك الافتراضي:
+     بنفتح التراك الجديد ونتأكد إنه حي ومسموع، ونحوّل المرسِلات بـreplaceTrack،
+     وبعدين بس نقفل الستريم القديم — عشان ميبقاش فيه لحظة من غير صوت. */
+  async function earSetup(){
     try{
+      if(micRoute==='ear'||!localStream)return;
       var ds=await navigator.mediaDevices.enumerateDevices();
       var id=pickEarInput(ds.filter(function(d){return d.kind==='audioinput';}));
-      if(id){
-        try{
-          var s2=await navigator.mediaDevices.getUserMedia({audio:Object.assign({deviceId:{exact:id}},base),video:false});
-          first.getTracks().forEach(function(t){t.stop();});
-          localStream=s2;micRoute='ear';
-          return localStream;
-        }catch(e){}
+      if(!id)return;
+      var s2=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id},echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      var nt=s2.getAudioTracks()[0];
+      if(!nt){s2.getTracks().forEach(function(t){t.stop();});return;}
+      var st={};try{st=nt.getSettings();}catch(e){}
+      /* لو إلغاء الصدى مش متطبّق على المدخل ده، منستعملوش — الصدى أوحش من السبيكر */
+      if(st.echoCancellation===false){s2.getTracks().forEach(function(t){t.stop();});return;}
+      await waitUnmuted(nt,900);
+      if(nt.readyState!=='live'||nt.muted){s2.getTracks().forEach(function(t){t.stop();});return;}
+      var old=localStream,senders=[],replaced=0,i;
+      if(pc){senders=pc.getSenders().filter(function(x){return x.track&&x.track.kind==='audio';});}
+      for(i=0;i<senders.length;i++){
+        try{await senders[i].replaceTrack(nt);replaced++;}catch(e){}
       }
-    }catch(e){}
-    localStream=first;micRoute='default';
-    return localStream;
+      if(senders.length&&!replaced){s2.getTracks().forEach(function(t){t.stop();});return;}
+      localStream=s2;micRoute='ear';
+      setTimeout(function(){try{old.getTracks().forEach(function(t){t.stop();});}catch(e){}},600);
+    }catch(e){}finally{micHint();}
   }
   function micHint(){
     if(micRoute==='ear'||canSink||earHintShown)return;
@@ -313,6 +339,37 @@ button{font:inherit;border:0;cursor:pointer}
       timerEl.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);
     },500);
   }
+  /* بنراقب الصوت الطالع فعلاً من المايك (مش بس إن التراك موجود) */
+  var micWatch=null,micSent=false;
+  function stopMicWatch(){
+    if(micWatch){clearInterval(micWatch);micWatch=null;}
+    micSent=false;
+    var m=el('micState');if(m){m.classList.add('hidden');m.classList.remove('bad');}
+  }
+  function startMicWatch(){
+    stopMicWatch();
+    if(!pc)return;
+    var m=el('micState'),t0=Date.now(),last=-1,lastE=-1,shown=false;
+    micWatch=setInterval(function(){
+      if(!pc){stopMicWatch();return;}
+      pc.getStats().then(function(stats){
+        var energy=0,bytes=0;
+        stats.forEach(function(r){
+          if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){
+            if(typeof r.totalAudioEnergy==='number')energy+=r.totalAudioEnergy;
+            if(typeof r.bytesSent==='number')bytes+=r.bytesSent;
+          }
+        });
+        if(last>=0&&(bytes>last||energy>lastE))micSent=true;
+        last=bytes;lastE=energy;
+        if(micSent){
+          if(!shown){shown=true;m.textContent='الميك شغال';m.classList.remove('hidden','bad');}
+        }else if(!shown&&Date.now()-t0>6000){
+          shown=true;m.textContent='الميك مش بيرسل';m.classList.remove('hidden');m.classList.add('bad');
+        }
+      }).catch(function(){});
+    },1000);
+  }
   function stopTimer(){if(tick){clearInterval(tick);tick=null;}timerEl.textContent='00:00';}
 
   async function startCall(peer){
@@ -320,9 +377,10 @@ button{font:inherit;border:0;cursor:pointer}
       remoteId=peer.id;remoteName=peer.name||'معلم';
       callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
       callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
-      await mic();micHint();
+      await mic();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+      earSetup();
       var offer=await pc.createOffer();await pc.setLocalDescription(offer);
       send({type:'offer',to:peer.id,sdp:pc.localDescription});
     }catch(e){callStatus.textContent='الميكروفون مش متاح: '+((e&&e.message)||e);}
@@ -334,9 +392,10 @@ button{font:inherit;border:0;cursor:pointer}
       remoteId=o.from;remoteName=o.fromName||'معلم';
       callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
       callStatus.textContent='بيتوصل…';timerEl.textContent='00:00';show(callBox);paintRoute();
-      await mic();micHint();
+      await mic();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+      earSetup();
       await pc.setRemoteDescription(o.sdp);
       var ans=await pc.createAnswer();await pc.setLocalDescription(ans);
       send({type:'answer',to:o.from,sdp:pc.localDescription});
@@ -350,6 +409,7 @@ button{font:inherit;border:0;cursor:pointer}
     pc=null;remoteId=null;pendingOffer=null;iceQueue=[];
     stopAllTones();
     stopTimer();
+    stopMicWatch();
     if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
     remoteAudio.srcObject=null;
     el('muteBtn').classList.remove('off');el('micOn').classList.remove('hidden');el('micOff').classList.add('hidden');el('muteLbl').textContent='كتم';
@@ -486,6 +546,11 @@ button{font:inherit;border:0;cursor:pointer}
     el('micOn').classList.toggle('hidden',!t.enabled);
     el('micOff').classList.toggle('hidden',t.enabled);
     el('muteLbl').textContent=t.enabled?'كتم':'تشغيل';
+    var ms=el('micState');
+    if(ms){
+      if(!t.enabled){ms.textContent='الميك مقفول';ms.classList.remove('hidden','bad');}
+      else if(micSent){ms.textContent='الميك شغال';ms.classList.remove('hidden','bad');}
+    }
   };
 
   window.addEventListener('beforeunload',function(){try{if(remoteId)send({type:'bye',to:remoteId});}catch(e){}});
