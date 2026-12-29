@@ -6325,9 +6325,16 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
           try{if(nm&&c.peer){var pm=JSON.parse(localStorage.getItem('mr_peerid')||'{}')||{};if(pm[nm]!==c.peer){pm[nm]=c.peer;localStorage.setItem('mr_peerid',JSON.stringify(pm));}}}catch(e){}
           if(!nm)return;
           var arr=all[nm]||[],last=arr[arr.length-1];
-          if(c.lastText&&(!last||(c.lastTs||0)>(last.ts||0))){
-            arr.push({f:'them',x:String(c.lastText),ts:c.lastTs||Date.now(),rid:c.lastSeq||0});
-            all[nm]=arr;changed=true;
+          if(c.lastText&&(!last||(c.lastTs||0)>(last.ts||0))&&!c.lastFromMe){
+            var tx=String(c.lastText),dup=false;
+            for(var i2=0;i2<arr.length;i2++){
+              var m2=arr[i2];
+              if(m2&&m2.x===tx&&Math.abs((m2.ts||0)-(c.lastTs||0))<180000){dup=true;break;}
+            }
+            if(!dup){
+              arr.push({f:'them',x:tx,ts:c.lastTs||Date.now(),rid:c.lastSeq||0});
+              all[nm]=arr;changed=true;
+            }
           }
           if(c.unread>0)seen[nm]=0;
         });
