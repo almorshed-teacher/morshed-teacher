@@ -6399,6 +6399,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     peersFresh().then(function(list){
       /* زي الـstatus: peer = device id */
       var keys=['@'+nm];
+      try{var p0=list?best(nm,list):null;if(p0&&p0.id&&keys.indexOf(p0.id)<0)keys.push(p0.id);}catch(e){}
       keys.forEach(function(k){
         fetch(url('/api/chat/read'),{
           method:'POST',headers:{'content-type':'application/json'},
