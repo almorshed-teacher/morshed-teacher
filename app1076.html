@@ -6644,6 +6644,8 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     setInterval(refreshChats,30000);
     poll();
     setInterval(function(){if(!document.hidden)register();},5*60*1000);
+    /* تسجيل دوري: لو الاسم اتحفظ بعد الإقلاع (شاشة الإعداد) لازم نتسجل فورًا */
+    setInterval(function(){try{if(cleanName(myName()))register();}catch(e){}},20000);
     setTimeout(function(){
       try{if(document.querySelector('.dmpage')&&typeof clubDM==='string'&&clubDM)markRead(clubDM);}catch(e){}
     },1500);
