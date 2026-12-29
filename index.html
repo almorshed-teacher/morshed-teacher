@@ -7059,6 +7059,7 @@ html body .duo .mg-thumb{display:none!important}
 html body .duo .duo-actrow{justify-content:center!important;padding-top:1px!important}
 html body .duo>.collapsed .duo-chips,html body .duo>.collapsed .duo-actrow,html body .duo>.collapsed .duo-cap,html body .duo>.collapsed>.duo-act,html body .duo>.collapsed .mg-thumb{display:none!important}
 html body .duo .duo-lbl{cursor:pointer}
+html body.nobar .tabbar{display:none!important}
 html body .duo>.duo-box:not(.collapsed) .duo-cv svg,html body .duo>.mybar.duobar:not(.collapsed) .duo-cv svg{transform:none!important}
 </style>
 <script id="duo-collapse-js">
@@ -7078,7 +7079,9 @@ html body .duo>.duo-box:not(.collapsed) .duo-cv svg,html body .duo>.mybar.duobar
     open=card.classList.contains('collapsed');
     apply();
   },true);
-  try{new MutationObserver(function(){apply();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  function syncbar(){try{var m=document.querySelector('.msgpage'),c=document.querySelector('.clubview');document.body.classList.toggle('nobar',!!(m||c));}catch(e){}}
+  try{new MutationObserver(function(){apply();syncbar();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  syncbar();
   if(document.body)apply();else document.addEventListener('DOMContentLoaded',apply);
 })();
 </script>
