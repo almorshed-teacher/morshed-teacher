@@ -6164,28 +6164,86 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
   var lastSeq=0;
   try{lastSeq=+(localStorage.getItem('mr_chat_seq')||0)||0;}catch(e){}
   var polling=false,chatOk=null;
-  var pcache={t:0,list:null};
-  function peersCached(){
-    var now=Date.now();
-    if(pcache.list&&now-pcache.t<60000)return Promise.resolve(pcache.list);
-    return peers().then(function(l){if(l){pcache.list=l;pcache.t=now;}return l;});
+  /* إرسال مضمون: مفيش كاش، بنسأل /api/peers وقت الإرسال ونعيد المحاولة،
+     والعلامة ✓ مبتتحطش غير لما السيرفر يقبل الرسالة */
+  function peersFresh(){
+    return fetch(url('/api/peers')+'&device='+encodeURIComponent(dev()),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return (j&&j.peers)?j.peers.filter(function(p){return p&&p.name;}):null;})
+      .catch(function(){return null;});
   }
-  function post2srv(name,body){
-    if(!body)return;
+  function peersCached(){return peersFresh();}
+  function findPend(name,body){
+    var all=store(),arr=all[name]||[];
+    for(var i=arr.length-1;i>=0;i--){
+      var m=arr[i];
+      if(m&&m.f==='me'&&!m.sid&&String(m.x||'')===String(body||''))return {m:m,all:all};
+    }
+    return null;
+  }
+  function patchMsg(name,body,pt){
+    var r=findPend(name,body);
+    if(!r)return null;
+    for(var k in pt)r.m[k]=pt[k];
+    save(r.all);
+    return r.m;
+  }
+  function wait(ms){return new Promise(function(res){setTimeout(res,ms);});}
+  var sending={};
+  async function deliver(name,body){
     var nm=String(name||'').trim();
-    if(!nm)return;
-    var msgId=dev()+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-    peersCached().then(function(list){
-      var target='';
-      if(list){var p=best(nm,list);if(p)target=p.name;}
-      else{target=nm;}
-      if(!target){say(nm+' مش مسجل — لازم يفتح التطبيق مرة ويسجل اسمه');return;}
-      fetch(url('/api/chat'),{
-        method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:msgId})
-      }).then(function(r){return r.ok?r.json():null;}).then(function(j){markSent(nm,body,j);}).catch(function(){});
-    }).catch(function(){});
+    if(!nm||!body)return false;
+    var key=nm+'|'+String(body);
+    if(sending[key])return false;
+    sending[key]=1;
+    try{
+      var r=findPend(nm,body);
+      if(!r){sending[key]=0;return true;}      /* اتبعتت خلاص */
+      if(!r.m.mid){r.m.mid=dev()+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);save(r.all);}
+      var mid=r.m.mid;
+      patchMsg(nm,body,{fail:0,pend:1});
+      var waits=[0,1000,3000];
+      for(var i=0;i<waits.length;i++){
+        if(waits[i])await wait(waits[i]);
+        var list=await peersFresh(),target='';
+        if(list){var p=best(nm,list);if(p)target=p.name;}
+        if(!target)continue;
+        try{
+          var res=await fetch(url('/api/chat'),{
+            method:'POST',headers:{'content-type':'application/json'},
+            body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:mid})
+          });
+          var j=res.ok?await res.json():null;
+          if(j&&j.ok!==false&&(j.seq||j.id)){
+            patchMsg(nm,body,{sid:j.id||'',rid:j.seq||0,rd:0,pend:0,fail:0});
+            refreshStatus(nm);
+            sending[key]=0;
+            return true;
+          }
+        }catch(e){}
+      }
+      patchMsg(nm,body,{fail:1,pend:0});
+      try{if(typeof render==='function')render();}catch(e){}
+      sending[key]=0;
+      return false;
+    }catch(e){sending[key]=0;return false;}
   }
+  function post2srv(name,body){deliver(name,body);}
+  /* إعادة إرسال تلقائي للمعلّق، بالترتيب، من غير تكرار (نفس msgId) */
+  setInterval(function(){
+    try{
+      if(document.hidden)return;
+      var all=store();
+      for(var n in all){
+        var arr=all[n]||[];
+        for(var i=0;i<arr.length;i++){
+          var m=arr[i];
+          if(m&&m.f==='me'&&!m.sid&&(m.fail||m.pend)){deliver(n,m.x);return;}
+        }
+      }
+    }catch(e){}
+  },12000);
+
   function store(){try{return (typeof ls==='function')?ls():JSON.parse(localStorage.getItem('mr_dm')||'{}')||{};}catch(e){return {};}}
   function save(o){
     try{
@@ -6262,14 +6320,14 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
   function markRead(name){
     var nm=String(name||'').trim();
     if(!nm)return;
-    peersCached().then(function(list){
-      var t='';
-      if(list){var p=best(nm,list);if(p)t=p.name;}
-      else{t=nm;}
-      if(!t)return;
+    peersFresh().then(function(list){
+      /* زي الـstatus: peer = device id */
+      var pid='';
+      if(list){var p=best(nm,list);if(p)pid=p.id||'';}
+      if(!pid)return;
       fetch(url('/api/chat/read'),{
         method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({device:dev(),peer:t})
+        body:JSON.stringify({device:dev(),peer:pid})
       }).catch(function(){});
     }).catch(function(){});
   }
@@ -6332,11 +6390,12 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
   function refreshStatus(name){
     var nm=String(name||'').trim();
     if(!nm)return;
-    peersCached().then(function(list){
-      var t='';
-      if(list){var p=best(nm,list);if(p)t=p.name;}else{t=nm;}
-      if(!t)return;
-      return fetch(url('/api/chat/status')+'&device='+encodeURIComponent(dev())+'&peer='+encodeURIComponent(t),{cache:'no-store'})
+    peersFresh().then(function(list){
+      /* الـstatus بياخد peer = device id مش الاسم */
+      var pid='';
+      if(list){var p=best(nm,list);if(p)pid=p.id||'';}
+      if(!pid)return;
+      return fetch(url('/api/chat/status')+'&device='+encodeURIComponent(dev())+'&peer='+encodeURIComponent(pid),{cache:'no-store'})
         .then(function(r){return r.ok?r.json():null;})
         .then(function(j){
           if(!j||!j.items)return;
