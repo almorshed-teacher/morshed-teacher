@@ -267,10 +267,42 @@ button{font:inherit;border:0;cursor:pointer}
     return c;
   }
 
+  /* ===== اختيار المايك ===== */
+  /* في بلاغات WebRTC إن المايك المختار على أندرويد هو اللي بيحدد مسار الصوت،
+     فبنحاول نمسك مايك سماعة الأذن/الهاندسيت لو موجود قبل أي حاجة تانية. */
+  var micRoute='',earHintShown=false;
+  function pickEarInput(ins){
+    var ear=/earpiece|handset|receiver|headset|ear|أذن|اذن/i,spk=/speaker|speakerphone|سبيكر|مكبر/i;
+    for(var i=0;i<ins.length;i++){
+      var l=(ins[i].label||'');
+      if(l&&ear.test(l)&&!spk.test(l))return ins[i].deviceId;
+    }
+    return null;
+  }
   async function mic(){
     if(localStream)return localStream;
-    localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    var base={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+    var first=await navigator.mediaDevices.getUserMedia({audio:base,video:false});
+    /* أسماء الأجهزة بتفضل فاضية لحد ما إذن المايك يتاخد، فبنبص تاني بعد الإذن */
+    try{
+      var ds=await navigator.mediaDevices.enumerateDevices();
+      var id=pickEarInput(ds.filter(function(d){return d.kind==='audioinput';}));
+      if(id){
+        try{
+          var s2=await navigator.mediaDevices.getUserMedia({audio:Object.assign({deviceId:{exact:id}},base),video:false});
+          first.getTracks().forEach(function(t){t.stop();});
+          localStream=s2;micRoute='ear';
+          return localStream;
+        }catch(e){}
+      }
+    }catch(e){}
+    localStream=first;micRoute='default';
     return localStream;
+  }
+  function micHint(){
+    if(micRoute==='ear'||canSink||earHintShown)return;
+    earHintShown=true;
+    spkNote('مفيش مايك سماعة أذن على الجهاز ده، فالصوت غالباً هيطلع من السبيكر.');
   }
 
   function startTimer(){
@@ -288,7 +320,7 @@ button{font:inherit;border:0;cursor:pointer}
       remoteId=peer.id;remoteName=peer.name||'معلم';
       callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
       callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
-      await mic();
+      await mic();micHint();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
       var offer=await pc.createOffer();await pc.setLocalDescription(offer);
@@ -302,7 +334,7 @@ button{font:inherit;border:0;cursor:pointer}
       remoteId=o.from;remoteName=o.fromName||'معلم';
       callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
       callStatus.textContent='بيتوصل…';timerEl.textContent='00:00';show(callBox);paintRoute();
-      await mic();
+      await mic();micHint();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
       await pc.setRemoteDescription(o.sdp);
