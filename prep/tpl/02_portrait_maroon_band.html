@@ -1,0 +1,66 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<style>
+@page { size:A4 portrait; margin:0; }
+* { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+html,body { margin:0; padding:0; background:#fff; }
+body { font-family:'Noto Sans Arabic','Noto Naskh Arabic',sans-serif; color:#111; }
+.page { background:#fff; display:flex; }
+.page.port { width:210mm; height:297mm; padding:7mm; }
+.page.land { width:297mm; height:210mm; padding:6mm; }
+.frame { flex:1; border:1px solid #6f6f6f; padding:3.5mm; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+table { border-collapse:collapse; width:100%; }
+table.hdr { table-layout:fixed; height:100%; }
+.hdr tr { height:100%; }
+.hdr td { border:1px solid #4a4a4a; vertical-align:top; height:100%; }
+.hcell { display:flex; flex-direction:column; height:100%; }
+.hcell .lbl { display:block; text-align:center; font-weight:700; color:#111; line-height:1.15; }
+.hcell .sub { display:block; text-align:center; color:#555; line-height:1.1; }
+.hcell .blank { flex:1; min-height:2mm; }
+.sec { display:flex; align-items:center; height:100%; }
+.sec .sq { background:#6d2233; flex:0 0 auto; }
+.sec .bar { background:#6d2233; color:#fff; font-weight:700; display:inline-block; }
+.sec .vbar { background:#6d2233; flex:0 0 auto; align-self:stretch; width:1.8mm; }
+.sec .t { font-weight:700; color:#521827; }
+.sec.sec-band { background:#f2eaea; border-top:.8mm solid #6d2233; padding:0 2mm; width:100%; }
+.sec.sec-under { width:100%; border-bottom:.7mm solid #6d2233; padding-bottom:.5mm; align-items:flex-end; }
+.sec.sec-vbar { padding-right:1.5mm; }
+.box { border:1px solid #4a4a4a; background:#fff; }
+.tbl { table-layout:fixed; height:100%; }
+.tbl th, .tbl td { border:1px solid #4a4a4a; background:#fff; }
+.tbl th { background:#f2eaea; font-weight:700; color:#111; }
+.pair { display:flex; }
+.pair > .cell { border:1px solid #4a4a4a; display:flex; flex-direction:column; background:#fff; }
+.pair > .cell > .hd { background:#f2eaea; border-bottom:1px solid #4a4a4a; font-weight:700; color:#111; flex:0 0 auto; }
+/* portrait density */
+.d-full .lbl { font-size:11.5pt; } .d-full .sub { font-size:7.5pt; }
+.d-full .sec .sq { width:3.2mm; height:3.2mm; } .d-full .sec .t { font-size:12.5pt; }
+.d-full .sec .bar { font-size:12pt; padding:.5mm 3.5mm; }
+.d-full .tbl th { font-size:11pt; padding:1.1mm 1.8mm; }
+.d-full .pair > .cell > .hd { font-size:11.5pt; padding:.8mm 1.8mm; }
+.d-full .hdr td { padding:1.2mm 1.8mm; }
+.d-full .sec { gap:2mm; }
+/* landscape density */
+.d-med .lbl { font-size:10.5pt; } .d-med .sub { font-size:7pt; }
+.d-med .sec .sq { width:3mm; height:3mm; } .d-med .sec .t { font-size:11.5pt; }
+.d-med .sec .bar { font-size:11pt; padding:.45mm 3mm; }
+.d-med .tbl th { font-size:10pt; padding:.9mm 1.6mm; }
+.d-med .pair > .cell > .hd { font-size:10.5pt; padding:.7mm 1.6mm; }
+.d-med .hdr td { padding:1mm 1.6mm; }
+.d-med .sec { gap:1.8mm; }
+</style></head><body><div class="page port"><div class="frame"><div class="lesson d-full" style="display:flex;flex-direction:column;gap:1.70mm;height:275.50mm">
+      <div style="height:20.00mm;display:flex;flex-direction:column"><table class="hdr"><tr><td style="width:14%"><div class="hcell"><span class="lbl">اليوم</span><span class="blank"></span></div></td><td style="width:38%"><div class="hcell"><span class="lbl">التاريخ</span><span class="sub">ميلادي — هجري</span><span class="blank"></span></div></td><td style="width:24%"><div class="hcell"><span class="lbl">الفترة</span><span class="blank"></span></div></td><td style="width:24%"><div class="hcell"><span class="lbl">الفصل</span><span class="blank"></span></div></td></tr></table></div>
+      <div style="height:20.00mm;display:flex;flex-direction:column"><table class="hdr"><tr><td style="width:18%"><div class="hcell"><span class="lbl">المادة</span><span class="blank"></span></div></td><td style="width:12%"><div class="hcell"><span class="lbl">الصف</span><span class="blank"></span></div></td><td style="width:24%"><div class="hcell"><span class="lbl">الوحدة</span><span class="blank"></span></div></td><td style="width:30%"><div class="hcell"><span class="lbl">عنوان الدرس</span><span class="blank"></span></div></td><td style="width:16%"><div class="hcell"><span class="lbl">الفرع</span><span class="blank"></span></div></td></tr></table></div>
+      <div style="height:8.20mm"><div class="sec sec-band"><span class="t">التمهيد والتهيئة</span></div></div>
+      <div class="box" style="height:33.65mm"></div>
+      <div style="height:8.20mm"><div class="sec sec-band"><span class="t">الأدوات / مصادر التعلم</span></div></div>
+      <div class="box" style="height:33.65mm"></div>
+      <div style="height:8.20mm"><div class="sec sec-band"><span class="t">نواتج التعلم والمحتوى والاستراتيجيات</span></div></div>
+      <div style="height:87.29mm;display:flex;flex-direction:column"><table class="tbl"><tr style="height:12.50%">
+      <th style="width:38%">نواتج التعلم</th><th style="width:40%">المحتوى (الأنشطة)</th><th style="width:22%">الاستراتيجيات</th></tr><tr style="height:21.88%"><td></td><td></td><td></td></tr><tr style="height:21.88%"><td></td><td></td><td></td></tr><tr style="height:21.88%"><td></td><td></td><td></td></tr><tr style="height:21.88%"><td></td><td></td><td></td></tr></table></div>
+      <div class="pair" style="height:61.17mm">
+        <div class="cell" style="flex:1"><div class="hd">الأداء الصفي</div></div>
+        <div class="cell" style="flex:1"><div class="hd">الأداء المنزلي</div></div>
+      </div>
+      <div style="height:8.20mm"><div class="sec sec-band"><span class="t">التقويم</span></div></div>
+      <div class="box" style="height:33.65mm"></div>
+    </div></div></div></body></html>

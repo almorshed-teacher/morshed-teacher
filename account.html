@@ -123,6 +123,18 @@ function phoneError(d){
 }
 function phoneInput(el){el.value=normNum(el.value).slice(0,11)}
 function h(x){document.getElementById('app').innerHTML=x}
+/* BACKFIX_V3 — الرجوع يرجّع للشاشة اللي قبلها، ومن أول شاشة يرجّع للتطبيق من غير ما يقفله */
+var __stk=['base'],__cur='base';
+function __mark(id){if(__cur===id)return;__cur=id;__stk.push(id);try{history.pushState({acc:id},'');}catch(e){}}
+function __render(id){var M={home:screenHome,sub:screenSub,pay:screenPay,req:screenReq,sent:screenSent,name:screenName,pw:screenPw,help:screenHelp,signup:screenSignup,login:screenLogin,admin:(typeof screenAdmin==='function'?screenAdmin:null)};var f=M[id];if(f){try{f();}catch(e){}}}
+function __leave(){try{sessionStorage.setItem('nosplash','1');}catch(e){}try{if(document.referrer&&document.referrer.indexOf(location.origin)===0){history.back();return;}}catch(e){}try{sessionStorage.setItem('nosplash','1');}catch(e){}try{location.replace('index.html');}catch(e){location.href='index.html';}}
+function backScr(){if(__stk.length>1){try{history.back();return;}catch(e){}}__leave();}
+window.addEventListener('popstate',function(e){
+  try{
+    if(__stk.length>1){__stk.pop();__cur=__stk[__stk.length-1];if(__cur==='base'){__leave();return;}__render(__cur);return;}
+    __leave();
+  }catch(x){__leave();}
+});
 var MSG={code_used:'الكود ده مستخدم قبل كده',pending_proof_exists:'فيه صورة تحويل مستنية المراجعة بالفعل',bad_file_path:'الصورة مش مظبوطة، جرب تاني',method_required:'اختار طريقة الدفع',no_teacher_profile:'الحساب مش مكتمل، سجل من الأول',already_reviewed:'اتشاف قبل كده',proof_not_found:'الطلب مش موجود',code_not_found:'الكود مش موجود',phone_taken:'الرقم ده مسجل قبل كده',not_admin:'مش مسموح',invalid_credentials:'الرقم أو كلمة السر غلط',user_already_exists:'الرقم ده مسجل قبل كده'};
 function m(e){var s=(e&&(e.message||e.error_description||e.error))||'';for(var k in MSG){if(s.indexOf(k)>=0)return MSG[k]}return 'حصل خطأ، جرب تاني'}
 
@@ -210,15 +222,15 @@ function reqBoxHTML(p,open){
     '</div></div>';
 }
 function myProof(){ return (S.proofs&&S.proofs[0])||null; }
-function screenReq(){
+function screenReq(){__mark('req');
   var p=myProof();
-  h('<div class="hdr" style="padding:22px 20px 20px"><div class="hrow"><div onclick="go()" style="width:34px;height:34px;border-radius:10px;background:#F0FBFA;display:flex;align-items:center;justify-content:center;font-size:19px;color:#00A99D;cursor:pointer">›</div><div style="font-size:19px;font-weight:700;flex:1;text-align:center">حالة الطلب</div><div style="width:34px"></div></div></div>'+
+  h('<div class="hdr" style="padding:22px 20px 20px"><div class="hrow"><div onclick="backScr()" style="width:34px;height:34px;border-radius:10px;background:#F0FBFA;display:flex;align-items:center;justify-content:center;font-size:19px;color:#00A99D;cursor:pointer">›</div><div style="font-size:19px;font-weight:700;flex:1;text-align:center">حالة الطلب</div><div style="width:34px"></div></div></div>'+
   '<div class="wrap">'+(p?reqBoxHTML(p,true):'<div class="card"><div class="note" style="margin:0">مفيش طلبات لسه.</div><button class="btn" style="margin-top:12px" onclick="screenSub()">اشترك في الترم</button></div>')+
-  '<button class="btn sec" onclick="go()">رجوع</button></div>');
+  '<button class="btn sec" onclick="backScr()">رجوع</button></div>');
 }
 function go(){var g=(location.search.match(/[?&]go=([a-z]+)/)||[])[1]; if(g==='sub'&&!(S.sub&&S.sub.active))return screenSub(); if(g==='pw')return screenPw(); if(S.admin)return screenAdmin(); return screenHome();}
 
-function screenLogin(err){
+function screenLogin(err){__mark('login');
   h('<div class="hdr" style="text-align:center;padding:36px 22px 32px"><div class="brand">مرشد المعلم</div><div class="sub">دخول المعلم</div></div>'+
   '<div class="wrap"><div class="card">'+
   '<label class="lbl">رقم الموبايل</label><input id="ph" inputmode="numeric" maxlength="11" oninput="phoneInput(this)" placeholder="01xxxxxxxxx" dir="ltr">'+
@@ -242,7 +254,7 @@ async function doLogin(){
   if(r.error)return screenLogin(m(r.error));
   S.me=r.data.user;await loadState();afterAuth();
 }
-function screenSignup(){
+function screenSignup(){__mark('signup');
   h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">حساب جديد</div><div class="sub">دقيقة واحدة</div></div>'+
   '<div class="wrap"><div class="card">'+
   '<label class="lbl">الاسم</label><input id="nm" placeholder="اسمك زي ما تحب يظهر">'+
@@ -267,12 +279,12 @@ async function doSignup(){
   S.me=r.data.user;await loadState();afterAuth();
 }
 function screenSignup0(err){screenSignup();setTimeout(function(){var e=document.getElementById('em');if(e)e.innerHTML='<div class="err">'+err+'</div>'},0)}
-function screenHelp(){
+function screenHelp(){__mark('help');
   h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">نسيت كلمة السر</div></div>'+
   '<div class="wrap"><div class="card"><div style="font-size:15px;line-height:1.9">كلّم الدعم الفني من داخل التطبيق، وهو يعملك كلمة سر جديدة ويديهالك.</div>'+
   '<button class="btn" onclick="screenLogin()">رجوع</button></div></div>');
 }
-function screenHome(){
+function screenHome(){__mark('home');
   var on=!!(S.sub&&S.sub.active);
   var items=[['cal','توزيعة المنهج',1],['open','كتب الوزارة',1],['file','التحضير',0],['book','ملزمة المرشد',0],['chart','التقييم الأسبوعي',0]];
   var rows=items.map(function(i){
@@ -306,7 +318,7 @@ var PAY=[
  {k:'ep',n:'إيزي باي',d:'01025943077',ic:'ي',c:'#0F4C81'}
 ];
 var PICK=null, FILE=null, PROOFS=[];
-function screenSub(){
+function screenSub(){__mark('sub');
   var nm=(S.me&&S.me.user_metadata&&S.me.user_metadata.full_name)||'';
   var ph=(S.me&&S.me.user_metadata&&S.me.user_metadata.phone)||'';
   var rows=PAY.map(function(p,i){
@@ -321,16 +333,16 @@ function screenSub(){
   '<div class="wrap">'+
   '<div class="card"><div style="font-size:15px;font-weight:700;margin-bottom:11px">خطوات الدفع</div>'+[["اختر وسيلة الدفع المناسبة لك"],["انسخ الرقم"],["حوّل المبلغ وابعت لقطة شاشة بالتحويل"]].map(function(t,i){return '<div style="display:flex;align-items:center;gap:11px;padding:7px 0">'+'<div style="width:26px;height:26px;border-radius:9px;background:#E9FBFA;color:#00A99D;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+ar(String(i+1))+'</div>'+'<div style="font-size:14.5px;font-weight:600;color:#1B3331">'+t[0]+'</div></div>';}).join('')+'</div>'+
   '<div class="card"><div style="font-size:15px;font-weight:700;margin-bottom:11px">اختر وسيلة الدفع المناسبة لك</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+rows+'</div></div>'+
-  '<button class="btn sec" onclick="go()">رجوع</button>'+
+  '<button class="btn sec" onclick="backScr()">رجوع</button>'+
   '<div style="text-align:center;margin:16px 0 6px"><a href="index.html?go=dm&who=%D9%81%D8%B1%D9%8A%D9%82%20%D8%AF%D8%B9%D9%85%20%D9%85%D8%B1%D8%B4%D8%AF%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#7D5980;font-size:12.5px;font-weight:700"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#E9FBFA"><svg viewBox="0 0 24 24" fill="none" stroke="#40FAE7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><circle cx="12" cy="12" r="9.5"/><path d="M9.7 9.3a2.4 2.4 0 1 1 3.7 2.1c-.7.4-1.2.9-1.2 1.7"/><path d="M12 16.7v.2"/></svg></span>لمشكلات الدفع<span style="color:#40FAE7;text-decoration:underline;text-underline-offset:3px">راسلنا</span><img src="icons/nav-msg.png" alt="" style="width:22px;height:22px;border-radius:50%;display:block"></a></div></div>');
 }
 function pickPay(i){PICK=i;FILE=null;screenPay();}
-function screenPay(){
+function screenPay(){__mark('pay');
   var mp=myProof();
   if(mp&&mp.status==='pending'){
-    h('<div class="hdr" style="padding:22px 20px 20px"><div class="hrow"><div onclick="screenSub()" style="width:34px;height:34px;border-radius:10px;background:#F0FBFA;display:flex;align-items:center;justify-content:center;font-size:19px;color:#00A99D;cursor:pointer">›</div><div style="font-size:19px;font-weight:700;flex:1;text-align:center">حالة الطلب</div><div style="width:34px"></div></div></div>'+
+    h('<div class="hdr" style="padding:22px 20px 20px"><div class="hrow"><div onclick="backScr()" style="width:34px;height:34px;border-radius:10px;background:#F0FBFA;display:flex;align-items:center;justify-content:center;font-size:19px;color:#00A99D;cursor:pointer">›</div><div style="font-size:19px;font-weight:700;flex:1;text-align:center">حالة الطلب</div><div style="width:34px"></div></div></div>'+
     '<div class="wrap"><div class="card"><div class="note" style="margin:0">عندك طلب مستني المراجعة. مش هينفع تبعت طلب جديد قبل ما نراجعه.</div></div>'+
-    reqBoxHTML(mp,true)+'<button class="btn sec" onclick="go()">رجوع</button></div>');
+    reqBoxHTML(mp,true)+'<button class="btn sec" onclick="backScr()">رجوع</button></div>');
     return;
   }
   var nm=(S.me&&S.me.user_metadata&&S.me.user_metadata.full_name)||'';
@@ -343,7 +355,7 @@ function screenPay(){
   var cp='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00A99D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
   var html=`<div style="background:#F5FAF9;min-height:100vh">
 <div style="background:#fff;border-bottom:1px solid #E9F2F1;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5">
-<div onclick="screenSub()" style="width:34px;height:34px;border-radius:10px;background:#F0FBFA;display:flex;align-items:center;justify-content:center;font-size:19px;color:#00A99D;cursor:pointer">›</div>
+<div onclick="backScr()" style="width:34px;height:34px;border-radius:10px;background:#F0FBFA;display:flex;align-items:center;justify-content:center;font-size:19px;color:#00A99D;cursor:pointer">›</div>
 <div style="flex:1;text-align:center;font-size:18px;font-weight:700;color:#1B3331">تفعيل الاشتراك</div><div style="width:34px"></div></div>
 <div style="padding:14px">
 <div style="background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 4px 16px rgba(58,26,80,.07)">
@@ -405,7 +417,7 @@ function shrinkImg(f){
 }
 function proofErr(msg,raw){
   if(!raw) return '<div class="err">'+msg+'</div><button class="btn sec" style="margin-top:10px" onclick="sendProof()">جرب تاني</button>';
-  return '<div class="err">'+msg+'</div><button class="btn sec" style="margin-top:10px" onclick="screenSub()">رجوع للاشتراك</button>';
+  return '<div class="err">'+msg+'</div><button class="btn sec" style="margin-top:10px" onclick="backScr()">رجوع للاشتراك</button>';
 }
 function proofErrRaw(msg,raw){
   return '<div class="err">'+msg+'</div>'+
@@ -472,7 +484,7 @@ function copyNo(){
   var m=document.getElementById('cpmsg');
   if(m){m.textContent='تم نسخ الرقم ✓';setTimeout(function(){m.textContent='دوس على الرقم عشان تنسخه'},1800);}
 }
-function screenSent(){
+function screenSent(){__mark('sent');
   h('<div class="hdr" style="text-align:center;padding:38px 22px 30px"><div class="brand">تم الإرسال</div></div>'+
   '<div class="wrap"><div class="card" style="text-align:center">'+
   '<div style="font-size:46px;margin-bottom:10px">✅</div>'+
@@ -481,7 +493,7 @@ function screenSent(){
   '</div>'+
   (myProof()?reqBoxHTML(myProof(),false):'')+
   '<button class="btn" style="margin-top:18px" onclick="go()">تمام</button>'+
-  '<button class="btn sec" onclick="screenSub()">رجوع للاشتراك</button></div>');
+  '<button class="btn sec" onclick="backScr()">رجوع للاشتراك</button></div>');
 }
 
 async function useCode(){
@@ -494,7 +506,7 @@ async function useCode(){
   var q=await sb.rpc('my_subscription');S.sub=q.data||null;
   screenHome();
 }
-function screenName(err){
+function screenName(err){__mark('name');
   var nm=(S.me&&S.me.user_metadata&&S.me.user_metadata.full_name)||'';
   h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">تعديل الاسم</div><div class="sub">الاسم اللي يظهر ليك وللإدارة</div></div>'+
   '<div class="wrap"><div class="card">'+
@@ -520,7 +532,7 @@ async function saveName(){
   '<div style="font-size:17px;font-weight:700;margin-bottom:6px">الاسم اتغير</div>'+
   '<button class="btn" style="margin-top:16px" onclick="screenHome()">تمام</button></div></div>');
 }
-function screenPw(err){
+function screenPw(err){__mark('pw');
   h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">تغيير كلمة السر</div><div class="sub">اختار كلمة سر جديدة</div></div>'+
   '<div class="wrap"><div class="card">'+
   '<label class="lbl">كلمة السر الجديدة</label><input id="np" type="password" placeholder="٦ حروف أو أرقام على الأقل">'+
@@ -544,11 +556,11 @@ async function savePw(){
   '<div style="font-size:14px;color:#7A8A8E;line-height:1.8">من هنا ورايح ادخل بيها.</div>'+
   '<button class="btn" style="margin-top:16px" onclick="screenHome()">تمام</button></div></div>');
 }
-function backApp(){try{sessionStorage.setItem('nosplash','1');}catch(e){}try{location.replace('index.html');}catch(e){location.href='index.html';}}
+function backApp(){try{sessionStorage.setItem('nosplash','1');}catch(e){}try{sessionStorage.setItem('nosplash','1');}catch(e){}try{location.replace('index.html');}catch(e){location.href='index.html';}}
 async function logout(){await sb.auth.signOut();S={sub:null,admin:false,me:null};screenLogin()}
 
 var T=[];
-async function screenAdmin(){
+async function screenAdmin(){__mark('admin');
   h('<div class="spin">بنجهز اللوحة…</div>');
   var r=await sb.rpc('admin_list_teachers');
   T=(r.data||[]);

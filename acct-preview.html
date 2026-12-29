@@ -92,8 +92,8 @@ var S={sub:null,admin:false,me:null};
 /*TERM-LOGIC-START*/
 /* تواريخ الترمين — مكان واحد بس. عدّل التواريخ هنا لو خطة الوزارة مختلفة. */
 var TERMS=[
-  {id:'t1',name:'الترم الأول 2026/2027',label:'الترم الأول ٢٠٢٦/٢٠٢٧',start:'2026-09-19',end:'2027-01-28'},
-  {id:'t2',name:'الترم الثاني 2026/2027',label:'الترم الثاني ٢٠٢٦/٢٠٢٧',start:'2027-02-06',end:'2027-05-27'}
+  {id:'t1',name:'الترم الأول 2026/2027',label:'الترم الأول ٢٠٢٦/٢٠٢٧',start:'2026-09-12',end:'2027-01-21'},
+  {id:'t2',name:'الترم الثاني 2026/2027',label:'الترم الثاني ٢٠٢٦/٢٠٢٧',start:'2027-02-06',end:'2027-06-24'}
 ];
 function termById(id){for(var i=0;i<TERMS.length;i++)if(TERMS[i].id===id)return TERMS[i];return null;}
 function termNow(){var d=new Date(),t=null;for(var i=0;i<TERMS.length;i++){if(d>=new Date(TERMS[i].start+'T00:00:00')&&d<=new Date(TERMS[i].end+'T23:59:59'))t=TERMS[i];}return t||TERMS[0];}
