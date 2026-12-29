@@ -6322,6 +6322,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         try{seen=JSON.parse(localStorage.getItem('mr_dm_seen')||'{}')||{};}catch(e){}
         j.chats.forEach(function(c){
           var nm=String(c.peerName||c.peer||'').trim();
+          try{if(nm&&c.peer){var pm=JSON.parse(localStorage.getItem('mr_peerid')||'{}')||{};if(pm[nm]!==c.peer){pm[nm]=c.peer;localStorage.setItem('mr_peerid',JSON.stringify(pm));}}}catch(e){}
           if(!nm)return;
           var arr=all[nm]||[],last=arr[arr.length-1];
           if(c.lastText&&(!last||(c.lastTs||0)>(last.ts||0))){
@@ -6344,11 +6345,18 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       /* زي الـstatus: peer = device id */
       var pid='';
       if(list){var p=best(nm,list);if(p)pid=p.id||'';}
-      if(!pid)return;
-      fetch(url('/api/chat/read'),{
-        method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({device:dev(),peer:pid})
-      }).catch(function(){});
+      var alt='';
+      try{var pm=JSON.parse(localStorage.getItem('mr_peerid')||'{}')||{};alt=pm[nm]||'';}catch(e){}
+      var keys=[];
+      if(pid)keys.push(pid);
+      if(alt&&alt!==pid)keys.push(alt);
+      if(!keys.length)return;
+      keys.forEach(function(k){
+        fetch(url('/api/chat/read'),{
+          method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({device:dev(),peer:k})
+        }).catch(function(){});
+      });
     }).catch(function(){});
   }
 
@@ -6489,12 +6497,23 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     if(!nm)return;
     peersFresh().then(function(list){
       /* الـstatus بياخد peer = device id مش الاسم */
+      /* المطابقة بتقبل الاتنين: device id أو uid بتاع الحساب */
       var pid='';
       if(list){var p=best(nm,list);if(p)pid=p.id||'';}
-      if(!pid)return;
-      return fetch(url('/api/chat/status')+'&device='+encodeURIComponent(dev())+'&peer='+encodeURIComponent(pid),{cache:'no-store'})
-        .then(function(r){return r.ok?r.json():null;})
-        .then(function(j){
+      var alt='';
+      try{var pm=JSON.parse(localStorage.getItem('mr_peerid')||'{}')||{};alt=pm[nm]||'';}catch(e){}
+      var keys=[];
+      if(pid)keys.push(pid);
+      if(alt&&alt!==pid)keys.push(alt);
+      if(!keys.length)return;
+      var jobs=keys.map(function(k){
+        return fetch(url('/api/chat/status')+'&device='+encodeURIComponent(dev())+'&peer='+encodeURIComponent(k),{cache:'no-store'})
+          .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+      });
+      return Promise.all(jobs).then(function(rs){
+          var items=[];
+          rs.forEach(function(j){if(j&&j.items)items=items.concat(j.items);});
+          var j={items:items};
           if(!j||!j.items)return;
           var st={};
           j.items.forEach(function(it){if(it&&it.id)st[it.id]=it.status;});
@@ -6505,7 +6524,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
             if(m.rd!==v){m.rd=v;changed=true;}
           });
           if(changed){save(all);repaint()}
-        });
+      });
     }).catch(function(){});
   }
   function openThreadName(){
