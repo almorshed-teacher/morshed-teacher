@@ -6302,6 +6302,19 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     }catch(e){}
   }
 
+  /* زرار الإرسال يظهر مع أي كتابة، على أي كيبورد */
+  function syncSendBtn(){
+    try{
+      var f=document.getElementById('cdmin'),w=document.getElementById('dmac');
+      if(!f||!w)return;
+      if(String(f.value||'').trim())w.classList.add('typing');else w.classList.remove('typing');
+    }catch(e){}
+  }
+  ['input','keyup','change','compositionend','focus','click'].forEach(function(ev){
+    document.addEventListener(ev,function(e){if(e.target&&e.target.id==='cdmin')syncSendBtn();},true);
+  });
+  setInterval(syncSendBtn,800);
+
   /* ---------- علامات التسليم والقراءة ---------- */
   function markSent(name,text,resp){
     try{
