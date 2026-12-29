@@ -6606,6 +6606,26 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         b.addEventListener('click',function(){ensureThread(p.name);},true);
         list.appendChild(b);
       });
+      /* البحث في نص الرسائل نفسها (مش آخر رسالة بس) */
+      var all=store();
+      Object.keys(all).forEach(function(nm){
+        if(have[nm])return;
+        var arr=all[nm]||[],hit=null;
+        for(var j=arr.length-1;j>=0;j--){
+          var m=arr[j];
+          if(m&&m.x&&norm(m.x).indexOf(norm(q))>-1){hit=m;break;}
+        }
+        if(!hit)return;
+        have[nm]=1;
+        var b2=document.createElement('button');
+        b2.className='msgrow srvrow';
+        b2.setAttribute('data-cdm',encodeURIComponent(nm));
+        b2.innerHTML='<span class="mav"><svg viewBox="0 0 24 24" width="72%" height="72%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="4.1"/><path d="M3.9 21c.9-4.4 4.2-6.9 8.1-6.9s7.2 2.5 8.1 6.9z"/></svg></span><span class="mtx"><div class="mtn"></div><div class="mts"></div></span>';
+        b2.querySelector('.mtn').textContent=nm;
+        b2.querySelector('.mts').textContent='رسالة: '+String(hit.x).slice(0,44);
+        b2.addEventListener('click',function(){ensureThread(nm);},true);
+        list.appendChild(b2);
+      });
     }catch(e){}
   }
   setInterval(function(){
