@@ -145,13 +145,39 @@ button{font:inherit;border:0;cursor:pointer}
 
   var sb=supabase.createClient(SU,SK,{auth:{persistSession:false,autoRefreshToken:false}});
 
-  /* ===== نغمات الرنين (من غير ملفات صوت) ===== */
-  var actx=null,ringT=null,dialT=null;
+  /* ===== نغمات: رنة من ملف صوتي (نغمة ٣) + نغمة انتظار ===== */
+  var actx=null,dialT=null,ringAudio=null;
+  function ringSrc(){
+    try{
+      var a=new Audio();
+      if(a.canPlayType('audio/mp4; codecs="mp4a.40.2"'))return 'sfx/ring3.m4a';
+      if(a.canPlayType('audio/mpeg'))return 'sfx/ring3.mp3';
+    }catch(e){}
+    return 'sfx/ring3.ogg';
+  }
   function ensureAudio(){
     try{
       if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}
       if(actx&&actx.state==='suspended')actx.resume();
     }catch(e){}
+    if(!ringAudio){
+      try{
+        ringAudio=new Audio(ringSrc());
+        ringAudio.loop=true;ringAudio.preload='auto';ringAudio.volume=1;
+      }catch(e){}
+    }
+    /* المتصفحات بتمنع الصوت قبل أي لمسة — بنشغّل الملف جوه أول ضغطة وبنوقفه فوراً */
+    if(ringAudio&&!ringAudio.getAttribute('data-unlocked')){
+      ringAudio.setAttribute('data-unlocked','1');
+      try{
+        ringAudio.volume=0;
+        var p=ringAudio.play();
+        var relock=function(){try{ringAudio.pause();ringAudio.currentTime=0;ringAudio.volume=1;}catch(e){}};
+        if(p&&p.then){p.then(relock).catch(relock);}
+        else{relock();}
+        setTimeout(relock,900);
+      }catch(e){}
+    }
   }
   function beep(freq,dur,delay,vol){
     if(!actx)return;
@@ -167,13 +193,16 @@ button{font:inherit;border:0;cursor:pointer}
       o.start(t0);o.stop(t0+dur+0.06);
     }catch(e){}
   }
-  function ringCycle(){
-    beep(950,0.35,0,0.18);beep(720,0.35,0.45,0.18);
-    try{if(navigator.vibrate)navigator.vibrate([500,250,500]);}catch(e){}
+  function startRing(){
+    ensureAudio();
+    if(ringAudio){try{ringAudio.volume=1;ringAudio.currentTime=0;var p=ringAudio.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+    try{if(navigator.vibrate)navigator.vibrate([900,400,900,1500]);}catch(e){}
+  }
+  function stopRing(){
+    if(ringAudio){try{ringAudio.pause();ringAudio.currentTime=0;}catch(e){}}
+    try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
   }
   function dialCycle(){beep(425,0.9,0,0.06);}
-  function startRing(){ensureAudio();if(ringT)return;ringCycle();ringT=setInterval(ringCycle,2400);}
-  function stopRing(){if(ringT){clearInterval(ringT);ringT=null;}try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}}
   function startDial(){ensureAudio();if(dialT)return;dialCycle();dialT=setInterval(dialCycle,2600);}
   function stopDial(){if(dialT){clearInterval(dialT);dialT=null;}}
   function stopAllTones(){stopRing();stopDial();}
@@ -191,11 +220,14 @@ button{font:inherit;border:0;cursor:pointer}
     Object.keys(st).forEach(function(k){(st[k]||[]).forEach(function(p){if(p&&p.id&&p.id!==myId)out.push(p);});});
     return out;
   }
+  var noteUntil=0;
+  function sayNote(t){lobbyStatus.textContent=t;noteUntil=Date.now()+6000;}
+  function noteHold(){return Date.now()<noteUntil;}
   function renderPeers(){
     var list=onlinePeers();
     peersBox.innerHTML='';
-    if(!list.length){lobbyStatus.textContent='مستني حد تاني يدخل…';return;}
-    lobbyStatus.textContent=list.length+' متصل دلوقتي';
+    if(!list.length){if(!noteHold())lobbyStatus.textContent='مستني حد تاني يدخل…';return;}
+    if(!noteHold())lobbyStatus.textContent=list.length+' متصل دلوقتي';
     list.forEach(function(p){
       var row=document.createElement('div');row.className='peer';
       var av=document.createElement('span');av.className='av';av.textContent=initial(p.name);
@@ -281,8 +313,8 @@ button{font:inherit;border:0;cursor:pointer}
     remoteAudio.srcObject=null;
     el('muteBtn').classList.remove('off');el('micOn').classList.remove('hidden');el('micOff').classList.add('hidden');el('muteLbl').textContent='كتم';
     show(lobbyBox);
-    if(note)lobbyStatus.textContent=note;
     renderPeers();
+    if(note)sayNote(note);
   }
 
   async function onSignal(m){
