@@ -193,7 +193,7 @@ button{font:inherit;border:0;cursor:pointer}
   var sb=supabase.createClient(SU,SK,{auth:{persistSession:false,autoRefreshToken:false}});
 
   /* ===== نغمات: رنة من ملف صوتي (نغمة ٣) + نغمة انتظار ===== */
-  var actx=null,dialT=null,ringAudio=null;
+  var actx=null,dialT=null,ringAudio=null,ringActive=false;
   function ringSrc(){
     try{
       var a=new Audio();
@@ -219,7 +219,12 @@ button{font:inherit;border:0;cursor:pointer}
       try{
         ringAudio.volume=0;
         var p=ringAudio.play();
-        var relock=function(){try{ringAudio.pause();ringAudio.currentTime=0;ringAudio.volume=1;}catch(e){}};
+        var relock=function(){
+          if(!ringAudio)return;
+          /* لو رنة حقيقية بدأت في الوقت ده، منقفلهاش — بنرجّع الصوت بس */
+          if(ringActive){try{ringAudio.volume=1;}catch(e){}return;}
+          try{ringAudio.pause();ringAudio.currentTime=0;ringAudio.volume=1;}catch(e){}
+        };
         if(p&&p.then){p.then(relock).catch(relock);}
         else{relock();}
         setTimeout(relock,900);
@@ -241,11 +246,13 @@ button{font:inherit;border:0;cursor:pointer}
     }catch(e){}
   }
   function startRing(){
+    ringActive=true;
     ensureAudio();
     if(ringAudio){try{ringAudio.volume=1;ringAudio.currentTime=0;var p=ringAudio.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
     try{if(navigator.vibrate)navigator.vibrate([900,400,900,1500]);}catch(e){}
   }
   function stopRing(){
+    ringActive=false;
     if(ringAudio){try{ringAudio.pause();ringAudio.currentTime=0;}catch(e){}}
     try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
   }
@@ -267,24 +274,66 @@ button{font:inherit;border:0;cursor:pointer}
 
 
   function onlinePeers(){
-    var out=[],st=(ch&&ch.presenceState)?ch.presenceState():{};
-    Object.keys(st).forEach(function(k){(st[k]||[]).forEach(function(p){if(p&&p.id&&p.id!==myId)out.push(p);});});
+    var out=[],st=(ch&&ch.presenceState)?ch.presenceState():{},now=Date.now();
+    Object.keys(st).forEach(function(k){(st[k]||[]).forEach(function(p){
+      if(!p||!p.id||p.id===myId)return;
+      /* مدخل قديم من تاب اتقفل أو صفحة اتعملها reload بيتشال */
+      if(p.t&&now-p.t>45000)return;
+      out.push(p);
+    });});
     return out;
   }
-  var noteUntil=0;
-  function sayNote(t){rdState.textContent=t;noteUntil=Date.now()+7000;}
+  function trackMe(){
+    if(!ch)return;
+    try{ch.track({id:myId,name:myName,t:Date.now()});}catch(e){}
+  }
+  var noteUntil=0,noteTimer=null;
+  function idleText(){return onlinePeers().length?'جاهز للاتصال':'الطرف التاني مش فاتح الصفحة دلوقتي';}
+  function sayNote(t){
+    rdState.textContent=t;noteUntil=Date.now()+7000;
+    clearTimeout(noteTimer);
+    noteTimer=setTimeout(function(){if(!pc)rdState.textContent=idleText();},7000);
+  }
   function noteHold(){return Date.now()<noteUntil;}
-  function pickPeer(list){
-    if(CONTACT){for(var i=0;i<list.length;i++){if(String(list[i].name||'').trim()===CONTACT)return list[i];}}
-    return list[0];
+
+  /* ===== التأكد إن الطرف التاني لسه فاتح الصفحة فعلاً ===== */
+  /* presence ممكن يبقى فيه دخول قديم (تاب اتقفل أو الصفحة اتعملها reload)
+     فبنبعت ping ونستنى pong قبل ما نرن، وبنرتّب الأحدث الأول. */
+  var pings={};
+  function pingPeer(p){
+    return new Promise(function(res){
+      var n=Math.random().toString(36).slice(2);
+      pings[n]={id:p.id,res:res};
+      try{send({type:'ping',to:p.id,n:n});}catch(e){}
+      setTimeout(function(){
+        var x=pings[n];
+        if(x){delete pings[n];x.res(false);}
+      },900);
+    });
+  }
+  async function pickLivePeer(){
+    var list=onlinePeers();
+    if(CONTACT){
+      var named=list.filter(function(p){return String(p.name||'').trim()===CONTACT;});
+      if(named.length)list=named;
+    }
+    list=list.slice().sort(function(a,b){return (b.t||0)-(a.t||0);});
+    for(var i=0;i<list.length&&i<4;i++){
+      if(await pingPeer(list[i]))return list[i];
+    }
+    return null;
   }
   var autoTried=false;
-  function onPeers(){
+  async function onPeers(){
     if(pc)return;
     var list=onlinePeers();
     if(list.length){
       if(!noteHold()||/مش فاتح الصفحة/.test(rdState.textContent)){noteUntil=0;rdState.textContent='جاهز للاتصال';}
-      if(AUTO&&!autoTried){autoTried=true;startCall(pickPeer(list));}
+      if(AUTO&&!autoTried){
+        autoTried=true;
+        var p=await pickLivePeer();
+        if(p)startCall(p);else sayNote('الطرف التاني مش فاتح الصفحة دلوقتي — لو فتحها اضغط اتصال');
+      }
     }else if(!noteHold()){
       rdState.textContent='الطرف التاني مش فاتح الصفحة دلوقتي';
     }
@@ -417,7 +466,7 @@ button{font:inherit;border:0;cursor:pointer}
       remoteId=peer.id;remoteName=peer.name||'معلم';
       var shown=CONTACT||remoteName;
       callAv.textContent=initial(shown);callNameEl.textContent=shown;
-      callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
+      callStatus.textContent='بيرن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
       clearRingTimeout();
       ringT=setTimeout(function(){if(pc&&pc.connectionState!=='connected'){endCall('مفيش رد');}},35000);
       await mic();
@@ -483,6 +532,11 @@ button{font:inherit;border:0;cursor:pointer}
     }else if(m.type==='ice'){
       if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(m.candidate);}catch(e){}}
       else{iceQueue.push(m.candidate);}
+    }else if(m.type==='ping'){
+      send({type:'pong',to:m.from,n:m.n});
+    }else if(m.type==='pong'){
+      var x=pings[m.n];
+      if(x&&x.id===m.from){delete pings[m.n];x.res(true);}
     }else if(m.type==='bye'){
       endCall('الطرف التاني قفل المكالمة');
     }else if(m.type==='busy'){
@@ -515,14 +569,16 @@ button{font:inherit;border:0;cursor:pointer}
     ch.on('broadcast',{event:'signal'},function(msg){onSignal(msg&&msg.payload);});
     ch.subscribe(async function(state){
       if(state==='SUBSCRIBED'){
-        await ch.track({id:myId,name:myName});
+        trackMe();
+        setInterval(trackMe,20000);
+        document.addEventListener('visibilitychange',function(){if(!document.hidden)trackMe();});
         onPeers();
         if(AUTO){
-          setTimeout(function(){
+          setTimeout(async function(){
             if(!pc&&!autoTried){
               autoTried=true;
-              var list=onlinePeers();
-              if(list.length)startCall(pickPeer(list));
+              var p=await pickLivePeer();
+              if(p)startCall(p);
               else sayNote('الطرف التاني مش فاتح الصفحة دلوقتي — لو فتحها اضغط اتصال');
             }
           },2500);
@@ -555,11 +611,12 @@ button{font:inherit;border:0;cursor:pointer}
   };
   el('nameIn').addEventListener('keydown',function(e){if(e.key==='Enter')el('nameOk').click();});
 
-  el('callBtn').onclick=function(){
+  el('callBtn').onclick=async function(){
     ensureAudio();
-    var list=onlinePeers();
-    if(!list.length){sayNote('الطرف التاني مش فاتح الصفحة دلوقتي');return;}
-    startCall(pickPeer(list));
+    noteUntil=0;
+    var p=await pickLivePeer();
+    if(!p){sayNote('الطرف التاني مش فاتح الصفحة دلوقتي');return;}
+    startCall(p);
   };
 
   el('acceptBtn').onclick=function(){stopRing();acceptCall();};
