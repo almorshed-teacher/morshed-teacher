@@ -36,11 +36,16 @@ button{font:inherit;border:0;cursor:pointer}
 .note{font-size:11.5px;color:#8AA9A4;margin-top:14px;line-height:1.8;border-top:1px solid #EAF5F2;padding-top:12px;font-weight:500}
 
 /* ===== شاشة المكالمة (نفس هيدر التطبيق) ===== */
+.askName{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));background:#fff;color:#17302C;border-radius:20px;padding:15px 15px 13px;z-index:70;box-shadow:0 18px 44px rgba(0,50,45,.3)}
+.askName p{font-size:12.5px;color:#6B8B86;margin:0 0 9px;font-weight:500;line-height:1.6}
+.askName .btn{margin-top:9px;padding:12px}
+.unlock{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:65;background:#fff;color:#0C6B62;border:0;border-radius:16px;padding:13px 15px;font:inherit;font-size:12.5px;font-weight:700;text-align:center;box-shadow:0 14px 34px rgba(0,50,45,.28);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .cMic{margin-top:9px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.72);position:relative;z-index:2;letter-spacing:.2px}
 .cMic.bad{color:#FFE0A6}
 .spknote{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;background:rgba(9,58,54,.94);color:#fff;font-size:12px;line-height:1.7;padding:11px 15px;border-radius:15px;text-align:center;font-weight:500;box-shadow:0 10px 24px rgba(0,40,36,.25)}
-#callBox,#incomingBox{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,#12B7AA 0%,#00A99D 45%,#00877E 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-#callBox::before,#incomingBox::before{content:'';position:absolute;width:520px;height:520px;top:-260px;right:-170px;border-radius:50%;background:radial-gradient(circle at 55% 45%,rgba(255,255,255,.32) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);pointer-events:none}
+#readyBox,#callBox,#incomingBox{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,#12B7AA 0%,#00A99D 45%,#00877E 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#readyBox::before,#callBox::before,#incomingBox::before{content:'';position:absolute;width:520px;height:520px;top:-260px;right:-170px;border-radius:50%;background:radial-gradient(circle at 55% 45%,rgba(255,255,255,.32) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);pointer-events:none}
 .cTop{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:22px 18px 0;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.86);position:relative;z-index:2}
 .cTop .lbl{letter-spacing:.2px}
 .cAvatar{width:112px;height:112px;border-radius:50%;margin:38px auto 0;background:rgba(255,255,255,.20);border:1.5px solid rgba(255,255,255,.42);display:grid;place-items:center;font-size:44px;font-weight:700;color:#fff;box-shadow:0 14px 34px rgba(0,60,55,.18);position:relative;z-index:2}
@@ -61,29 +66,24 @@ button{font:inherit;border:0;cursor:pointer}
 </head>
 <body>
 
-<!-- الدخول -->
-<div class="shell" id="joinBox">
-  <div class="card">
-    <h1>تجربة مكالمة صوتية</h1>
-    <p class="who hidden" id="whoLine"></p>
-    <p class="sub">افتح نفس اللينك على تليفونين، اكتب اسم مختلف في كل واحد، وبعدين اضغط «اتصل» جنب اسم الطرف التاني.</p>
-    <label for="nameIn">اسمك</label>
-    <input id="nameIn" type="text" placeholder="مثال: أ. محمود" maxlength="24" autocomplete="off">
-    <button id="joinBtn" class="btn">دخول</button>
-    <p class="status" id="joinStatus"></p>
-    <p class="note">مكالمة صوت بس، من غير سيرفر وسيط (TURN). لو مالمعتش على شبكة معينة، ده معناه إن الشبكة دي محتاجة السيرفر الوسيط.</p>
+<!-- شاشة الاتصال -->
+<div id="readyBox">
+  <div class="cTop"><span class="lbl">مكالمة صوتية · مرشد المعلم</span></div>
+  <div class="cAvatar" id="rdAv">م</div>
+  <div class="cName" id="rdName">مكالمة صوتية</div>
+  <div class="cState" id="rdState">بيدور على الطرف التاني…</div>
+  <div class="cBtns">
+    <div class="cbtn">
+      <button id="callBtn" class="rb ok" aria-label="اتصال">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2 2c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.7 1.4 1.8 2.5 3.2 3.2.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2 2c.5.5.5 1.3 0 1.8l-1.2 1.2c-.7.7-1.7 1-2.7.8-5.4-1.2-9.6-5.4-10.8-10.8-.2-1 .1-2 .8-2.7z"/></svg>
+      </button>
+      <span>اتصال</span>
+    </div>
   </div>
-</div>
-
-<!-- اللوبي -->
-<div class="shell hidden" id="lobbyBox">
-  <div class="card">
-    <h1>مين متصل دلوقتي</h1>
-    <p class="sub">اضغط «اتصل» جنب أي اسم، وخلي الطرف التاني يفتح نفس اللينك ويضغط «رد».</p>
-    <div class="me"><span class="dot"></span><span id="meName"></span></div>
-    <div id="peers"></div>
-    <p class="status" id="lobbyStatus">مستني حد تاني يدخل…</p>
-    <p class="note">مكالمة صوت بس، من غير سيرفر وسيط (TURN). لو مالمعتش على شبكة معينة، ده معناه إن الشبكة دي محتاجة السيرفر الوسيط.</p>
+  <div class="askName hidden" id="askName">
+    <p>اسمك مرة واحدة بس، عشان الطرف التاني يشوف مين بيتصل</p>
+    <input id="nameIn" type="text" placeholder="اسمك" maxlength="24" autocomplete="off">
+    <button id="nameOk" class="btn">تم</button>
   </div>
 </div>
 
@@ -139,8 +139,10 @@ button{font:inherit;border:0;cursor:pointer}
       <span>إنهاء</span>
     </div>
   </div>
-  <div id="spkNote" class="spknote hidden"></div>
 </div>
+
+<div id="unlockBar" class="unlock hidden">اضغط هنا مرة واحدة عشان المكالمات ترن بصوت</div>
+<div id="spkNote" class="spknote hidden"></div>
 
 <audio id="remoteAudio" autoplay playsinline></audio>
 
@@ -153,12 +155,10 @@ button{font:inherit;border:0;cursor:pointer}
   var CONTACT=(function(){try{return (new URLSearchParams(location.search).get('name')||'').trim().slice(0,40);}catch(e){return '';}})();
 
   var el=function(id){return document.getElementById(id);};
-  var joinBox=el('joinBox'),lobbyBox=el('lobbyBox'),incomingBox=el('incomingBox'),callBox=el('callBox');
-  var peersBox=el('peers'),lobbyStatus=el('lobbyStatus'),joinStatus=el('joinStatus');
+  var readyBox=el('readyBox'),incomingBox=el('incomingBox'),callBox=el('callBox');
+  var rdName=el('rdName'),rdAv=el('rdAv'),rdState=el('rdState'),unlockBar=el('unlockBar');
   var callStatus=el('callStatus'),callNameEl=el('callName'),callAv=el('callAv'),timerEl=el('timer');
   var inNameEl=el('inName'),inAv=el('inAv'),remoteAudio=el('remoteAudio');
-
-  if(CONTACT){el('whoLine').textContent='هتتكلم مع: '+CONTACT;el('whoLine').classList.remove('hidden');}
 
   var sb=supabase.createClient(SU,SK,{auth:{persistSession:false,autoRefreshToken:false}});
 
@@ -223,14 +223,18 @@ button{font:inherit;border:0;cursor:pointer}
   function startDial(){ensureAudio();if(dialT)return;dialCycle();dialT=setInterval(dialCycle,2600);}
   function stopDial(){if(dialT){clearInterval(dialT);dialT=null;}}
   function stopAllTones(){stopRing();stopDial();}
-  document.addEventListener('click',ensureAudio,{once:true});
+  document.addEventListener('click',function(){
+    ensureAudio();
+    unlockBar.classList.add('hidden');
+    if(ringAudio&&ringAudio.paused&&!incomingBox.classList.contains('hidden'))startRing();
+  });
   var ch=null,myId=Math.random().toString(36).slice(2,10),myName='';
   var pc=null,localStream=null,remoteId=null,remoteName='';
   var pendingOffer=null,iceQueue=[],tick=null,startedAt=0;
 
-  function show(sec){[joinBox,lobbyBox,incomingBox,callBox].forEach(function(s){s.classList.add('hidden');});if(sec)sec.classList.remove('hidden');}
+  function show(sec){[readyBox,incomingBox,callBox].forEach(function(s){s.classList.add('hidden');});if(sec)sec.classList.remove('hidden');}
   function initial(n){n=String(n||'').replace(/^\s*(أ\.|الأستاذ|أستاذ)\s*/,'').trim();return n?n.charAt(0):'م';}
-  function setStatus(t){joinStatus.textContent=t;}
+
 
   function onlinePeers(){
     var out=[],st=(ch&&ch.presenceState)?ch.presenceState():{};
@@ -238,21 +242,22 @@ button{font:inherit;border:0;cursor:pointer}
     return out;
   }
   var noteUntil=0;
-  function sayNote(t){lobbyStatus.textContent=t;noteUntil=Date.now()+6000;}
+  function sayNote(t){rdState.textContent=t;noteUntil=Date.now()+7000;}
   function noteHold(){return Date.now()<noteUntil;}
-  function renderPeers(){
+  function pickPeer(list){
+    if(CONTACT){for(var i=0;i<list.length;i++){if(String(list[i].name||'').trim()===CONTACT)return list[i];}}
+    return list[0];
+  }
+  var autoTried=false;
+  function onPeers(){
+    if(pc)return;
     var list=onlinePeers();
-    peersBox.innerHTML='';
-    if(!list.length){if(!noteHold())lobbyStatus.textContent='مستني حد تاني يدخل…';return;}
-    if(!noteHold())lobbyStatus.textContent=list.length+' متصل دلوقتي';
-    list.forEach(function(p){
-      var row=document.createElement('div');row.className='peer';
-      var av=document.createElement('span');av.className='av';av.textContent=initial(p.name);
-      var nm=document.createElement('span');nm.className='nm';nm.textContent=p.name||'معلم';
-      var b=document.createElement('button');b.className='go';b.textContent='اتصل';
-      b.onclick=function(){startCall(p);};
-      row.appendChild(av);row.appendChild(nm);row.appendChild(b);peersBox.appendChild(row);
-    });
+    if(list.length){
+      if(!noteHold()||/مش فاتح الصفحة/.test(rdState.textContent)){noteUntil=0;rdState.textContent='جاهز للاتصال';}
+      if(AUTO&&!autoTried){autoTried=true;startCall(pickPeer(list));}
+    }else if(!noteHold()){
+      rdState.textContent='الطرف التاني مش فاتح الصفحة دلوقتي';
+    }
   }
 
   function send(payload){
@@ -383,6 +388,8 @@ button{font:inherit;border:0;cursor:pointer}
       var shown=CONTACT||remoteName;
       callAv.textContent=initial(shown);callNameEl.textContent=shown;
       callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
+      clearRingTimeout();
+      ringT=setTimeout(function(){if(pc&&pc.connectionState!=='connected'){endCall('مفيش رد');}},35000);
       await mic();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
@@ -420,9 +427,9 @@ button{font:inherit;border:0;cursor:pointer}
     remoteAudio.srcObject=null;
     el('muteBtn').classList.remove('off');el('micOn').classList.remove('hidden');el('micOff').classList.add('hidden');el('muteLbl').textContent='كتم';
     route='ear';paintRoute();el('spkNote').classList.add('hidden');
-    show(lobbyBox);
-    renderPeers();
-    if(note)sayNote(note);
+    clearRingTimeout();
+    show(readyBox);
+    if(note)sayNote(note);else rdState.textContent=onlinePeers().length?'جاهز للاتصال':'الطرف التاني مش فاتح الصفحة دلوقتي';
   }
 
   async function onSignal(m){
@@ -434,6 +441,12 @@ button{font:inherit;border:0;cursor:pointer}
       inNameEl.textContent=m.fromName||'معلم';
       inAv.textContent=initial(m.fromName);
       show(incomingBox);startRing();
+      setTimeout(function(){
+        if(ringAudio&&ringAudio.paused&&!incomingBox.classList.contains('hidden')){
+          unlockBar.textContent='اضغط في أي مكان عشان تسمع الرنة';
+          unlockBar.classList.remove('hidden');
+        }
+      },700);
     }else if(m.type==='answer'){
       try{await pc.setRemoteDescription(m.sdp);}catch(e){}
       while(iceQueue.length){try{await pc.addIceCandidate(iceQueue.shift());}catch(e){}}
@@ -447,32 +460,77 @@ button{font:inherit;border:0;cursor:pointer}
     }
   }
 
-  el('joinBtn').onclick=async function(){
-    var n=(el('nameIn').value||'').trim();
-    if(!n){setStatus('اكتب اسمك الأول');return;}
-    myName=n;
-    ensureAudio();
-    el('joinBtn').disabled=true;setStatus('بيدخل…');
+  /* ===== الاتصال بيبدأ لوحده: مفيش لوبي ولا كتابة اسم كل مرة ===== */
+  var ME=(function(){try{return (new URLSearchParams(location.search).get('me')||'').trim().slice(0,24);}catch(e){return '';}})();
+  var AUTO=/[?&]auto=1/.test(location.search);
+  var ringT=null;
+  function clearRingTimeout(){if(ringT){clearTimeout(ringT);ringT=null;}}
+  function storedName(){try{return (localStorage.getItem('mr_call_me')||'').trim();}catch(e){return '';}}
+  function saveName(n){try{localStorage.setItem('mr_call_me',n);}catch(e){}}
+
+  function paintReady(){
+    var nm=CONTACT||'مكالمة صوتية';
+    rdName.textContent=nm;
+    rdAv.textContent=initial(CONTACT||'');
+    rdState.textContent='بيدور على الطرف التاني…';
+    show(readyBox);
+  }
+
+  function connect(){
+    if(ch)return;
     ch=sb.channel('call-'+ROOM,{config:{presence:{key:myId},broadcast:{self:false}}});
-    ch.on('presence',{event:'sync'},renderPeers);
-    ch.on('presence',{event:'join'},function(){setTimeout(renderPeers,300);});
-    ch.on('presence',{event:'leave'},function(){setTimeout(renderPeers,300);});
-    setInterval(function(){if(!pc)renderPeers();},2000);
+    ch.on('presence',{event:'sync'},onPeers);
+    ch.on('presence',{event:'join'},function(){setTimeout(onPeers,300);});
+    ch.on('presence',{event:'leave'},function(){setTimeout(onPeers,300);});
     ch.on('broadcast',{event:'signal'},function(msg){onSignal(msg&&msg.payload);});
     ch.subscribe(async function(state){
       if(state==='SUBSCRIBED'){
         await ch.track({id:myId,name:myName});
-        el('meName').textContent='انت: '+myName;
-        show(lobbyBox);renderPeers();
+        onPeers();
+        if(AUTO){
+          setTimeout(function(){
+            if(!pc&&!autoTried){
+              autoTried=true;
+              var list=onlinePeers();
+              if(list.length)startCall(pickPeer(list));
+              else sayNote('الطرف التاني مش فاتح الصفحة دلوقتي — لو فتحها اضغط اتصال');
+            }
+          },2500);
+        }
       }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){
-        setStatus('مش قادر أوصل للسيرفر — جرب تحدّث الصفحة');
-        el('joinBtn').disabled=false;
+        rdState.textContent='مش قادر أوصل — جرب تحدّث الصفحة';
       }
     });
+  }
+
+  function boot(){
+    myName=ME||storedName();
+    if(ME)saveName(ME);
+    paintReady();
+    if(!myName){el('askName').classList.remove('hidden');return;}
+    unlockBar.classList.remove('hidden');
+    connect();
+  }
+
+  el('nameOk').onclick=function(){
+    var n=(el('nameIn').value||'').trim();
+    if(!n)return;
+    myName=n;saveName(n);
+    el('askName').classList.add('hidden');
+    unlockBar.classList.remove('hidden');
+    connect();
+  };
+  el('nameIn').addEventListener('keydown',function(e){if(e.key==='Enter')el('nameOk').click();});
+
+  el('callBtn').onclick=function(){
+    ensureAudio();
+    var list=onlinePeers();
+    if(!list.length){sayNote('الطرف التاني مش فاتح الصفحة دلوقتي');return;}
+    startCall(pickPeer(list));
   };
 
   el('acceptBtn').onclick=function(){stopRing();acceptCall();};
-  el('declineBtn').onclick=function(){stopRing();if(pendingOffer)send({type:'bye',to:pendingOffer.from});pendingOffer=null;show(lobbyBox);renderPeers();};
+  el('declineBtn').onclick=function(){stopRing();if(pendingOffer)send({type:'bye',to:pendingOffer.from});pendingOffer=null;show(readyBox);rdState.textContent='رفضت المكالمة';noteUntil=Date.now()+5000;};
   el('hangBtn').onclick=function(){endCall('قفلت المكالمة');};
   /* ===== مكان الصوت: سماعة الأذن / السبيكر ===== */
   /* مفيش طريقة نتحكم بيها في مكان الصوت على أندرويد من المتصفح، وعلى سفاري التحويل
@@ -558,6 +616,8 @@ button{font:inherit;border:0;cursor:pointer}
       else if(micSent){ms.textContent='الميك شغال';ms.classList.remove('hidden','bad');}
     }
   };
+
+  boot();
 
   window.addEventListener('beforeunload',function(){try{if(remoteId)send({type:'bye',to:remoteId});}catch(e){}});
 })();
