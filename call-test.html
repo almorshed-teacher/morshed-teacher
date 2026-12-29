@@ -18,6 +18,7 @@ body{font-family:'TajawalApp',Tajawal,system-ui,-apple-system,'Segoe UI',Tahoma,
 .shell{min-height:100%;display:flex;align-items:center;justify-content:center;padding:18px}
 .card{width:100%;max-width:420px;background:#fff;border:1px solid #DFF8F5;border-radius:22px;box-shadow:0 14px 40px rgba(0,90,84,.12);padding:20px 18px 20px}
 .card h1{font-size:19px;margin:0 0 6px;font-weight:700}
+.who{display:inline-block;background:#E9F7F4;color:#0C6B62;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;margin:0 0 12px}
 .card .sub{font-size:12.5px;color:#6B8B86;margin:0 0 16px;line-height:1.7;font-weight:500}
 label{display:block;font-size:13px;font-weight:700;margin:0 0 7px;color:#0E3B36}
 input{width:100%;border:1.5px solid #CFEDE8;border-radius:14px;padding:13px;font:inherit;font-size:15px;outline:0;background:#FBFFFE;color:#17302C}
@@ -64,6 +65,7 @@ button{font:inherit;border:0;cursor:pointer}
 <div class="shell" id="joinBox">
   <div class="card">
     <h1>تجربة مكالمة صوتية</h1>
+    <p class="who hidden" id="whoLine"></p>
     <p class="sub">افتح نفس اللينك على تليفونين، اكتب اسم مختلف في كل واحد، وبعدين اضغط «اتصل» جنب اسم الطرف التاني.</p>
     <label for="nameIn">اسمك</label>
     <input id="nameIn" type="text" placeholder="مثال: أ. محمود" maxlength="24" autocomplete="off">
@@ -148,12 +150,15 @@ button{font:inherit;border:0;cursor:pointer}
   var SU='https://uiufzbuwqdhmfpjizawl.supabase.co';
   var SK='sb_publishable_6du9X6_wwgZVbXuJs7Lizg_QibLJIJH';
   var ROOM=(new URLSearchParams(location.search).get('room')||'t1').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,24)||'t1';
+  var CONTACT=(function(){try{return (new URLSearchParams(location.search).get('name')||'').trim().slice(0,40);}catch(e){return '';}})();
 
   var el=function(id){return document.getElementById(id);};
   var joinBox=el('joinBox'),lobbyBox=el('lobbyBox'),incomingBox=el('incomingBox'),callBox=el('callBox');
   var peersBox=el('peers'),lobbyStatus=el('lobbyStatus'),joinStatus=el('joinStatus');
   var callStatus=el('callStatus'),callNameEl=el('callName'),callAv=el('callAv'),timerEl=el('timer');
   var inNameEl=el('inName'),inAv=el('inAv'),remoteAudio=el('remoteAudio');
+
+  if(CONTACT){el('whoLine').textContent='هتتكلم مع: '+CONTACT;el('whoLine').classList.remove('hidden');}
 
   var sb=supabase.createClient(SU,SK,{auth:{persistSession:false,autoRefreshToken:false}});
 
@@ -375,7 +380,8 @@ button{font:inherit;border:0;cursor:pointer}
   async function startCall(peer){
     try{
       remoteId=peer.id;remoteName=peer.name||'معلم';
-      callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
+      var shown=CONTACT||remoteName;
+      callAv.textContent=initial(shown);callNameEl.textContent=shown;
       callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
       await mic();
       pc=newPc();
