@@ -6211,8 +6211,23 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     }
     return null;
   }
+  function findPendId(name,mid){
+    var all=store(),arr=all[name]||[];
+    for(var i=arr.length-1;i>=0;i--){
+      var m=arr[i];
+      if(m&&m.mid&&String(m.mid)===String(mid))return {m:m,all:all};
+    }
+    return null;
+  }
   function patchMsg(name,body,pt){
     var r=findPend(name,body);
+    if(!r)return null;
+    for(var k in pt)r.m[k]=pt[k];
+    save(r.all);
+    return r.m;
+  }
+  function patchMsgId(name,mid,pt){
+    var r=findPendId(name,mid);
     if(!r)return null;
     for(var k in pt)r.m[k]=pt[k];
     save(r.all);
@@ -6231,7 +6246,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       if(!r){sending[key]=0;return true;}      /* اتبعتت خلاص */
       if(!r.m.mid){r.m.mid=dev()+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);save(r.all);}
       var mid=r.m.mid;
-      patchMsg(nm,body,{fail:0,pend:1});
+      patchMsgId(nm,mid,{fail:0,pend:1});
       var waits=[0,1000,3000];
       for(var i=0;i<waits.length;i++){
         if(waits[i])await wait(waits[i]);
@@ -6248,7 +6263,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
             if(pick)targets=[pick.id||pick.uid||pick.name];
             else if(all0.length>1){
               try{if(typeof toast2==='function')toast2('فيه أكتر من جهاز بالاسم ده، اختار المحادثة من القايمة');}catch(e){}
-              patchMsg(nm,body,{fail:1,pend:0});
+              patchMsgId(nm,mid,{fail:1,pend:0});
               sending[key]=0;repaint();
               return false;
             } else if(b0)targets=[b0.name];
@@ -6267,14 +6282,14 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
             if(j&&j.ok!==false&&(j.seq||j.id))break;
           }
           if(j&&j.ok!==false&&(j.seq||j.id)){
-            patchMsg(nm,body,{sid:j.id||'',rid:j.seq||0,rd:0,pend:0,fail:0});
+            patchMsgId(nm,mid,{sid:j.id||'',rid:j.seq||0,rd:0,pend:0,fail:0});
             refreshStatus(nm);
             sending[key]=0;
             return true;
           }
         }catch(e){}
       }
-      patchMsg(nm,body,{fail:1,pend:0});
+      patchMsgId(nm,mid,{fail:1,pend:0});
       repaint()
       sending[key]=0;
       return false;
@@ -6383,14 +6398,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     if(!nm)return;
     peersFresh().then(function(list){
       /* زي الـstatus: peer = device id */
-      var pid='';
-      if(list){var p=best(nm,list);if(p)pid=p.id||'';}
-      var alt='';
-      try{var pm=JSON.parse(localStorage.getItem('mr_peerid')||'{}')||{};alt=pm[nm]||'';}catch(e){}
-      var keys=[];
-      if(pid)keys.push(pid);
-      if(alt&&alt!==pid)keys.push(alt);
-      if(!keys.length)return;
+      var keys=['@'+nm];
       keys.forEach(function(k){
         fetch(url('/api/chat/read'),{
           method:'POST',headers:{'content-type':'application/json'},
