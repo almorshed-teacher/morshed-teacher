@@ -6239,9 +6239,17 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         if(list){
           var b0=best(nm,list);
           if(b0){
-            var bs0=score(nm,b0.name);
-            list.forEach(function(p){if(score(nm,p.name)===bs0&&p.name)targets.push(p.name);});
-            if(!targets.length)targets=[b0.name];
+            var bs0=score(nm,b0.name),all0=[];
+            list.forEach(function(p){if(score(nm,p.name)===bs0&&p.name)all0.push(p);});
+            var on0=all0.filter(function(p){return p.online;});
+            if(all0.length===1)targets=[all0[0].name];
+            else if(on0.length===1)targets=[on0[0].name];
+            else if(all0.length>1){
+              try{if(typeof toast2==='function')toast2('فيه أكتر من جهاز بالاسم ده، اختار المحادثة من القايمة');}catch(e){}
+              patchMsg(nm,body,{fail:1,pend:0});
+              sending[key]=0;repaint();
+              return false;
+            } else if(b0)targets=[b0.name];
           }
         }
         if(!targets.length)continue;
