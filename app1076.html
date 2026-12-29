@@ -7067,7 +7067,9 @@ html body .duo>.duo-box:not(.collapsed) .duo-cv svg,html body .duo>.mybar.duobar
   function cards(){return document.querySelectorAll('.duo > .duo-box, .duo > .mybar.duobar');}
   function apply(){var cs=cards();for(var i=0;i<cs.length;i++){if(cs[i].classList.contains('collapsed')!==!open)cs[i].classList.toggle('collapsed',!open);}}
   window.addEventListener('click',function(e){
-    var t=e.target,lbl=(t&&t.closest)?t.closest('.duo-lbl'):null;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('.duo-cv'))return;
+    var lbl=(t&&t.closest)?t.closest('.duo-lbl'):null;
     if(!lbl)return;
     var card=lbl.closest('.duo-box')||lbl.closest('.mybar.duobar');
     if(!card)return;
