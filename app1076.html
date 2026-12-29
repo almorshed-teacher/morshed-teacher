@@ -6228,7 +6228,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         if(list){var p=best(nm,list);if(p)target=p.name;}
         if(!target)continue;
         try{
-          var res=await fetch(url('/api/chat'),{
+          var res=await fetch(url('/api/chat')+'?_='+Date.now(),{
             method:'POST',headers:{'content-type':'application/json'},
             body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:mid})
           });
@@ -6295,7 +6295,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     if(polling||document.hidden)return;
     polling=true;
     var since=lastSeq?String(lastSeq):'latest';
-    fetch(url('/api/chat')+'&device='+encodeURIComponent(dev())+'&since='+encodeURIComponent(since)+'&wait=25000',{cache:'no-store'})
+    fetch(url('/api/chat')+'&device='+encodeURIComponent(dev())+'&since='+encodeURIComponent(since)+'&wait=25000&_='+Date.now(),{cache:'no-store'})
       .then(function(r){chatOk=r.ok;return r.ok?r.json():null;})
       .then(function(j){
         polling=false;
@@ -6314,7 +6314,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
 
   /* ---------- قايمة المحادثات من السيرفر ---------- */
   function refreshChats(){
-    fetch(url('/api/chats')+'&device='+encodeURIComponent(dev()),{cache:'no-store'})
+    fetch(url('/api/chats')+'&device='+encodeURIComponent(dev())+'&_='+Date.now(),{cache:'no-store'})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(j){
         if(!j||!j.chats||!j.chats.length)return;
