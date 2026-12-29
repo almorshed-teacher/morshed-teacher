@@ -1242,7 +1242,7 @@ html body .duo-lbl{color:#1F2A2E!important}
 html body .duo-ic svg{stroke:#00A99D!important}
 html body .duo-cv{color:#9BB7B4!important}
 html body .duo-cv svg{stroke:#9BB7B4!important}
-html body .duo-cap{color:#7C9491!important}
+html body .duo-cap{color:#4A3208!important;text-shadow:0 1px 0 rgba(255,255,255,.45)!important}
 html body .duo-add{color:#0E9E93!important}
 html body .duo-actrow{color:#0E9E93!important}
 html body .cgrps{color:#0E9E93!important}
@@ -1260,14 +1260,20 @@ html body .nh-sec a{color:#0E9E93!important}
 </style>
 
 <style>
-html body .tabbar{margin:10px 48px calc(10px + env(safe-area-inset-bottom))!important;border-radius:999px!important;box-shadow:0 10px 26px rgba(0,50,45,.16)!important;border:1px solid #F4B522!important;padding:0 6px!important;background:#E7F7F5!important;gap:2px!important;min-height:44px!important}
+html body .tabbar{margin:10px 48px calc(10px + env(safe-area-inset-bottom))!important;border-radius:999px!important;box-shadow:0 10px 26px rgba(0,50,45,.16)!important;border:1px solid #F4B522!important;padding:0 6px!important;background:linear-gradient(100deg,#95ECF9 0%,#A4F0E8 20%,#66D7E5 42%,#F1D58A 58%,#74ADF7 100%)!important;gap:2px!important;min-height:44px!important}
 html body .nh-nv{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;padding:0 4px!important;font-size:10.5px!important;font-weight:700!important;color:#16282C!important;background:none!important;border:0!important;border-radius:16px!important}
 html body .nh-nv svg{width:18px!important;height:18px!important;margin:0!important;stroke:#16282C!important;stroke-width:1.9!important}
 html body .nh-nv[data-more] svg{stroke-width:4.2!important}
 html body .nh-nv.on{color:#00877E!important;font-weight:800!important;background:#FFFFFF!important;margin:4px 0!important;border-radius:16px!important}
 html body .nh-nv.on svg{stroke:#00877E!important}
-html body .duo-box{background:#fff!important;border:1.5px solid #F4B522!important}
-html body .mybar.duobar{background:#fff!important;border:1.5px solid #F4B522!important}
+html body .duo-box{background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.62) 42%,rgba(255,255,255,0) 50%,rgba(255,255,255,0) 60%,rgba(255,255,255,.38) 68%,rgba(255,255,255,0) 76%),linear-gradient(100deg,#FFF9E8 0%,#FDF2D7 26%,#FCEAC1 58%,#FADD99 100%)!important;border:1.5px solid #F4B522!important}
+html body .mybar.duobar{background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.62) 42%,rgba(255,255,255,0) 50%,rgba(255,255,255,0) 60%,rgba(255,255,255,.38) 68%,rgba(255,255,255,0) 76%),linear-gradient(100deg,#FFF9E8 0%,#FDF2D7 26%,#FCEAC1 58%,#FADD99 100%)!important;border:1.5px solid #F4B522!important}
+html body .duo-box,html body .mybar.duobar{min-height:0!important;padding:5px 6px 5px!important;gap:0!important}
+html body .duo-box .duo-lbl,html body .mybar.duobar .duo-lbl{height:31px!important}
+html body .duo-box .duo-chips{margin-top:2px!important}
+html body .duo-box .duo-actrow{padding-top:2px!important}
+html body .duo-box .duo-cap,html body .mybar.duobar .duo-cap{margin-top:1px!important}
+html body .mybar.duobar .duo-act{margin-top:4px!important}
 html body .nh-tool{background:radial-gradient(120% 90% at 78% 6%,rgba(255,255,255,.85),rgba(255,255,255,0) 55%),linear-gradient(320deg,#EAF9F7 0%,#D5F1EC 45%,#C0E7E0 100%)!important;border:1px solid rgba(34,168,155,.20)!important}
 html body .sharebtn .shi{border:1.5px solid #F4B522!important}
 html body .hhome .brand{margin-top:-34px!important}
@@ -1840,13 +1846,13 @@ function homeTop(){
     var chev='<span class="duo-cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
     return '<div class="duo">'+
       '<div class="duo-box duo-cls" data-clsadd="1">'+
-        '<div class="duo-lbl"><span class="duo-ic">'+clsIcon()+'</span><span>'+T('فصولي','My classes')+'</span>'+chev+'</div>'+
+        '<div class="duo-lbl"><span class="duo-ic">'+clsIcon()+'</span><span class="duo-col"><span class="duo-txt">'+T('فصولك','My classes')+'</span>'+chev+'</span></div>'+
         (clsLoad().length?'':'<div class="duo-cap">'+T('اختر فصولك','Pick your classes')+'</div>')+
         '<div class="duo-chips">'+clsGrouped(null,'cgrp')+'</div>'+
         (clsLoad().length?('<div class="duo-actrow">'+actBtn('pen')+'<span>'+T('عدل فصولك','Edit your classes')+'</span></div>'):actBtn('plus'))+
       '</div>'+
       '<button class="mybar duobar" data-mytoggle="1" aria-label="جدولي">'+
-        '<div class="duo-lbl"><span class="duo-ic">'+gridIcon()+'</span><span>'+T('جدولي','My timetable')+'</span>'+chev+'</div>'+
+        '<div class="duo-lbl"><span class="duo-ic">'+gridIcon()+'</span><span class="duo-col"><span class="duo-txt">'+T('جدولك','My timetable')+'</span>'+chev+'</span></div>'+
         (hasGad()?'':'<div class="duo-cap">'+T('املأ جدولك','Fill your timetable')+'</div>')+
         (hasGad()?('<div class="mg-thumb"><iframe src="gadwali.html?embed=1&thumb=1" scrolling="no" tabindex="-1" aria-hidden="true"></iframe></div><div class="duo-actrow">'+actBtn('pen')+'<span>'+T('عدل جدولك','Edit your timetable')+'</span></div>'):actBtn('pen'))+
       '</button>'+
@@ -7027,3 +7033,50 @@ html body .dmpage .dmhead .dmnm,html body .dmpage .dmhead .dmst{color:#fff!impor
 .msgsearch .msf{display:flex;align-items:center;gap:6px;background:#F2F7FA;border:1px solid #E1EBF0;border-radius:13px;padding:8px 11px}
 .msgsearch input{flex:1;border:0;background:transparent;font-family:inherit;font-size:13.5px;font-weight:700;color:#1B2B3A;outline:none}
 </style>
+
+<style id="duo-collapse">
+html body .duo>.duo-box.collapsed,html body .duo>.mybar.duobar.collapsed{min-height:0!important;padding:5px 9px!important}
+html body .duo{gap:8px!important}
+html body .duo>.mybar.duobar{order:2!important}
+html body .duo>.duo-box{order:1!important}
+html body .duo{padding:0 8px!important;gap:6px!important}
+html body .duo{padding:0 38px!important;gap:19px!important;justify-content:center!important}
+html body .duo>.duo-box,html body .duo>.mybar.duobar{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important}
+html body .duo .duo-lbl{position:relative!important;width:100%!important;justify-content:center!important;gap:8px!important;padding:0!important;height:31px!important}
+html body .duo .duo-lbl .duo-col{display:contents!important}
+html body .duo .duo-lbl .duo-col .duo-cv{position:static!important;left:auto!important;margin:0!important;display:flex!important}
+html body .duo .duo-lbl .duo-col .duo-cv svg{width:13px!important;height:13px!important}
+html body .duo .duo-cv{color:#6B6B6B!important}
+html body .duo .duo-cv svg{stroke:#6B6B6B!important;transform:none!important}
+html body .tabbar{position:fixed!important;left:48px!important;right:48px!important;bottom:91px!important;margin:0!important;z-index:55!important}
+html body .sharebtn{bottom:16px!important}
+html body .myhead>.nh-body{margin-top:76px!important}
+html body .duo .duo-chips{display:none!important}
+html body .duo .duo-cap{display:none!important}
+html body .duo .duo-actrow{display:none!important}
+html body .duo .duo-act{display:none!important}
+html body .duo .mg-thumb{display:none!important}
+html body .duo .duo-actrow{justify-content:center!important;padding-top:1px!important}
+html body .duo>.collapsed .duo-chips,html body .duo>.collapsed .duo-actrow,html body .duo>.collapsed .duo-cap,html body .duo>.collapsed>.duo-act,html body .duo>.collapsed .mg-thumb{display:none!important}
+html body .duo .duo-lbl{cursor:pointer}
+html body .duo>.duo-box:not(.collapsed) .duo-cv svg,html body .duo>.mybar.duobar:not(.collapsed) .duo-cv svg{transform:none!important}
+</style>
+<script id="duo-collapse-js">
+(function(){
+  var open=false;
+  function cards(){return document.querySelectorAll('.duo > .duo-box, .duo > .mybar.duobar');}
+  function apply(){var cs=cards();for(var i=0;i<cs.length;i++){if(cs[i].classList.contains('collapsed')!==!open)cs[i].classList.toggle('collapsed',!open);}}
+  window.addEventListener('click',function(e){
+    var t=e.target,lbl=(t&&t.closest)?t.closest('.duo-lbl'):null;
+    if(!lbl)return;
+    var card=lbl.closest('.duo-box')||lbl.closest('.mybar.duobar');
+    if(!card)return;
+    e.preventDefault();e.stopPropagation();
+    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    open=card.classList.contains('collapsed');
+    apply();
+  },true);
+  try{new MutationObserver(function(){apply();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  if(document.body)apply();else document.addEventListener('DOMContentLoaded',apply);
+})();
+</script>
