@@ -6224,15 +6224,27 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       var waits=[0,1000,3000];
       for(var i=0;i<waits.length;i++){
         if(waits[i])await wait(waits[i]);
-        var list=await peersFresh(),target='';
-        if(list){var p=best(nm,list);if(p)target=p.name;}
-        if(!target)continue;
+        var list=await peersFresh(),targets=[];
+        if(list){
+          var b0=best(nm,list);
+          if(b0){
+            var bs0=score(nm,b0.name);
+            list.forEach(function(p){if(score(nm,p.name)===bs0&&p.name)targets.push(p.name);});
+            if(!targets.length)targets=[b0.name];
+          }
+        }
+        if(!targets.length)continue;
         try{
-          var res=await fetch(url('/api/chat')+'?_='+Date.now(),{
-            method:'POST',headers:{'content-type':'application/json'},
-            body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:mid})
-          });
-          var j=res.ok?await res.json():null;
+          var res=null,j=null,target=targets[0];
+          for(var ti=0;ti<targets.length;ti++){
+            target=targets[ti];
+            res=await fetch(url('/api/chat')+'?_='+Date.now(),{
+              method:'POST',headers:{'content-type':'application/json'},
+              body:JSON.stringify({from:dev(),fromName:myName(),to:'@'+target,text:String(body),msgId:mid})
+            });
+            j=res.ok?await res.json():null;
+            if(j&&j.ok!==false&&(j.seq||j.id))break;
+          }
           if(j&&j.ok!==false&&(j.seq||j.id)){
             patchMsg(nm,body,{sid:j.id||'',rid:j.seq||0,rd:0,pend:0,fail:0});
             refreshStatus(nm);
