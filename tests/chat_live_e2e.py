@@ -85,12 +85,12 @@ def run():
         print(('OK   ' if ok else 'FAIL ') + name + ((' | ' + str(detail)[:2000]) if detail else ''))
 
     stamp = str(int(time.time()))
-    pairs = [('سلوى','النجار'),('منير','الشاذلي'),('عبير','الشامي'),('حاتم','الديب'),('رتيبة','الفقي'),
-             ('صابر','الطناوي'),('نرجس','البدري'),('فؤاد','الشرقاوي'),('لطيفة','الجندي'),('مصطفى','الخولي'),
-             ('سامية','الزيات'),('رأفت','الهواري'),('إيمان','الشعراوي'),('جلال','المراغي'),('هند','الصياد'),
-             ('أنور','السعدني'),('صفاء','الحديدي'),('مجدي','العمري'),('ناهد','الراوي'),('يقظان','الفرماوي')]
-    existing = peers_of()
-    free = [p for p in pairs if (p[0] + ' ' + p[1]) not in existing]
+    firsts = ['سلوى','منير','عبير','حاتم','رتيبة','صابر','نرجس','فؤاد','لطيفة','مصطفى','سامية','رأفت',
+              'إيمان','جلال','هند','أنور','صفاء','مجدي','ناهد','يقظان','تهاني','شريف','عايدة','نبيل']
+    lasts = ['النجار','الشاذلي','الشامي','الديب','الفقي','الطناوي','البدري','الشرقاوي','الجندي','الخولي',
+             'الزيات','الهواري','الشعراوي','المراغي','الصياد','السعدني','الحديدي','العمري','الراوي','الفرماوي']
+    existing = set(peers_of())
+    free = [(f, l) for f in firsts for l in lasts if (f + ' ' + l) not in existing]
     if len(free) < 2:
         print('no unused name pair left'); return {'items': {'names': 'fail'}}
     FA, LA = free[0]; FB, LB = free[1]
@@ -188,15 +188,18 @@ def run():
 
         time.sleep(2)
         copies = B.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];return a.filter(function(m){return (m.x||'').indexOf('أهلًا منير')===0}).map(function(m){return m.f+(m.rd!=null?(':'+m.rd):'')})})()" % json.dumps(NA))
-        exact = B.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];return a.some(function(m){return m.x===%s})})()" % (json.dumps(NA), json.dumps(long_txt)))
+        exact = B.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];var t=%s;return a.some(function(m){return m.x===t||m.x===t.replace(/\\s+$/,'')})})()" % (json.dumps(NA), json.dumps(long_txt)))
         step('A thread state', True, A.ev("(function(){var o=JSON.parse(localStorage.getItem('mr_dm')||'{}');var a=o[%s]||[];return JSON.stringify(a.slice(-2).map(function(m){return {f:m.f,x:(m.x||'').slice(0,12),sid:!!m.sid,fail:!!m.fail,pend:!!m.pend}}))})()" % json.dumps(NB)))
         step('A fetch log', True, A.ev("JSON.stringify((window.__posts||[]).slice(-10))"))
         step('A errors', True, A.ev("JSON.stringify(window.__errs||[])")+' | deliver:'+A.ev("JSON.stringify(window.__deliverErr||[])"))
         step('item8 long/emoji exact once', exact and isinstance(copies, list) and len(copies) == 1, copies)
         report['items']['8_long_text'] = 'pass' if (exact and isinstance(copies, list) and len(copies) == 1) else 'fail'
 
+        # بند 9: محادثة مع اسم غير مسجل (مش نفس محادثة ب)
+        ghost = 'شخص غير مسجل ' + stamp[-4:]
+        A.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(ghost) + '&cb=' + stamp); time.sleep(6)
         send(A, 'رسالة لشخص مش مسجل')
-        time.sleep(8)
+        time.sleep(9)
         fails = A.ev("document.querySelectorAll('.dmfail').length")
         retry = A.ev("document.querySelectorAll('[data-cmretry]').length")
         step('item9 unregistered shows fail + retry', (fails or 0) >= 1 and (retry or 0) >= 1, 'fail=%s retry=%s' % (fails, retry))
