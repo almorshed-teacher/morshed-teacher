@@ -35,6 +35,7 @@ button{font:inherit;border:0;cursor:pointer}
 .note{font-size:11.5px;color:#8AA9A4;margin-top:14px;line-height:1.8;border-top:1px solid #EAF5F2;padding-top:12px;font-weight:500}
 
 /* ===== شاشة المكالمة (نفس هيدر التطبيق) ===== */
+.spknote{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;background:rgba(9,58,54,.94);color:#fff;font-size:12px;line-height:1.7;padding:11px 15px;border-radius:15px;text-align:center;font-weight:500;box-shadow:0 10px 24px rgba(0,40,36,.25)}
 #callBox,#incomingBox{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,#12B7AA 0%,#00A99D 45%,#00877E 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 #callBox::before,#incomingBox::before{content:'';position:absolute;width:520px;height:520px;top:-260px;right:-170px;border-radius:50%;background:radial-gradient(circle at 55% 45%,rgba(255,255,255,.32) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);pointer-events:none}
 .cTop{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:22px 18px 0;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.86);position:relative;z-index:2}
@@ -120,12 +121,20 @@ button{font:inherit;border:0;cursor:pointer}
       <span id="muteLbl">كتم</span>
     </div>
     <div class="cbtn">
+      <button id="spkBtn" class="rb" aria-label="مكان الصوت">
+        <svg id="spkEar" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.6 6.6 9H3.6v6h3L11 18.4z"/><path d="M15 9.7a3.5 3.5 0 0 1 0 4.6"/></svg>
+        <svg id="spkLoud" class="hidden" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.6 6.6 9H3.6v6h3L11 18.4z"/><path d="M14.6 9.4a3.9 3.9 0 0 1 0 5.2"/><path d="M17.4 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>
+      </button>
+      <span id="spkLbl">سماعة</span>
+    </div>
+    <div class="cbtn">
       <button id="hangBtn" class="rb end" aria-label="إنهاء">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5l5-2 2 5-2.5 1.5a12 12 0 0 0 6 6l1.5-2.5 5 2-2 5c-.3.8-1.2 1.2-2 1A19 19 0 0 1 1.5 7.5c-.2-.8.2-1.7 1-2z" transform="rotate(135 12 12)"/></svg>
       </button>
       <span>إنهاء</span>
     </div>
   </div>
+  <div id="spkNote" class="spknote hidden"></div>
 </div>
 
 <audio id="remoteAudio" autoplay playsinline></audio>
@@ -250,7 +259,7 @@ button{font:inherit;border:0;cursor:pointer}
     c.ontrack=function(e){remoteAudio.srcObject=e.streams[0];remoteAudio.play().catch(function(){});};
     c.onconnectionstatechange=function(){
       var s=c.connectionState;
-      if(s==='connected'){stopAllTones();startTimer();callStatus.textContent='المكالمة شغالة';}
+      if(s==='connected'){stopAllTones();startTimer();callStatus.textContent='المكالمة شغالة';applyRoute('ear');}
       else if(s==='connecting'){callStatus.textContent='بيتوصل…';}
       else if(s==='failed'){stopAllTones();callStatus.textContent='المكالمة فشلت — الشبكة دي غالباً محتاجة سيرفر وسيط';}
       else if(s==='disconnected'){callStatus.textContent='الاتصال اتقطع';}
@@ -278,7 +287,7 @@ button{font:inherit;border:0;cursor:pointer}
     try{
       remoteId=peer.id;remoteName=peer.name||'معلم';
       callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
-      callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);startDial();
+      callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
       await mic();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
@@ -292,7 +301,7 @@ button{font:inherit;border:0;cursor:pointer}
       var o=pendingOffer;pendingOffer=null;
       remoteId=o.from;remoteName=o.fromName||'معلم';
       callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
-      callStatus.textContent='بيتوصل…';timerEl.textContent='00:00';show(callBox);
+      callStatus.textContent='بيتوصل…';timerEl.textContent='00:00';show(callBox);paintRoute();
       await mic();
       pc=newPc();
       localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
@@ -312,6 +321,7 @@ button{font:inherit;border:0;cursor:pointer}
     if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
     remoteAudio.srcObject=null;
     el('muteBtn').classList.remove('off');el('micOn').classList.remove('hidden');el('micOff').classList.add('hidden');el('muteLbl').textContent='كتم';
+    route='ear';paintRoute();el('spkNote').classList.add('hidden');
     show(lobbyBox);
     renderPeers();
     if(note)sayNote(note);
@@ -366,6 +376,76 @@ button{font:inherit;border:0;cursor:pointer}
   el('acceptBtn').onclick=function(){stopRing();acceptCall();};
   el('declineBtn').onclick=function(){stopRing();if(pendingOffer)send({type:'bye',to:pendingOffer.from});pendingOffer=null;show(lobbyBox);renderPeers();};
   el('hangBtn').onclick=function(){endCall('قفلت المكالمة');};
+  /* ===== مكان الصوت: سماعة الأذن / السبيكر ===== */
+  /* مفيش طريقة نتحكم بيها في مكان الصوت على أندرويد من المتصفح، وعلى سفاري التحويل
+     متاح من iOS 18.4 بس وممكن النظام يتجاهله. فبنحاول، ولو مش متاح بنقول للمستخدم صريح. */
+  var canSink=!!(window.HTMLMediaElement&&HTMLMediaElement.prototype&&HTMLMediaElement.prototype.setSinkId);
+  var route='ear',outs=[],spkHinted=false,spkNoteTimer=null;
+  function spkNote(t){
+    var n=el('spkNote');if(!n)return;
+    n.textContent=t;n.classList.remove('hidden');
+    clearTimeout(spkNoteTimer);
+    spkNoteTimer=setTimeout(function(){n.classList.add('hidden');},5000);
+  }
+  function paintRoute(){
+    if(!canSink){
+      /* المتصفح مش بيدينا أي تحكم — بنعرض الزرار محايد بدل ما ندّعي حاجة */
+      el('spkLbl').textContent='الصوت';
+      el('spkEar').classList.remove('hidden');
+      el('spkLoud').classList.add('hidden');
+      el('spkBtn').classList.remove('off');
+      return;
+    }
+    el('spkLbl').textContent=route==='ear'?'سماعة':'سبيكر';
+    el('spkEar').classList.toggle('hidden',route!=='ear');
+    el('spkLoud').classList.toggle('hidden',route!=='speaker');
+    el('spkBtn').classList.toggle('off',route==='speaker');
+  }
+  async function refreshOuts(){
+    try{
+      var ds=await navigator.mediaDevices.enumerateDevices();
+      outs=ds.filter(function(d){return d.kind==='audiooutput';});
+    }catch(e){outs=[];}
+    return outs;
+  }
+  function findOut(which){
+    var ear=/earpiece|receiver|handset|ear|أذن|اذن/i;
+    var spk=/speaker|سبيكر|مكبر|external/i;
+    var i;
+    for(i=0;i<outs.length;i++){
+      if((which==='ear'?ear:spk).test(outs[i].label||''))return outs[i].id;
+    }
+    /* على iOS المخرج الافتراضي هو سماعة الأذن، وأي مخرج تاني يبقى السبيكر */
+    if(which==='speaker'){
+      for(i=0;i<outs.length;i++){if(!/default|افتراضي/i.test(outs[i].label||''))return outs[i].id;}
+    }
+    return null;
+  }
+  async function applyRoute(which){
+    if(!canSink)return 'unsupported';
+    await refreshOuts();
+    var id=findOut(which);
+    if(id===null)return 'notfound';
+    try{await remoteAudio.setSinkId(id);}catch(e){return 'denied';}
+    route=which;paintRoute();
+    return 'ok';
+  }
+  el('spkBtn').onclick=async function(){
+    var next=(route==='ear'?'speaker':'ear');
+    if(!canSink){
+      spkNote('المتصفح ده مش بيسمح للصفحة تغيّر مكان الصوت — النظام هو اللي بيحدده.');
+      return;
+    }
+    var r=await applyRoute(next);
+    if(r==='ok'){
+      if(!spkHinted){spkHinted=true;spkNote('طلبنا التحويل. لو الصوت لسه طالع من نفس المكان، يبقى النظام رفض التحويل.');}
+    }else if(r==='notfound'){
+      spkNote(next==='speaker'?'مش لاقي السبيكر في مخارج الصوت على الجهاز ده.':'مش لاقي سماعة الأذن في مخارج الصوت على الجهاز ده.');
+    }else{
+      spkNote('المتصفح رفض تغيير مكان الصوت.');
+    }
+  };
+
   el('muteBtn').onclick=function(){
     if(!localStream)return;
     var t=localStream.getAudioTracks()[0];if(!t)return;
