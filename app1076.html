@@ -2794,6 +2794,8 @@ SC.msgs=function(){
  h+='</div></div>'+dmGroupSheet();
  return h;};
 SC.dm=function(){return '<div class="clubview clean">'+clubDMHTML()+'</div>';};
+window.__dmHTML=function(){try{return SC.dm();}catch(e){return '';}};
+
 SC.subjects=function(){
  var mine=specSubs(),ord=[],i,k;
  for(i=0;i<mine.length;i++)if(ord.indexOf(mine[i])<0)ord.push(mine[i]);
@@ -6151,12 +6153,29 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
   },true);
 
   /* ---------- تسجيل الجهاز ---------- */
+  /* معرّف الحساب الثابت: uid بتاع الحساب لو موجود، وإلا معرّف ثابت للمتصفح */
+  function acctUid(){
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i)||'';
+        if(/^sb-.*-auth-token$/.test(k)){
+          try{var v=JSON.parse(localStorage.getItem(k)||'{}');
+            var u=(v&&v.user&&v.user.id)||(v&&v.currentSession&&v.currentSession.user&&v.currentSession.user.id)||'';
+            if(u)return u;
+          }catch(e){}
+        }
+      }
+      var x=localStorage.getItem('mr_uid')||'';
+      if(!x){x='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('mr_uid',x);}
+      return x;
+    }catch(e){return '';}
+  }
   function register(){
     var nm=myName();
     if(!nm)return Promise.resolve(false);
     return fetch(url('/api/register'),{
       method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({device:dev(),name:nm})
+      body:JSON.stringify({device:dev(),name:nm,uid:acctUid()})
     }).then(function(r){return r.ok;}).catch(function(){return false;});
   }
 
@@ -6223,7 +6242,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         }catch(e){}
       }
       patchMsg(nm,body,{fail:1,pend:0});
-      try{if(typeof render==='function')render();}catch(e){}
+      repaint()
       sending[key]=0;
       return false;
     }catch(e){sending[key]=0;return false;}
@@ -6267,7 +6286,8 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       arr.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
       all[nm]=arr;
       save(all);
-      try{if(typeof render==='function')render();}catch(e){}
+      repaint();
+      try{if(openThreadName()===nm){markRead(nm);}}catch(e){}
       try{if(typeof dmSendSound==='function')dmSendSound();}catch(e){}
     }catch(e){}
   }
@@ -6312,7 +6332,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         });
         if(changed)save(all);
         try{localStorage.setItem('mr_dm_seen',JSON.stringify(seen));}catch(e){}
-        if(changed){try{if(typeof render==='function')render();}catch(e){}}
+        if(changed){repaint()}
       }).catch(function(){});
   }
 
@@ -6373,6 +6393,83 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
   });
   setInterval(syncSendBtn,800);
 
+  /* إعادة رسم المحادثة المفتوحة من غير ما نكسر السكرول + ترتيب زمني + منع التيك على رسايل الطرف التاني */
+  function sortAll(){
+    try{
+      var all=store(),ch=false;
+      for(var n in all){
+        var a=all[n]||[];
+        var b=a.slice().sort(function(x,y){return (x.ts||0)-(y.ts||0);});
+        for(var i=0;i<a.length;i++){if(a[i]!==b[i]){ch=true;break;}}
+        if(ch){all[n]=b;}
+      }
+      if(ch)save(all);
+    }catch(e){}
+  }
+  var rpTimer=null;
+  function repaint(){
+    if(rpTimer)return;
+    rpTimer=setTimeout(function(){rpTimer=null;doRepaint();},450);
+  }
+  function doRepaint(){
+    try{
+      var f=document.getElementById('cdmin');
+      if(f&&document.activeElement===f&&f.value){repaint();return;}
+      var list=document.querySelector('.dmlist'),keep=null,atBottom=true;
+      if(list){
+        var fromBottom=list.scrollHeight-list.scrollTop-list.clientHeight;
+        atBottom=fromBottom<120;
+        if(!atBottom)keep=list.scrollTop;
+      }
+      var inp=document.getElementById('cdmin'),ival=inp?inp.value:'',ifoc=!!(inp&&document.activeElement===inp),isel=null;
+      try{if(ifoc)isel=[inp.selectionStart,inp.selectionEnd];}catch(e){}
+      sortAll();
+      var cv=document.querySelector('.clubview.clean');
+      if(cv&&typeof window.__dmHTML==='function'){
+        var h=window.__dmHTML();
+        if(h){
+          var wrap=document.createElement('div');wrap.innerHTML=h;
+          var nv=wrap.firstElementChild;
+          if(nv){cv.parentNode.replaceChild(nv,cv);}
+        }
+      }
+      try{
+        var i0=document.getElementById('cdmin');
+        if(i0){
+          if(i0.value!==ival){i0.value=ival;i0.dispatchEvent(new Event('input',{bubbles:true}));}
+          if(ifoc){i0.focus();if(isel){try{i0.setSelectionRange(isel[0],isel[1]);}catch(e){}}}
+        }
+      }catch(e){}
+      setTimeout(function(){
+        var l2=document.querySelector('.dmlist');
+        if(!l2)return;
+        if(keep!=null)l2.scrollTop=keep;
+        else if(atBottom)l2.scrollTop=l2.scrollHeight;
+        try{
+          var i2=document.getElementById('cdmin');
+          if(i2){
+            if(i2.value!==ival){i2.value=ival;i2.dispatchEvent(new Event('input',{bubbles:true}));}
+            if(ifoc){i2.focus();if(isel){try{i2.setSelectionRange(isel[0],isel[1]);}catch(e){}}}
+          }
+          syncSendBtn();
+        }catch(e){}
+        var t=l2.querySelectorAll('.bub.them .dtk,.bub.them .dmfail');
+        for(var i=0;i<t.length;i++){if(t[i].parentNode)t[i].parentNode.removeChild(t[i]);}
+      },80);
+    }catch(e){}
+  }
+  var lastSt=0;
+  setInterval(function(){
+    try{
+      if(document.hidden)return;
+      var nm=openThreadName();
+      if(!nm)return;
+      if(Date.now()-lastSt<3000)return;
+      lastSt=Date.now();
+      refreshStatus(nm);
+    }catch(e){}
+  },2500);
+
   /* ---------- علامات التسليم والقراءة ---------- */
   function markSent(name,text,resp){
     try{
@@ -6407,7 +6504,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
             var v=st[m.sid]==='read'?2:(st[m.sid]==='delivered'?1:0);
             if(m.rd!==v){m.rd=v;changed=true;}
           });
-          if(changed){save(all);try{if(typeof render==='function')render();}catch(e){}}
+          if(changed){save(all);repaint()}
         });
     }).catch(function(){});
   }
@@ -6672,7 +6769,7 @@ setInterval(function(){try{if(clubRec&&clubRec.state&&clubRec.state==='inactive'
 <script id="dm-del-1">
 (function(){
  function nmNow(){var e=document.querySelector('.dmnm');if(!e)return null;var n=e.childNodes[0];return (((n&&n.nodeValue)||'').trim())||null;}
- function refresh(nm){try{if(typeof render==='function')render();}catch(e){}}
+ function refresh(nm){repaint()}
  function addBtn(){
    var sh=document.querySelector('.dmsheet');if(!sh||sh.getAttribute('data-deladded'))return;
    var pin=sh.querySelector('[data-dmpin]');if(!pin)return;
@@ -6791,7 +6888,7 @@ setInterval(function(){try{if(clubRec&&clubRec.state&&clubRec.state==='inactive'
  function dmAll(){try{var o=JSON.parse(localStorage.getItem('mr_dm')||'null');if(o&&typeof o==='object')return o;}catch(e){}return {};}
  function say(m){try{var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1700);}catch(e){}}
  function closeSheet(){var w=document.getElementById('dmfwdwrap');if(w&&w.parentNode)w.parentNode.removeChild(w);}
- function refresh(nm){try{if(typeof render==='function')render();}catch(e){}}
+ function refresh(nm){repaint()}
  window.dmForward=function(idx){
    try{ if(window.__dmOpenFwd)window.__dmOpenFwd(idx); }catch(e){}
  };
