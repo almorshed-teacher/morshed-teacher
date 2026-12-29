@@ -159,10 +159,8 @@ def run():
             return report
 
         A.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(NB) + '&cb=' + stamp); time.sleep(7)
-        B.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(NA) + '&cb=' + stamp); time.sleep(7)
         hA = A.ev("(document.querySelector('.dmnm')||{}).textContent")
-        hB = B.ev("(document.querySelector('.dmnm')||{}).textContent")
-        step('dm headers', NB in str(hA) and NA in str(hB), '%s | %s' % (hA, hB))
+        step('dm header A', NB in str(hA), hA)
 
         def send(T, txt):
             T.ev(SET + "var i=document.getElementById('cdmin');s.call(i,%s);i.dispatchEvent(new Event('input',{bubbles:true}));" % json.dumps(txt))
@@ -210,8 +208,44 @@ def run():
         step('item9 unregistered shows fail + retry', (fails or 0) >= 1 and (retry or 0) >= 1, 'fail=%s retry=%s' % (fails, retry))
         report['items']['9_unregistered'] = 'pass' if ((fails or 0) >= 1 and (retry or 0) >= 1) else 'fail'
 
-        B.shot('/downloads/e2e-B-final.png'); A.shot('/downloads/e2e-A-final.png')
-        report['items']['6_search'] = 'not covered'
+        # بند 9: محادثة مع اسم غير مسجل (مش نفس محادثة ب)
+        ghost = 'شخص غير مسجل ' + stamp[-4:]
+        A.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(ghost) + '&cb=' + stamp); time.sleep(6)
+        send(A, 'رسالة لشخص مش مسجل')
+        time.sleep(9)
+        fails = A.ev("document.querySelectorAll('.dmfail').length")
+        retry = A.ev("document.querySelectorAll('[data-cmretry]').length")
+        step('item9 unregistered shows fail + retry', (fails or 0) >= 1 and (retry or 0) >= 1, 'fail=%s retry=%s' % (fails, retry))
+        report['items']['9_unregistered'] = 'pass' if ((fails or 0) >= 1 and (retry or 0) >= 1) else 'fail'
+
+        # تيكات: ب لسه مش فاتح المحادثة -> المفروض رمادي، وبعد ما يفتح -> ملون
+        tick_grey = A.ev("document.querySelectorAll('.dmlist .dtk:not(.rdk)').length")
+        tick_teal0 = A.ev("document.querySelectorAll('.dmlist .dtk.rdk').length")
+        html_grey = A.ev("(function(){var b=document.querySelectorAll('.dmpage .bub.me .btm');return b.length?b[b.length-1].outerHTML.replace(/\\s+/g,' ').slice(0,200):'none'})()")
+        step('ticks delivered (grey, unread)', (tick_grey or 0) >= 1 and (tick_teal0 or 0) == 0, 'grey=%s teal=%s' % (tick_grey, tick_teal0))
+        A.shot('/downloads/final-ticks-grey.png')
+        B.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(NA) + '&cb=' + stamp); time.sleep(9)
+        step('B dm open', NA in str(B.ev("(document.querySelector('.dmnm')||{}).textContent")), B.ev("(document.querySelector('.dmnm')||{}).textContent"))
+        time.sleep(6)
+        tick_teal = A.ev("document.querySelectorAll('.dmlist .dtk.rdk').length")
+        tick_grey2 = A.ev("document.querySelectorAll('.dmlist .dtk:not(.rdk)').length")
+        html_teal = A.ev("(function(){var b=document.querySelectorAll('.dmpage .bub.me .btm');return b.length?b[b.length-1].outerHTML.replace(/\\s+/g,' ').slice(0,200):'none'})()")
+        step('ticks read (teal)', (tick_teal or 0) >= 1, 'grey=%s teal=%s' % (tick_grey2, tick_teal))
+        A.shot('/downloads/final-ticks-teal.png')
+        report['items']['ticks'] = 'pass' if ((tick_grey or 0) >= 1 and (tick_teal or 0) >= 1) else 'fail'
+        report['tick_html'] = {'grey': html_grey, 'teal': html_teal}
+
+        # بند 6: البحث عن كلمة من أول رسالة (في صفحة الرسايل)
+        B.go(LIVE + '?guest=1&go=msgs&cb=' + stamp); time.sleep(7)
+        has_box = B.ev("!!document.getElementById('dmqin')")
+        B.ev(SET + "var i=document.getElementById('dmqin');if(i){s.call(i,'اقتباس');i.dispatchEvent(new Event('input',{bubbles:true}));}")
+        time.sleep(9)
+        rows = B.ev("document.querySelectorAll('.msglist .srvrow').length")
+        rtxt = B.ev("(function(){var r=document.querySelector('.msglist .srvrow');return r?r.textContent.slice(0,70):'NONE'})()")
+        step('item6 search finds old message', bool(has_box) and (rows or 0) >= 1, 'rows=%s | %s' % (rows, rtxt))
+        report['items']['6_search'] = 'pass' if (rows or 0) >= 1 else 'fail'
+        B.shot('/downloads/final-search.png')
+        A.shot('/downloads/e2e-A-final.png'); B.shot('/downloads/e2e-B-final.png')
         return report
     finally:
         A.close(); B.close()
