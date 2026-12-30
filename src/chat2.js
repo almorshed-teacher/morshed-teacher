@@ -261,10 +261,12 @@ function loadHistory(peer){
 function refreshTicks(peer){
   return get('/api2/status','device='+encodeURIComponent(DEV())+'&peer='+encodeURIComponent(peer)).then(function(j){
     if(!j)return;
+    var arr=S.msgs[peer]||[],maxRead=0;
     (j.items||[]).forEach(function(it){
-      var arr=S.msgs[peer]||[];
-      for(var i=0;i<arr.length;i++){if(arr[i].mine&&(arr[i].id===it.id||arr[i].seq===it.seq)){arr[i].state=it.state;if(it.seq)arr[i].seq=it.seq;}}
+      for(var i=0;i<arr.length;i++){if(arr[i].mine&&(arr[i].id===it.id||(it.seq&&arr[i].seq===it.seq))){arr[i].state=it.state;if(it.seq)arr[i].seq=it.seq;}}
+      if(it.state==='read'&&it.seq>maxRead)maxRead=it.seq;
     });
+    if(maxRead)for(var q=0;q<arr.length;q++){if(arr[q].mine&&arr[q].seq&&arr[q].seq<=maxRead)arr[q].state='read';}
     (j.typing||[]).forEach(function(t){S.typing[String(t.peer)]=nowMs()+6000;});
     if(S.open&&S.cur&&String(S.cur.peer)===String(peer))render();
   });
@@ -369,7 +371,7 @@ var CSS=[
 '#cv2 .cb.them{align-self:flex-start;border:2px solid '+P_OT+';box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3.4px '+P_OT+'}',
 '#cv2 .cb .bt{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:11px;color:#9AA0A6;justify-content:flex-end}',
 '#cv2 .cb.me .bt{justify-content:flex-end}',
-'#cv2 .tk{width:15px;height:11px;fill:none;stroke:#9AA0A6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'#cv2 .tk{width:20px;height:11px;fill:none;stroke:#9AA0A6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
 '#cv2 .tk.rd{stroke:'+RED+'}',
 '#cv2 .cv2typ{font-size:12.5px;color:#7C8A93;padding:2px 4px 8px;display:flex;align-items:center;gap:6px}',
 '#cv2 .cv2typ i{width:6px;height:6px;border-radius:50%;background:'+P_OT+';display:inline-block;animation:cv2b 1s infinite}',
@@ -392,9 +394,9 @@ function tk(state){
   var two=(state==='delivered'||state==='read');
   var cls=(state==='read')?'tk rd':'tk';
   if(two){
-    return '<svg class="'+cls+'" viewBox="0 0 24 24"><path d="M1.5 13l4 4L14 8"/><path d="M8 16.5l11-9.5"/></svg>';
+    return '<svg class="'+cls+'" viewBox="0 0 26 12"><path d="M1 6.2l3.6 3.6L11.6 2.4"/><path d="M9.4 9.8L16.2 2.4"/></svg>';
   }
-  return '<svg class="'+cls+'" viewBox="0 0 24 24"><path d="M3 13l4.5 4.5L18 6"/></svg>';
+  return '<svg class="'+cls+'" viewBox="0 0 26 12"><path d="M1 6.2l3.6 3.6L11.6 2.4"/></svg>';
 }
 
 function viewList(){
@@ -469,7 +471,7 @@ function openThread(peer,name){
   injectCSS();ensureRoot();S.open=true;S.cur={peer:peer,name:name||peer};render();
   loadHistory(peer).then(function(){render();});
   clearInterval(S.tickTimer);
-  S.tickTimer=setInterval(function(){if(S.open&&S.cur)refreshTicks(S.cur.peer);},4000);
+  S.tickTimer=setInterval(function(){if(S.open&&S.cur)refreshTicks(S.cur.peer);},2000);
   try{history.pushState({cv2:1},'');}catch(e){}
 }
 function close(){
