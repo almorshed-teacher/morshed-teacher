@@ -6652,6 +6652,23 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     }catch(e){return '';}
   }
 
+  /* استرجاع رسايلي أنا لو النسخة المحلية ضاعت */
+  function mergeOwn(row){
+    try{
+      var nm=String(row.fromName||'').trim();
+      var txt=String(row.text||'');
+      if(!nm||!txt)return;
+      var all=store(),arr=all[nm]||[],hit=false;
+      for(var i=0;i<arr.length;i++){
+        var m=arr[i];
+        if(m&&((m.rid&&row.seq&&m.rid===row.seq)||(m.f==='me'&&m.x===txt&&Math.abs((m.ts||0)-(row.ts||0))<300000))){hit=true;break;}
+      }
+      if(hit)return;
+      arr.push({f:'me',x:txt,ts:row.ts||Date.now(),rid:row.seq||0,sid:row.id||'',rd:0,pend:0,fail:0});
+      arr.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+      all[nm]=arr;save(all);repaint();
+    }catch(e){}
+  }
   /* ---------- لحق الرسايل اللي وصلت والتطبيق مقفول ---------- */
   function catchUp(){
     try{
@@ -6661,7 +6678,11 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         .then(function(j){
           if(!j)return;
           var ms=(j.messages||[]);
-          for(var i=0;i<ms.length;i++)incoming(ms[i]);
+          for(var i=0;i<ms.length;i++){
+            var rw=ms[i];
+            if(rw&&rw.from===dev()){mergeOwn(rw);continue;}
+            incoming(rw);
+          }
           if(typeof j.seq==='number'&&j.seq>lastSeq){lastSeq=j.seq;try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}}
           if(ms.length)refreshChats();
         }).catch(function(){});
