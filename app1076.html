@@ -3811,7 +3811,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1204';window.__V=V;
+  var V='1205';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -7978,13 +7978,16 @@ var P_ME='#B49BF0', P_OT='#8FD0EA', RED='#E53935';
 /* ---------- تخزين ---------- */
 function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}}
 function lss(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-var _DEV=null;
+var _DEV=null;var DKEY='morshed.deviceId';var NKEY='morshed.name';
 function NAT(){try{return window.MorshedNative||null;}catch(e){return null;}}
 function DEV(){
   if(_DEV)return _DEV;
-  try{var n=NAT();if(n&&n.deviceId){var nd=String(n.deviceId()||'');if(nd){_DEV=nd;return nd;}}}catch(e){}
-  var d=ls('mr_dev','');
-  if(!d){d='d'+Math.random().toString(36).slice(2,10);lss('mr_dev',d);}
+  var d='';
+  try{d=localStorage.getItem(DKEY)||'';}catch(e){}
+  if(!d){try{d=localStorage.getItem('mr_dev')||'';}catch(e){}}
+  if(!d)d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  /* ثبّته في المفتاح المخصص وفي مفتاح التطبيق عشان الكل يستخدم نفس الهوية */
+  try{localStorage.setItem(DKEY,d);localStorage.setItem('mr_dev',d);}catch(e){}
   _DEV=d;return d;
 }
 function UID(){
@@ -8003,7 +8006,9 @@ function UID(){
 }
 function clean(n){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return '';if(/ERR|exceptionId|undefined|\[object|SecurityError|TypeError/i.test(n))return '';if(n.length>40)n=n.slice(0,40).trim();if(!/[\u0600-\u06FFA-Za-z]/.test(n))return '';return n;}
 function MYNAME(){
-  try{var n=NAT();if(n&&n.name){var nn=clean(n.name());if(nn)return nn;}}catch(e){}
+  try{var n=NAT();if(n&&n.name){var nn=clean(n.name());if(nn){lss(NKEY,nn);return nn;}}}catch(e){}
+  try{if(typeof cmMyName==='function'){var an=clean(cmMyName());if(an){lss(NKEY,an);return an;}}}catch(e){}
+  var kept=clean(ls(NKEY,''));if(kept&&kept!=='معلم')return kept;
   try{if(typeof cmMyName==='function'){var a=clean(cmMyName());if(a)return a;}}catch(e){}var t=clean((ls('tname','')+' '+ls('tname2','')).replace(/\s+/g,' '));return t||'معلم';}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
@@ -8073,6 +8078,7 @@ try{window.addEventListener('morshed-fcm-token',function(e){try{if(e&&e.detail)f
 /* ---------- تسجيل الجهاز ---------- */
 function register(){
   var nm=MYNAME();
+  if(nm&&nm!=='معلم')lss(NKEY,nm);
   var body={device:DEV(),name:nm};var uu=UID();if(uu)body.uid=uu;
   return post('/api2/register',body).then(function(j){
     var tok='';
@@ -8216,6 +8222,7 @@ function refreshChats(){
       o.unread=c.unread||0;o.lastFromMe=!!c.lastFromMe;
     });
     (j.typing||[]).forEach(function(t){S.typing[String(t.peer)]=nowMs()+6000;});
+    try{lss('cv2_chats',JSON.stringify(j.chats));}catch(e){}
     paintTab();
     if(S.open&&!S.cur)render();
   });
@@ -8585,8 +8592,21 @@ function newChatSheet(){
 }
 
 /* ---------- تشغيل ---------- */
+function restoreChats(){
+  try{
+    var a=JSON.parse(ls('cv2_chats','[]')||'[]');
+    if(!Array.isArray(a))return;
+    a.forEach(function(c){
+      if(!c||!c.peer)return;
+      var o=chatOf(c.peer);
+      o.peerName=c.peerName||o.peerName;o.lastText=c.lastText||'';o.lastTs=c.lastTs||0;
+      o.lastSeq=c.lastSeq||0;o.unread=c.unread||0;o.lastFromMe=!!c.lastFromMe;
+    });
+  }catch(e){}
+}
 function boot(){
   injectCSS();
+  restoreChats();
   register().then(function(){connect();refreshChats();});
   setInterval(function(){try{register();}catch(e){}},20000);
   setInterval(function(){try{paintTab();}catch(e){}},3000);
