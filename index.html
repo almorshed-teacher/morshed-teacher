@@ -1290,6 +1290,8 @@ html body .shead.pvhead .htitle{margin-top:-86px!important}
 .pvimgs{display:block}
 .pvimgs img{display:block;width:100%;height:auto;margin:0;background:#fff}
 .pvretry{display:block;margin:14px auto;padding:11px 20px;border:0;border-radius:12px;background:#0E7C86;color:#fff;font-family:inherit;font-size:14px;font-weight:700}
+.pvzoomhint{display:block;text-align:center;font-size:11.5px;font-weight:700;color:#7E9A97;margin:0 0 6px}
+.skip{display:block;width:100%;margin-top:10px;border:0;background:transparent;color:#7A8A99;font-family:inherit;font-size:13px;font-weight:700;padding:10px;cursor:pointer;text-decoration:underline}
 .pvld,.pverr{text-align:center;color:#3F6E72;font-size:12.5px;padding:26px 0}
 </style><style>
 /* HOME-FIX-1: الهيدر يثبت فوق والشريط السفلي ما يختفيش */
@@ -3188,6 +3190,7 @@ function imgInline(id,list){
  var wrap=document.getElementById(id);if(!wrap)return;
  wrap.innerHTML='';
  var ld=document.createElement('div');ld.className='pvld';ld.textContent=L('بيتحمّل…','Loading…');wrap.appendChild(ld);
+ var hint=document.createElement('div');hint.className='pvzoomhint';hint.textContent=L('اضغط على الصورة لتكبيرها','Tap the image to zoom');wrap.appendChild(hint);
  var box=document.createElement('div');box.className='pvimgs';wrap.appendChild(box);
  var shown=0,failed=0;
  var failAll=function(){
@@ -3785,7 +3788,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1219';window.__V=V;
+  var V='1220';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -3897,7 +3900,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
           '<button type="button" data-g="m">ذكر</button>'+
           '<button type="button" data-g="f">أنثى</button>'+
         '</div></div>'+
-      '<button class="ok" id="tnok">تم</button></div>';
+      '<button class="ok" id="tnok">تم</button><button class="skip" id="tnskip" type="button">تخطي دلوقتي</button></div>';
     document.body.appendChild(d);
     if(force){try{d.querySelector('#tnin').value=o.n||'';d.querySelector('#tnin2').value=localStorage.getItem('tname2')||'';}catch(e){}}
     var fin=document.createElement('input');fin.type='file';fin.accept='image/*';fin.style.display='none';d.appendChild(fin);
@@ -3932,6 +3935,8 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
     if(spec){var v0=document.getElementById('ddspecval');v0.textContent=spec;v0.classList.add('has');}
     if(force){g=o.g||'m';var gv0=document.getElementById('ddgenval');gv0.textContent=(g==='f'?'أنثى':'ذكر');gv0.classList.add('has');}
     d.addEventListener('click',function(){closeDD();});
+    var _sk=d.querySelector('#tnskip');
+    if(_sk)_sk.onclick=function(e){e.preventDefault();e.stopPropagation();try{localStorage.setItem('mr_setup_done','1');}catch(_e){}d.remove();try{render();}catch(_e){}try{paint();}catch(_e){}};
     d.querySelector('#tnok').onclick=function(){
       if(!spec){dds.classList.add('err');dds.classList.add('open');return;}
       var v=(d.querySelector('#tnin').value||'').trim();
