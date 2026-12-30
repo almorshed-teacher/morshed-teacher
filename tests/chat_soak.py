@@ -46,14 +46,27 @@ try:
         time.sleep(0.35)
         T.tap('.dmsend')
 
-    t0 = time.time(); sent = []; n = 0
+    t0 = time.time(); sent = []; n = 0; typing_samples = []
     # أول ٦ رسايل عشان المحادثة تطول، وبعدها نسيب A فوق ونقيس القفز
     while time.time() - t0 < DUR:
         n += 1
         who = 'A' if n % 2 else 'B'
         txt = 'رسالة %d من %s' % (n, who)
         (A if who == 'A' else B).ev("window.__scrollChanges=window.__scrollChanges||[];(function(){var l=document.querySelector('.dmlist');if(l&&!l.__hooked){l.__hooked=1;l.addEventListener('scroll',function(){window.__scrollChanges.push(Math.round(l.scrollTop));});}})()")
-        send(A if who == 'A' else B, txt)
+        sender = A if who == 'A' else B
+        recv = B if who == 'A' else A
+        # مؤشر الكتابة: نكتب من غير ما نبعت، وناخد عيّنة من شاشة المستقبل
+        if n % 4 == 0:
+            lab = []
+            for _k in range(3):
+                sender.ev(SET + "var i=document.getElementById('cdmin');s.call(i,'بكتب '+Date.now());i.dispatchEvent(new Event('input',{bubbles:true}));")
+                time.sleep(1.2)
+                lab.append(recv.ev("(function(){var e=document.querySelector('.dmnm .typinglbl');return e?e.textContent:'NONE'})()"))
+            typing_samples.append({'n': n, 'labels': lab})
+            sender.ev(SET + "var i=document.getElementById('cdmin');s.call(i,'');i.dispatchEvent(new Event('input',{bubbles:true}));")
+            time.sleep(6)
+            typing_samples.append({'n': n, 'after': recv.ev("(function(){var e=document.querySelector('.dmnm .typinglbl');return e?e.textContent:'NONE'})()")})
+        send(sender, txt)
         sent.append({'n': n, 'who': who, 'txt': txt, 'at': round(time.time() - t0, 1)})
         if n == 8:
             A.ev("(function(){var l=document.querySelector('.dmlist');if(l)l.scrollTop=0;})()")
@@ -73,6 +86,10 @@ try:
     rep['A_teal'] = A.ev("document.querySelectorAll('.dmlist .dtk.rdk').length")
     rep['A_grey'] = A.ev("document.querySelectorAll('.dmlist .dtk:not(.rdk)').length")
     rep['B_teal'] = B.ev("document.querySelectorAll('.dmlist .dtk.rdk').length")
+    rep['typing_samples'] = typing_samples
+    def sides(T):
+        return T.ev("(function(){var out=[];document.querySelectorAll('.dmpage .bub').forEach(function(b){var r=b.getBoundingClientRect();out.push((b.className.indexOf('me')>=0?'me':'them')+':'+((r.left+r.width/2)>window.innerWidth/2?'right':'left'))});return JSON.stringify(out.slice(-4))})()")
+    rep['sides_A'] = sides(A); rep['sides_B'] = sides(B)
     rep['A_scroll_changes'] = A.ev("(window.__scrollChanges||[]).length")
     rep['A_scroll_values'] = A.ev("JSON.stringify((window.__scrollChanges||[]).slice(0,10))")
     A.shot('/downloads/soak-A.png'); B.shot('/downloads/soak-B.png')
