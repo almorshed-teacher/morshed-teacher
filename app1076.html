@@ -1355,6 +1355,16 @@ html body #view{overscroll-behavior-y:contain!important}
 .dmgcreate{width:100%;border:0;background:#0B7C8C;color:#fff;border-radius:13px;padding:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:8px}
 .dmwho{display:block;font-size:11px;font-weight:800;color:#0B7C8C;margin-bottom:3px}
 </style>
+<style id="hdr3-v1218">
+/* هيدر بثلاث سطور: تحية / اسم / مهنة */
+html body .brand .tname{display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  font-size:15px!important;line-height:1.2!important;margin-top:5px!important;text-shadow:none!important}
+html body .brand .tname .tgreet{font-size:12.5px!important;font-weight:500!important;opacity:.94;letter-spacing:0;white-space:nowrap}
+html body .brand .tname .tme{font-size:16px!important;font-weight:700!important;margin-top:1px!important;letter-spacing:0;white-space:nowrap}
+html body .brand .tname .tspec{display:block!important;align-self:center!important;text-align:center!important;
+  justify-content:center!important;font-size:11px!important;font-weight:500!important;margin-top:3px!important;
+  color:rgba(255,255,255,.94)!important;line-height:1.25!important;white-space:nowrap}
+</style>
 </head>
 <body>
 <div id="dim"></div>
@@ -3774,7 +3784,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1217';window.__V=V;
+  var V='1218';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -3825,14 +3835,19 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
     if(en)return (am?'Good morning':'Good evening')+' M/ '+o.n;
     return greet()+' أ/ '+o.n;}
   function paint(){
-    var t=label();
-    if(t){document.querySelectorAll('.brand').forEach(function(b){
+    var o0=nm();
+    if(o0.n){document.querySelectorAll('.brand').forEach(function(b){
       var e=b.querySelector('.tname');
       if(!e){e=document.createElement('div');e.className='tname';b.appendChild(e);}
       var sp='';try{sp=localStorage.getItem('tspec')||'';}catch(err){}
       var gd='m';try{gd=nm().g||'m';}catch(err){}
-      var sl=(sp==='اللغة الإنجليزية')?'Teacher of English':specLine(sp,gd);
-      var html=hx(t)+(sp?'<span class="tspec" dir="'+(sp==='اللغة الإنجليزية'?'ltr':'rtl')+'">'+hx(sl)+'</span>':'');
+      var en=(sp==='اللغة الإنجليزية');
+      var hh=new Date().getHours(),am=(hh>=0&&hh<12);
+      var gtxt=en?(am?'Good morning':'Good evening'):greet();
+      var sl=en?'Teacher of English':specLine(sp,gd);
+      var html='<span class="tgreet">'+hx(gtxt)+'</span>'+
+               '<span class="tme">'+hx(o0.n)+'</span>'+
+               (sp?'<span class="tspec" dir="'+(en?'ltr':'rtl')+'">'+hx(sl)+'</span>':'');
       if(e.getAttribute('data-k')!==html){e.setAttribute('data-k',html);e.innerHTML=html;}
     });}
     var cur=ph();
