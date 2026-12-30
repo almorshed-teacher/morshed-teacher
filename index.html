@@ -6611,18 +6611,17 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       if(list){var p=best(nm,list);if(p)pid=p.id||'';}
       var alt='';
       try{var pm=JSON.parse(localStorage.getItem('mr_peerid')||'{}')||{};alt=pm[nm]||'';}catch(e){}
-      var keys=[];
-      if(pid)keys.push(pid);
-      if(alt&&alt!==pid)keys.push(alt);
-      if(!keys.length)return;
+      var keys=['@'+nm];
+      if(pid&&keys.indexOf(pid)<0)keys.push(pid);
+      if(alt&&keys.indexOf(alt)<0)keys.push(alt);
       var jobs=keys.map(function(k){
         return fetch(url('/api/chat/status')+'&device='+encodeURIComponent(dev())+'&peer='+encodeURIComponent(k),{cache:'no-store'})
           .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
       });
       return Promise.all(jobs).then(function(rs){
-          var items=[];
-          rs.forEach(function(j){if(j&&j.items)items=items.concat(j.items);});
-          var j={items:items};
+          var items=[],ty0=[];
+          rs.forEach(function(x){if(x&&x.items)items=items.concat(x.items);if(x&&x.typing)ty0=ty0.concat(x.typing);});
+          var j={items:items,typing:ty0};
           if(!j||!j.items)return;
           var st={};
           j.items.forEach(function(it){if(it&&it.id)st[it.id]=it.status;});
@@ -6676,15 +6675,18 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
   }
   function paintTyping(){
     try{
-      var e=document.querySelector('.dmnm span');
-      if(!e)return;
+      var head=document.querySelector('.dmpage .dmnm');
+      if(!head)return;
       var nm=openThreadName(),t=typingSeen[nm]||0;
+      var lbl=head.querySelector('.typinglbl');
       if(Date.now()<t){
-        if(e.textContent!=='يكتب…'){if(e.getAttribute('data-orig')===null)e.setAttribute('data-orig',e.textContent);e.textContent='يكتب…';}
-      }else if(e.getAttribute('data-orig')!==null){
-        e.textContent=e.getAttribute('data-orig')||'';
-        e.removeAttribute('data-orig');
-      }
+        if(!lbl){
+          lbl=document.createElement('span');
+          lbl.className='typinglbl';
+          lbl.textContent='يكتب…';
+          head.appendChild(lbl);
+        }
+      }else if(lbl&&lbl.parentNode){lbl.parentNode.removeChild(lbl);}
     }catch(e){}
   }
   document.addEventListener('input',function(e){
