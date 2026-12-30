@@ -6348,7 +6348,19 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       .then(function(j){
         polling=false;
         var msgs=(j&&j.messages)||[];
-        for(var i=0;i<msgs.length;i++)incoming(msgs[i]);
+        for(var i=0;i<msgs.length;i++){
+          var r0=msgs[i];
+          if(r0&&(r0.typing||r0.type==='typing')){
+            var tn=String(r0.fromName||'').trim();
+            if(tn){
+              if(r0.typing==='off'||r0.state==='off')delete typingSeen[tn];
+              else typingSeen[tn]=Date.now();
+              paintTyping();
+            }
+            continue;
+          }
+          incoming(r0);
+        }
         if(j&&typeof j.seq==='number'&&j.seq>lastSeq){
           lastSeq=j.seq;
           try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}
@@ -6630,6 +6642,57 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       return e?String((e.childNodes[0]&&e.childNodes[0].nodeValue)||'').trim():'';
     }catch(e){return '';}
   }
+
+  /* ---------- مؤشر «يكتب…» ---------- */
+  var typingSeen={},lastTypeSent=0;
+  function typingTarget(name){
+    return peersFresh().then(function(list){
+      var p=list?best(name,list):null;
+      return p?(p.id||p.uid||''):'';
+    }).catch(function(){return '';});
+  }
+  function typingPost(state){
+    try{
+      var nm=openThreadName();
+      if(!nm)return;
+      typingTarget(nm).then(function(to){
+        if(!to)return;
+        fetch(url('/api/typing')+'&_='+Date.now(),{
+          method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({from:dev(),fromName:myName(),to:to,state:state,typing:state})
+        }).catch(function(){});
+      });
+    }catch(e){}
+  }
+  function paintTyping(){
+    try{
+      var e=document.querySelector('.dmnm span');
+      if(!e)return;
+      var nm=openThreadName(),t=typingSeen[nm]||0;
+      if(Date.now()-t<4500){
+        if(e.textContent!=='يكتب…'){if(e.getAttribute('data-orig')===null)e.setAttribute('data-orig',e.textContent);e.textContent='يكتب…';}
+      }else if(e.getAttribute('data-orig')!==null){
+        e.textContent=e.getAttribute('data-orig')||'';
+        e.removeAttribute('data-orig');
+      }
+    }catch(e){}
+  }
+  document.addEventListener('input',function(e){
+    try{
+      if(!e.target||e.target.id!=='cdmin')return;
+      var v=String(e.target.value||'');
+      if(!v){typingPost('off');lastTypeSent=0;return;}
+      var now=Date.now();
+      if(now-lastTypeSent>2500){lastTypeSent=now;typingPost('on');}
+    }catch(e){}
+  },true);
+  document.addEventListener('click',function(e){
+    try{
+      if(e.target&&e.target.closest&&e.target.closest('.dmsend')){typingPost('off');lastTypeSent=0;}
+      if(e.target&&e.target.closest&&e.target.closest('.dmback')){typingPost('off');lastTypeSent=0;}
+    }catch(e){}
+  },true);
+  setInterval(paintTyping,1200);
 
   /* ---------- بحث عن المسجلين لبدء محادثة ---------- */
   var srvRes=[],srvQ='';
