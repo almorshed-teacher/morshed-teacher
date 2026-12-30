@@ -213,17 +213,55 @@ function pick(){
 
 window.__pickHeaderPhoto=pick;
 window.__pickPhoto=pick;
+window.__openPhotoSheet=openSheet;
 window.__removePhoto=clearPhoto;
 window.__applyPhoto=apply;
 
-/* أي دوسة على الصورة الشخصية تفتح شاشة القص */
+/* نافذة صغيرة: تغيير / حذف */
+var SHEET=null;
+function closeSheet(){
+  try{if(SHEET&&SHEET.parentNode)SHEET.parentNode.removeChild(SHEET);}catch(e){}
+  SHEET=null;
+}
+function openSheet(){
+  closeSheet();
+  var has=!!getPhoto();
+  var d=document.createElement('div');
+  d.id='ph2sheet';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(12,24,26,.42);display:flex;align-items:flex-end;font-family:Tajawal,system-ui,sans-serif';
+  d.innerHTML=''+
+    '<div style="width:100%;background:#fff;border-radius:20px 20px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,40,36,.18)">'+
+      '<div style="width:44px;height:4px;border-radius:2px;background:#E2ECEA;margin:2px auto 12px"></div>'+
+      '<div style="font-size:15px;font-weight:700;color:#173E3A;text-align:center;margin-bottom:10px">الصورة الشخصية</div>'+
+      '<button data-ph2="pick" style="width:100%;display:flex;align-items:center;gap:10px;background:#F1FAF8;border:1.4px solid #CBEDE7;color:#0F8B82;font:inherit;font-size:15px;font-weight:700;padding:14px 14px;border-radius:14px;margin-bottom:8px">'+
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0F8B82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.4l1.2-1.8h5.8L16.1 6h1.4A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.1"/></svg>'+
+        '<span>تغيير</span></button>'+
+      '<button data-ph2="rm" '+(has?'':'disabled')+' style="width:100%;display:flex;align-items:center;gap:10px;background:#FFF4F4;border:1.4px solid #F6D9D9;color:'+(has?'#D3392F':'#C9B8B8')+';font:inherit;font-size:15px;font-weight:700;padding:14px 14px;border-radius:14px;margin-bottom:8px;opacity:'+(has?'1':'.55')+'">'+
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="'+(has?'#D3392F':'#C9B8B8')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9 7V4.8h6V7"/><path d="M7 7l1 13h8l1-13"/></svg>'+
+        '<span>حذف</span></button>'+
+      '<button data-ph2="cancel" style="width:100%;background:#fff;border:1.4px solid #E7F1EF;color:#5D7A77;font:inherit;font-size:15px;font-weight:700;padding:13px;border-radius:14px">إلغاء</button>'+
+    '</div>';
+  document.body.appendChild(d);
+  SHEET=d;
+  d.addEventListener('click',function(e){
+    if(e.target===d){closeSheet();return;}
+    var b=e.target.closest?e.target.closest('[data-ph2]'):null;
+    if(!b)return;
+    var v=b.getAttribute('data-ph2');
+    if(v==='cancel'){closeSheet();return;}
+    if(v==='pick'){closeSheet();pick();return;}
+    if(v==='rm'){if(b.hasAttribute('disabled'))return;clearPhoto();closeSheet();toast('اتشالت — رجعت الصورة الافتراضية');return;}
+  });
+}
+
+/* أي دوسة على الصورة الشخصية تفتح النافذة */
 document.addEventListener('click',function(e){
   var t=e.target;
   if(!t||!t.closest)return;
   var w=t.closest('[data-editphoto],.phw');
   if(!w)return;
   e.preventDefault();e.stopPropagation();
-  pick();
+  openSheet();
 },true);
 
 /* أزرار «تغيير الصورة الشخصية» و«إزالة الصورة» */
