@@ -6472,24 +6472,47 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     try{
       var f=document.getElementById('cdmin');
       if(f&&document.activeElement===f&&f.value){repaint();return;}
-      var list=document.querySelector('.dmlist'),keep=null,atBottom=true;
-      if(list){
+      sortAll();
+      var nm=openThreadName();
+      var list=document.querySelector('.dmpage .dmlist');
+      var arr=nm?((store()[nm])||[]):[];
+      var have=list?list.querySelectorAll('.bub').length:0;
+      if(list&&have>0&&window.__dmThread===nm&&arr.length>=have&&typeof window.__dmHTML==='function'){
+        /* تحديث بدون إعادة بناء: نضيف الفقاعات الجديدة بس، ونحدّث التيك في مكانه */
         var fromBottom=list.scrollHeight-list.scrollTop-list.clientHeight;
-        atBottom=fromBottom<120;
-        if(!atBottom)keep=list.scrollTop;
+        var atBottom=fromBottom<120;
+        var keep=list.scrollTop;
+        var wrap=document.createElement('div');
+        wrap.innerHTML=window.__dmHTML();
+        var nl=wrap.querySelector('.dmlist');
+        if(nl){
+          var nodes=[].slice.call(nl.querySelectorAll('.bub')).slice(have);
+          for(var i=0;i<nodes.length;i++)list.appendChild(nodes[i]);
+        }
+        syncTicks(list,arr);
+        if(atBottom)list.scrollTop=list.scrollHeight;
+        else list.scrollTop=keep;
+        return;
+      }
+      /* أول مرة أو تغيّرت المحادثة: بناء كامل مرة واحدة */
+      var keep2=null,atB2=true;
+      if(list){
+        var fb2=list.scrollHeight-list.scrollTop-list.clientHeight;
+        atB2=fb2<120;
+        if(!atB2)keep2=list.scrollTop;
       }
       var inp=document.getElementById('cdmin'),ival=inp?inp.value:'',ifoc=!!(inp&&document.activeElement===inp),isel=null;
       try{if(ifoc)isel=[inp.selectionStart,inp.selectionEnd];}catch(e){}
-      sortAll();
       var cv=document.querySelector('.clubview.clean');
       if(cv&&typeof window.__dmHTML==='function'){
         var h=window.__dmHTML();
         if(h){
-          var wrap=document.createElement('div');wrap.innerHTML=h;
-          var nv=wrap.firstElementChild;
+          var w2=document.createElement('div');w2.innerHTML=h;
+          var nv=w2.firstElementChild;
           if(nv){cv.parentNode.replaceChild(nv,cv);}
         }
       }
+      window.__dmThread=nm;
       try{
         var i0=document.getElementById('cdmin');
         if(i0){
@@ -6500,14 +6523,11 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       setTimeout(function(){
         var l2=document.querySelector('.dmlist');
         if(!l2)return;
-        if(keep!=null)l2.scrollTop=keep;
-        else if(atBottom)l2.scrollTop=l2.scrollHeight;
+        if(keep2!=null)l2.scrollTop=keep2;
+        else if(atB2)l2.scrollTop=l2.scrollHeight;
         try{
           var i2=document.getElementById('cdmin');
-          if(i2){
-            if(i2.value!==ival){i2.value=ival;i2.dispatchEvent(new Event('input',{bubbles:true}));}
-            if(ifoc){i2.focus();if(isel){try{i2.setSelectionRange(isel[0],isel[1]);}catch(e){}}}
-          }
+          if(i2&&ifoc){i2.focus();}
           syncSendBtn();
         }catch(e){}
         var t=l2.querySelectorAll('.bub.them .dtk,.bub.them .dmfail');
@@ -6515,6 +6535,28 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       },80);
     }catch(e){}
   }
+  /* تحديث التيك في الفقاعات الموجودة من غير إعادة بناء */
+  function syncTicks(list,arr){
+    try{
+      var bubs=list.querySelectorAll('.bub');
+      for(var i=0;i<bubs.length&&i<arr.length;i++){
+        var m=arr[i],b=bubs[i],btm=b.querySelector('.btm');
+        if(!m||!btm||m.f!=='me')continue;
+        var want=m.fail?'fail':(m.rd===2?'teal':(m.rd?'grey':'single'));
+        var cur=b.getAttribute('data-tk')||'';
+        if(cur===want)continue;
+        b.setAttribute('data-tk',want);
+        var old=btm.querySelector('.dtk,.dmfail');
+        if(old)old.parentNode.removeChild(old);
+        var span=document.createElement('span');
+        if(want==='fail'){span.className='dmfail';span.setAttribute('data-cmretry',String(i));span.textContent='!';}
+        else if(want==='single'){span.className='dtk';span.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4L15 8"></path></svg>';}
+        else {span.className='dtk'+(want==='teal'?' rdk':'');span.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4L15 8"></path><path d="M9 17l11-9"></path></svg>';}
+        btm.appendChild(span);
+      }
+    }catch(e){}
+  }
+
   var lastSt=0;
   setInterval(function(){
     try{
