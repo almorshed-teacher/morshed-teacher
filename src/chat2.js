@@ -375,7 +375,7 @@ var CSS=[
 '#cv2 .cv2hd .sb{font-size:12px;color:#7C8A93;margin-top:2px;min-height:15px}',
 '#cv2 .cv2hd .sp{flex:1}',
 '#cv2 .cv2hd .add{width:34px;height:34px;border-radius:10px;border:1.5px solid '+P_ME+';background:#fff;color:'+P_ME+';font-size:20px;font-weight:700;line-height:1;cursor:pointer}',
-'#cv2 .cv2body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 16px}',
+'#cv2 .cv2body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 16px}',
 '#cv2 .cv2row{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid #EEF3F7;padding:12px 14px;cursor:pointer;text-align:start;font-family:inherit}',
 '#cv2 .cv2row .av{width:40px;height:40px;border-radius:12px;background:#F1F5FA;display:grid;place-items:center;font-weight:700;color:#5B6B73;flex:0 0 auto}',
 '#cv2 .cv2row .tx{flex:1;min-width:0}',
@@ -459,12 +459,24 @@ function composerHTML(){
   return '<div class="cv2cmp"><input class="fld" id="cv2in" type="text" placeholder="اكتب رسالتك…" maxlength="2000" autocomplete="off" enterkeyhint="send"><button class="ic" data-cv2att="pin" aria-label="مرفق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="'+P_ME+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8"/></svg></button><button class="ic" data-cv2att="media" aria-label="صورة أو فيديو"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="'+P_ME+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.4"/><path d="M21 16l-4.5-4.5L9 19"/></svg></button><button class="ic snd" id="cv2snd" data-cv2send="1" disabled aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="'+P_ME+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></button></div>';
 }
 function viewThread(){return threadHeader()+'<div class="cv2body" id="cv2body">'+bubblesHTML()+'</div>'+composerHTML();}
+/* أي رسالة تحت الهيدر تبان كاملة: نزحلق لحد ما أول فقاعة ظاهرة تبقى كاملة */
+function snapTop(){
+  try{
+    var b=document.getElementById('cv2body');if(!b)return;
+    var top=b.getBoundingClientRect().top;
+    var cbs=b.querySelectorAll('.cb');
+    for(var i=0;i<cbs.length;i++){
+      var r=cbs[i].getBoundingClientRect();
+      if(r.bottom>top+2&&r.top<top-1){b.scrollTop+=(r.top-top);return;}
+    }
+  }catch(e){}
+}
 function paintThread(){
   var b=document.getElementById('cv2body');
   if(!b)return;
   var atBottom=(b.scrollHeight-b.scrollTop-b.clientHeight)<60;
   b.innerHTML=bubblesHTML();
-  if(atBottom)b.scrollTop=b.scrollHeight;
+  if(atBottom){b.scrollTop=b.scrollHeight;snapTop();}
   var tt=document.getElementById('cv2tt');if(tt&&S.cur)tt.textContent=dispName(S.cur.peer,S.cur.name);
   var sb=document.getElementById('cv2sb');if(sb)sb.textContent=((S.typing[S.cur.peer]||0)>nowMs())?'يكتب…':'';
   var snd=document.getElementById('cv2snd'),inp=document.getElementById('cv2in');
@@ -487,7 +499,7 @@ function render(){
     S.mode=S.cur?'thread':'list';
     if(S.cur){
       var b2=document.getElementById('cv2body');
-      if(b2){b2.scrollTop=b2.scrollHeight;}
+      if(b2){b2.scrollTop=b2.scrollHeight;snapTop();}
       var inp=document.getElementById('cv2in');
       if(inp){if(val)inp.value=val;var snd=document.getElementById('cv2snd');if(snd)snd.disabled=!String(inp.value||'').trim();}
     }
