@@ -212,13 +212,14 @@ function beep(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}
 
 function ack(peer,seq){
   if(!seq)return;
+  /* HTTP دايماً: لو السوكيت بقى ميت من غير ما يقفل، الرسالة بتضيع */
+  post('/api2/ack',{device:DEV(),peer:peer,seq:seq});
   if(WOK())wsSend({op:'ack',peer:peer,seq:seq});
-  else post('/api2/ack',{device:DEV(),peer:peer,seq:seq});
 }
 function markRead(peer,seq){
   if(!seq)return;
+  post('/api2/read',{device:DEV(),peer:peer,seq:seq});
   if(WOK())wsSend({op:'read',peer:peer,seq:seq});
-  else post('/api2/read',{device:DEV(),peer:peer,seq:seq});
 }
 
 /* ---------- قوائم ---------- */
