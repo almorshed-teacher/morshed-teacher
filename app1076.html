@@ -3811,7 +3811,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1196';window.__V=V;
+  var V='1197';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -8074,6 +8074,13 @@ function register(){
 /* ---------- WebSocket ---------- */
 function wsURL(){return 'wss://morshed-calls.morshed-calls.workers.dev/ws?device='+encodeURIComponent(DEV())+'&k='+encodeURIComponent(KEY);}
 function WOK(){return !!(S.wsOk&&S.ws&&S.ws.readyState===1);}
+var _lastIn=nowMs();
+function markIn(){_lastIn=nowMs();}
+function hardReset(){
+  try{if(S.ws)S.ws.close();}catch(e){}
+  S.wsOk=false;S.ws=null;
+  if(!S.polling)startPoll();
+}
 function wsSend(o){try{if(S.ws&&S.ws.readyState===1){S.ws.send(JSON.stringify(o));return true;}}catch(e){}return false;}
 function connect(){
   if(S.ws&&(S.ws.readyState===0||S.ws.readyState===1))return;
@@ -8084,6 +8091,7 @@ function connect(){
   var t=setTimeout(function(){if(!opened){try{w.close();}catch(e){}startPoll();}},5000);
   w.onopen=function(){opened=true;clearTimeout(t);S.wsOk=true;S.tries=0;stopPoll();wsSend({op:'hello',since:S.seq});};
   w.onmessage=function(ev){
+    markIn();
     var d=null;try{d=JSON.parse(ev.data);}catch(e){return;}
     if(!d||!d.op)return;
     if(d.op==='ready')return;
@@ -8093,7 +8101,7 @@ function connect(){
     if(d.op==='typing'){onTyping(d.from,d.name,d.on);return;}
     if(d.op==='error')return;
   };
-  w.onclose=function(){S.wsOk=false;S.ws=null;clearTimeout(t);S.tries++;if(S.tries>2)startPoll();setTimeout(connect,Math.min(8000,700*S.tries));};
+  w.onclose=function(){S.wsOk=false;S.ws=null;clearTimeout(t);S.tries++;if(S.tries>2)startPoll();setTimeout(connect,Math.min(15000,1000*Math.pow(2,Math.min(S.tries,4))));};
   w.onerror=function(){S.wsOk=false;try{w.close();}catch(e){}if(!S.polling)startPoll();};
 }
 
@@ -8106,6 +8114,7 @@ function startPoll(){
     get('/api2/pull','device='+encodeURIComponent(DEV())+'&since='+S.seq+'&wait=25000').then(function(j){
       if(!S.polling||gen!==S.pollAbort)return;
       if(j){
+        markIn();
         (j.messages||[]).forEach(onMsg);
         if(typeof j.seq==='number'&&j.seq>S.seq){S.seq=j.seq;lss('cv2_seq',String(S.seq));}
         (j.typing||[]).forEach(function(t){onTyping(t.peer,t.name,true);});
@@ -8516,6 +8525,22 @@ function boot(){
   setInterval(function(){try{paintTab();}catch(e){}},3000);
   setInterval(function(){try{if(S.open)refreshChats();}catch(e){}},6000);
   setInterval(function(){try{if(!WOK()&&!S.polling)startPoll();}catch(e){}},8000);
+  setInterval(function(){
+    try{
+      if(WOK())wsSend({op:'ping'});
+      if(nowMs()-_lastIn>45000)hardReset();
+    }catch(e){}
+  },20000);
+  document.addEventListener('visibilitychange',function(){
+    try{
+      if(document.hidden)return;
+      if(!WOK())hardReset();
+      if(S.open)refreshChats();
+      if(S.open&&S.cur)refreshTicks(S.cur.peer);
+    }catch(e){}
+  });
+  window.addEventListener('online',function(){try{if(!WOK())hardReset();}catch(e){}});
+  window.addEventListener('offline',function(){try{S.wsOk=false;}catch(e){}});
   if(!WOK())setTimeout(function(){if(!WOK())startPoll();},6000);
   fcmPoll();
 }
