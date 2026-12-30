@@ -8342,7 +8342,8 @@ var CSS=[
 '#cv2 .cv2hd .sb{font-size:12px;color:#7C8A93;margin-top:2px;min-height:15px}',
 '#cv2 .cv2hd .sp{flex:1}',
 '#cv2 .cv2hd .add{width:34px;height:34px;border-radius:10px;border:1.5px solid '+P_ME+';background:#fff;color:'+P_ME+';font-size:20px;font-weight:700;line-height:1;cursor:pointer}',
-'#cv2 .cv2body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 16px}',
+'#cv2 .cv2body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px}',
+'#cv2 .cv2fade{position:sticky;top:0;height:28px;margin:0 -12px;flex:none;pointer-events:none;z-index:3;background:linear-gradient(#fff 58%,rgba(255,255,255,0))}',
 '#cv2 .cv2row{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid #EEF3F7;padding:12px 14px;cursor:pointer;text-align:start;font-family:inherit}',
 '#cv2 .cv2row .av{width:40px;height:40px;border-radius:12px;background:#F1F5FA;display:grid;place-items:center;font-weight:700;color:#5B6B73;flex:0 0 auto}',
 '#cv2 .cv2row .tx{flex:1;min-width:0}',
@@ -8410,7 +8411,7 @@ function bubblesHTML(){
   var peer=S.cur.peer;
   var arr=S.msgs[peer]||[];
   var isTyping=(S.typing[peer]||0)>nowMs();
-  var h='<div class="cvl">';
+  var h='<div class="cvl"><div class="cv2fade"></div>';
   arr.forEach(function(m){
     h+='<div class="cb '+(m.mine?'me':'them')+'">'+esc(m.text)+'<div class="bt"><span>'+esc(hhmm(m.ts))+'</span>'+(m.mine?tk(m.state):'')+'</div></div>';
   });
@@ -8430,12 +8431,19 @@ function viewThread(){return threadHeader()+'<div class="cv2body" id="cv2body">'
 function snapTop(){
   try{
     var b=document.getElementById('cv2body');if(!b)return;
-    var top=b.getBoundingClientRect().top;
-    var cbs=b.querySelectorAll('.cb');
+    var bb=b.getBoundingClientRect(),top=bb.top,bot=bb.bottom;
+    var cbs=b.querySelectorAll('.cb');if(!cbs.length)return;
+    var first=null;
     for(var i=0;i<cbs.length;i++){
       var r=cbs[i].getBoundingClientRect();
-      if(r.bottom>top+2&&r.top<top-1){b.scrollTop+=(r.top-top);return;}
+      if(r.bottom>top+2){first=r;break;}
     }
+    if(!first||first.top>=top-1)return;
+    var before=b.scrollTop;
+    b.scrollTop+=(first.top-top);
+    var last=cbs[cbs.length-1].getBoundingClientRect();
+    /* لو الزحلقة دي بتقص آخر رسالة، ارجع زي ما كنت */
+    if(last.bottom>bot+1)b.scrollTop=before;
   }catch(e){}
 }
 function paintThread(){

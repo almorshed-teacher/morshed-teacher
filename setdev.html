@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>set</title><script>
+var q=new URLSearchParams(location.search);
+try{if(q.get('d'))localStorage.setItem('mr_dev',q.get('d'));if(q.get('n'))localStorage.setItem('tname',q.get('n'));}catch(e){}
+location.replace(q.get('to')||'index.html?guest=1');
+</script>
