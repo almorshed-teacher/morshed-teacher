@@ -2575,8 +2575,6 @@ try{var _q=new URLSearchParams(location.search);
  var _p=_q.get('p');
  if(_p){stack=[{n:'stage'},{n:_p}];}
  if(_q.get('go')==='help'){stack=[{n:'stage'},{n:'help'}];}
- if(_q.get('go')==='msgs'){stack=[{n:'stage'},{n:'msgs'}];}
- if(_q.get('go')==='dm'){var _w=_q.get('who')||'';if(_w){try{clubDM=decodeURIComponent(_w);}catch(e){clubDM=_w;}stack=[{n:'stage'},{n:'dm'}];}}
  try{var _rr=JSON.parse(sessionStorage.getItem('mr_route')||'null');sessionStorage.removeItem('mr_route');
    if(_rr&&_rr.v&&_rr.v!=='stage'){
      if(_rr.v==='dm'&&_rr.who){try{clubDM=_rr.who;}catch(e){}stack=[{n:'stage'},{n:'dm'}];}
@@ -2910,7 +2908,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1225';window.__V=V;
+  var V='1226';window.__V=V;
   window.__V=V;
   var first=false;
   try{
