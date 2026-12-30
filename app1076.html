@@ -3811,7 +3811,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1202';window.__V=V;
+  var V='1204';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -8021,7 +8021,19 @@ function chatKey(peer){return String(peer||'');}
 function alias(){try{return JSON.parse(ls('cv2_alias','{}'))||{};}catch(e){return {};}}
 function setAlias(peer,name){try{if(!peer||!name)return;var a=alias();a[String(peer)]=String(name);lss('cv2_alias',JSON.stringify(a));}catch(e){}}
 function aliasOf(peer){var a=alias();return a[String(peer)]||'';}
-function looksId(x){return /^[a-z0-9_-]{6,}$/i.test(String(x||''))&&!/[\u0600-\u06FF]/.test(String(x||''));}
+function looksId(x){var t=String(x||'');return /^[a-z0-9]{8,}$/i.test(t)||/^[0-9a-f]{8}-[0-9a-f]{4}/i.test(t);}
+function looksPhone(x){var t=String(x||'').replace(/[\s-]/g,'');return /^\+?\d{8,15}$/.test(t);}
+/* اسم العرض: اسم ← رقم تليفون ← «محادثة». ممنوع يظهر ID جهاز */
+function dispName(peer,fallback){
+  var p=String(peer||'');
+  var al=aliasOf(p); if(al&&!looksId(al))return al;
+  var c=S.chats[p]; var nm=c&&c.peerName?String(c.peerName):'';
+  if(nm&&!looksId(nm))return nm;
+  var f=String(fallback||'');
+  if(f&&!looksId(f)&&f!==p)return f;
+  if(looksPhone(p))return p;
+  return 'محادثة';
+}
 function chatOf(peer){var k=chatKey(peer);if(!S.chats[k])S.chats[k]={peer:k,peerName:k,lastText:'',lastTs:0,lastSeq:0,unread:0,lastFromMe:false};return S.chats[k];}
 
 /* ---------- شارات التبويب ---------- */
@@ -8378,9 +8390,10 @@ function viewList(){
   keys.forEach(function(k){
     var c=S.chats[k];
     var un=c.unread||0;
-    var ini=esc(String(c.peerName||'?').replace(/^(أ\.|م\.|الأستاذ)\s*/,'').charAt(0));
+    var dnm=dispName(k,c.peerName);
+    var ini=esc(String(dnm||'?').replace(/^(أ\.|م\.|الأستاذ)\s*/,'').charAt(0));
     var pv=c.lastText||'';
-    h+='<button class="cv2row" data-cv2open="'+encodeURIComponent(k)+'"><span class="av">'+ini+'</span><span class="tx"><div class="nm">'+esc(c.peerName||k)+'</div><div class="ms">'+esc((c.lastFromMe?'أنت: ':'')+pv)+'</div></span><span class="rt"><span class="tm">'+esc(c.lastTs?hhmm(c.lastTs):'')+'</span>'+(un>0?'<span class="bd">'+(un>99?'99+':un)+'</span>':'')+'</span></button>';
+    h+='<button class="cv2row" data-cv2open="'+encodeURIComponent(k)+'"><span class="av">'+ini+'</span><span class="tx"><div class="nm">'+esc(dnm)+'</div><div class="ms">'+esc((c.lastFromMe?'أنت: ':'')+pv)+'</div></span><span class="rt"><span class="tm">'+esc(c.lastTs?hhmm(c.lastTs):'')+'</span>'+(un>0?'<span class="bd">'+(un>99?'99+':un)+'</span>':'')+'</span></button>';
   });
   h+='</div>';
   return h;
@@ -8398,7 +8411,7 @@ function bubblesHTML(){
   return h+'</div>';
 }
 function threadHeader(){
-  var peer=S.cur.peer,name=S.cur.name||peer;
+  var peer=S.cur.peer,name=dispName(peer,S.cur.name);
   var isTyping=(S.typing[peer]||0)>nowMs();
   return '<div class="cv2hd"><button class="bk" data-cv2back="1" aria-label="رجوع"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2A2028" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="tt" id="cv2tt">'+esc(name)+'</div><div class="sb" id="cv2sb">'+(isTyping?'يكتب…':'')+'</div></div><div class="sp"></div></div>';
 }
@@ -8412,7 +8425,7 @@ function paintThread(){
   var atBottom=(b.scrollHeight-b.scrollTop-b.clientHeight)<60;
   b.innerHTML=bubblesHTML();
   if(atBottom)b.scrollTop=b.scrollHeight;
-  var tt=document.getElementById('cv2tt');if(tt&&S.cur)tt.textContent=S.cur.name||S.cur.peer;
+  var tt=document.getElementById('cv2tt');if(tt&&S.cur)tt.textContent=dispName(S.cur.peer,S.cur.name);
   var sb=document.getElementById('cv2sb');if(sb)sb.textContent=((S.typing[S.cur.peer]||0)>nowMs())?'يكتب…':'';
   var snd=document.getElementById('cv2snd'),inp=document.getElementById('cv2in');
   if(snd&&inp)snd.disabled=!String(inp.value||'').trim();
