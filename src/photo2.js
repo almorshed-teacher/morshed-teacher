@@ -27,7 +27,18 @@ function apply(){
   var def='icons/avatar-default.svg';
   try{
     var ws=document.querySelectorAll('.phw img');
-    for(var i=0;i<ws.length;i++){ws[i].src=u||def;if(u)ws[i].classList.remove('defph');else ws[i].classList.add('defph');}
+    for(var i=0;i<ws.length;i++){
+      var im=ws[i];
+      im.src=u||def;
+      if(u)im.classList.remove('defph');else im.classList.add('defph');
+      try{
+        im.style.setProperty('border','1px solid rgba(255,255,255,.30)','important');
+        im.style.setProperty('background','transparent','important');
+        im.style.setProperty('box-shadow','none','important');
+      }catch(e){}
+    }
+    var pws=document.querySelectorAll('.phw');
+    for(var q=0;q<pws.length;q++){if(u)pws[q].classList.add('hasphoto');else pws[q].classList.remove('hasphoto');}
   }catch(e){}
   try{
     var bs=document.querySelectorAll('.brand img');
@@ -284,7 +295,11 @@ function ensureCSS(){
       '.phw img{cursor:pointer}'+
       '.phw{position:relative!important;z-index:120!important}'+
       '.top .back.off,.hero .back.off{pointer-events:none!important}'+
-      '.phplus{pointer-events:none!important}';
+      '.phplus{pointer-events:none!important}'+
+      /* إطار الصورة: أرفع وأخف */
+      'html body .phw img,.phw img{border:1px solid rgba(255,255,255,.30)!important;background:transparent!important;box-shadow:none!important}'+
+      /* علامة + تختفي لما فيه صورة مخصصة */
+      '.phw.hasphoto .phplus{display:none!important}';
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
 }
