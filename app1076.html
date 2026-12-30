@@ -6370,7 +6370,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       })
       .catch(function(){polling=false;setTimeout(poll,15000);});
   }
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){poll();catchUp();}});
 
   /* ---------- قايمة المحادثات من السيرفر ---------- */
   function refreshChats(){
@@ -6652,6 +6652,21 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     }catch(e){return '';}
   }
 
+  /* ---------- لحق الرسايل اللي وصلت والتطبيق مقفول ---------- */
+  function catchUp(){
+    try{
+      var since=Math.max(0,(lastSeq||0)-50);
+      return fetch(url('/api/chat')+'&device='+encodeURIComponent(dev())+'&since='+encodeURIComponent(String(since))+'&wait=0&_='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(j){
+          if(!j)return;
+          var ms=(j.messages||[]);
+          for(var i=0;i<ms.length;i++)incoming(ms[i]);
+          if(typeof j.seq==='number'&&j.seq>lastSeq){lastSeq=j.seq;try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}}
+          if(ms.length)refreshChats();
+        }).catch(function(){});
+    }catch(e){return Promise.resolve();}
+  }
   /* ---------- مؤشر «يكتب…» ---------- */
   var typingSeen={},lastTypeSent=0;
   function typingTarget(name){
@@ -6797,6 +6812,8 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     refreshChats();
     setInterval(refreshChats,30000);
     poll();
+    catchUp();
+    setInterval(function(){if(!document.hidden){catchUp();}},60000);
     setInterval(function(){if(!document.hidden)register();},5*60*1000);
     /* تسجيل دوري: لو الاسم اتحفظ بعد الإقلاع (شاشة الإعداد) لازم نتسجل فورًا */
     setInterval(function(){try{if(cleanName(myName()))register();}catch(e){}},20000);
