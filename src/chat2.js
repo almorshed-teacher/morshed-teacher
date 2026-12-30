@@ -172,7 +172,7 @@ function onMsg(m){
   var peer=from;
   var c=chatOf(peer);
   if(m.fromName&&!looksId(m.fromName))c.peerName=String(m.fromName);
-  if(S.cur&&String(S.cur.peer)===peer&&(!S.cur.name||looksId(S.cur.name))&&c.peerName&&!looksId(c.peerName))S.cur.name=c.peerName;
+  if(S.cur&&String(S.cur.peer)===peer&&c.peerName&&c.peerName!==peer&&(!S.cur.name||S.cur.name===peer||looksId(S.cur.name)))S.cur.name=c.peerName;
   if(typeof m.seq==='number'&&m.seq>S.seq){S.seq=m.seq;lss('cv2_seq',String(S.seq));}
   var arr=S.msgs[peer]||(S.msgs[peer]=[]);
   var found=false;
@@ -228,9 +228,10 @@ function refreshChats(){
     j.chats.forEach(function(c){
       var k=chatKey(c.peer),o=chatOf(k);
       var nm=c.peerName||'';
-      if(!nm||looksId(nm))nm=aliasOf(k)||o.peerName||nm;
+      var al=aliasOf(k);
+      if(al)nm=al;else if(!nm||looksId(nm))nm=o.peerName||nm;
       o.peerName=nm||o.peerName;
-      if(S.cur&&String(S.cur.peer)===k&&nm&&!looksId(nm))S.cur.name=nm;
+      if(S.cur&&String(S.cur.peer)===k&&nm&&nm!==k)S.cur.name=nm;
       o.lastText=c.lastText||'';o.lastTs=c.lastTs||0;o.lastSeq=c.lastSeq||0;
       o.unread=c.unread||0;o.lastFromMe=!!c.lastFromMe;
     });
