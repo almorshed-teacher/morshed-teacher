@@ -24,7 +24,7 @@ function toast(m){
 /* تطبيق الصورة في كل مكان */
 function apply(){
   var u=getPhoto();
-  var def='icons/person-grey-256.png?v=439';
+  var def='icons/avatar-default.svg';
   try{
     var ws=document.querySelectorAll('.phw img');
     for(var i=0;i<ws.length;i++){ws[i].src=u||def;if(u)ws[i].classList.remove('defph');else ws[i].classList.add('defph');}
