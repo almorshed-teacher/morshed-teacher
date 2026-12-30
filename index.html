@@ -6361,10 +6361,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
           }
           incoming(r0);
         }
-        if(j&&typeof j.seq==='number'&&j.seq>lastSeq){
-          lastSeq=j.seq;
-          try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}
-        }
+        bumpSeq(msgs);
         if(msgs.length)refreshChats();
         setTimeout(poll,msgs.length?150:(chatOk?600:15000));
       })
@@ -6398,6 +6395,11 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
           }
           if(c.unread>0)seen[nm]=0;
         });
+        try{
+          var mx=0;
+          (j.chats||[]).forEach(function(c){if(typeof c.lastSeq==='number'&&c.lastSeq>mx)mx=c.lastSeq;});
+          if(mx>(lastSeq||0)+1)fullSync();
+        }catch(e){}
         if(changed)save(all);
         try{localStorage.setItem('mr_dm_seen',JSON.stringify(seen));}catch(e){}
         if(changed){repaint()}
@@ -6670,9 +6672,37 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
     }catch(e){}
   }
   /* ---------- لحق الرسايل اللي وصلت والتطبيق مقفول ---------- */
+  /* مزامنة كاملة مرة واحدة لو السيرفر شايف رسالة أحدث من مؤشرنا */
+  function fullSync(){
+    if(window.__fullSyncBusy)return;
+    window.__fullSyncBusy=1;
+    fetch(url('/api/chat')+'&device='+encodeURIComponent(dev())+'&since=0&wait=0&_='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j)return;
+        var ms=j.messages||[];
+        for(var i=0;i<ms.length;i++){
+          var rw=ms[i];
+          if(rw&&rw.from===dev()){mergeOwn(rw);continue;}
+          incoming(rw);
+        }
+        bumpSeq(ms);
+        if(ms.length)refreshChats();
+      }).catch(function(){}).then(function(){window.__fullSyncBusy=0;});
+  }
+  function bumpSeq(msgs){
+    try{
+      var mx=lastSeq||0;
+      for(var i=0;i<(msgs||[]).length;i++){
+        var q=msgs[i]&&msgs[i].seq;
+        if(typeof q==='number'&&q>mx)mx=q;
+      }
+      if(mx>lastSeq){lastSeq=mx;try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}}
+    }catch(e){}
+  }
   function catchUp(){
     try{
-      var since=Math.max(0,(lastSeq||0)-50);
+      var since=Math.max(0,(lastSeq||0)-1);
       return fetch(url('/api/chat')+'&device='+encodeURIComponent(dev())+'&since='+encodeURIComponent(String(since))+'&wait=0&_='+Date.now(),{cache:'no-store'})
         .then(function(r){return r.ok?r.json():null;})
         .then(function(j){
@@ -6683,7 +6713,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
             if(rw&&rw.from===dev()){mergeOwn(rw);continue;}
             incoming(rw);
           }
-          if(typeof j.seq==='number'&&j.seq>lastSeq){lastSeq=j.seq;try{localStorage.setItem('mr_chat_seq',String(lastSeq));}catch(e){}}
+          bumpSeq(ms);
           if(ms.length)refreshChats();
         }).catch(function(){});
     }catch(e){return Promise.resolve();}
