@@ -8481,6 +8481,7 @@ function boot(){
   register().then(function(){connect();refreshChats();});
   setInterval(function(){try{register();}catch(e){}},20000);
   setInterval(function(){try{paintTab();}catch(e){}},3000);
+  setInterval(function(){try{if(S.open)refreshChats();}catch(e){}},6000);
   if(!S.wsOk)setTimeout(function(){if(!S.wsOk)startPoll();},6000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
