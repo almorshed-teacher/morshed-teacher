@@ -3811,7 +3811,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1194';window.__V=V;
+  var V='1195';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -7978,7 +7978,15 @@ var P_ME='#B49BF0', P_OT='#8FD0EA', RED='#E53935';
 /* ---------- تخزين ---------- */
 function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}}
 function lss(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-function DEV(){var d=ls('mr_dev','');if(!d){d='d'+Math.random().toString(36).slice(2,10);lss('mr_dev',d);}return d;}
+var _DEV=null;
+function NAT(){try{return window.MorshedNative||null;}catch(e){return null;}}
+function DEV(){
+  if(_DEV)return _DEV;
+  try{var n=NAT();if(n&&n.deviceId){var nd=String(n.deviceId()||'');if(nd){_DEV=nd;return nd;}}}catch(e){}
+  var d=ls('mr_dev','');
+  if(!d){d='d'+Math.random().toString(36).slice(2,10);lss('mr_dev',d);}
+  _DEV=d;return d;
+}
 function UID(){
   try{
     var ks=Object.keys(localStorage);
@@ -7994,7 +8002,9 @@ function UID(){
   return '';
 }
 function clean(n){n=String(n||'').replace(/\s+/g,' ').trim();if(!n)return '';if(/ERR|exceptionId|undefined|\[object|SecurityError|TypeError/i.test(n))return '';if(n.length>40)n=n.slice(0,40).trim();if(!/[\u0600-\u06FFA-Za-z]/.test(n))return '';return n;}
-function MYNAME(){try{if(typeof cmMyName==='function'){var a=clean(cmMyName());if(a)return a;}}catch(e){}var t=clean((ls('tname','')+' '+ls('tname2','')).replace(/\s+/g,' '));return t||'معلم';}
+function MYNAME(){
+  try{var n=NAT();if(n&&n.name){var nn=clean(n.name());if(nn)return nn;}}catch(e){}
+  try{if(typeof cmMyName==='function'){var a=clean(cmMyName());if(a)return a;}}catch(e){}var t=clean((ls('tname','')+' '+ls('tname2','')).replace(/\s+/g,' '));return t||'معلم';}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 /* ---------- شبكة ---------- */
@@ -8028,13 +8038,35 @@ function paintTab(){
   }catch(e){}
 }
 
+/* ---------- إشعارات FCM ---------- */
+function fcmSend(tok){
+  tok=String(tok||'');
+  if(!tok)return;
+  lss('mr_fcm',tok);
+  post('/api2/fcm',{device:DEV(),token:tok});
+}
+function fcmPoll(){
+  var n=0;
+  var t=setInterval(function(){
+    n++;
+    var tk='';
+    try{if(window.MorshedNative&&window.MorshedNative.fcmToken)tk=String(window.MorshedNative.fcmToken()||'');}catch(e){}
+    if(!tk)tk=String(window.__FCM_TOKEN||'');
+    if(tk){clearInterval(t);fcmSend(tk);return;}
+    if(n>40)clearInterval(t);
+  },500);
+}
+try{window.addEventListener('morshed-fcm-token',function(e){try{if(e&&e.detail)fcmSend(e.detail);}catch(x){}});}catch(e){}
+
 /* ---------- تسجيل الجهاز ---------- */
 function register(){
   var nm=MYNAME();
   var body={device:DEV(),name:nm};var uu=UID();if(uu)body.uid=uu;
   return post('/api2/register',body).then(function(j){
-    var tok=ls('mr_fcm','')||window.__FCM_TOKEN||'';
-    if(tok)post('/api2/fcm',{device:DEV(),token:tok});
+    var tok='';
+    try{if(window.MorshedNative&&window.MorshedNative.fcmToken)tok=String(window.MorshedNative.fcmToken()||'');}catch(e){}
+    if(!tok)tok=String(window.__FCM_TOKEN||ls('mr_fcm','')||'');
+    if(tok)fcmSend(tok);
     return j;
   });
 }
@@ -8483,6 +8515,7 @@ function boot(){
   setInterval(function(){try{paintTab();}catch(e){}},3000);
   setInterval(function(){try{if(S.open)refreshChats();}catch(e){}},6000);
   if(!S.wsOk)setTimeout(function(){if(!S.wsOk)startPoll();},6000);
+  fcmPoll();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__CV2API={open:openList,openThread:openThread,close:close,send:sendText,state:S,re:register,name:MYNAME,refresh:refreshChats};
