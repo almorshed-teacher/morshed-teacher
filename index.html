@@ -6626,6 +6626,16 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
           if(!j||!j.items)return;
           var st={};
           j.items.forEach(function(it){if(it&&it.id)st[it.id]=it.status;});
+          try{
+            var ty=j.typing||[];
+            for(var ti2=0;ti2<ty.length;ti2++){
+              var e2=ty[ti2]||{};
+              var rem=Number(e2.remaining||0);
+              var nm2=String(e2.name||'').trim();
+              if(nm2&&rem>0){typingSeen[nm2]=Date.now()+rem;}
+            }
+            paintTyping();
+          }catch(e){}
           var all=store(),arr=all[nm]||[],changed=false;
           arr.forEach(function(m){
             if(!m||m.f!=='me'||!m.sid||!st[m.sid])return;
@@ -6659,7 +6669,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
         if(!to)return;
         fetch(url('/api/typing')+'&_='+Date.now(),{
           method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({from:dev(),fromName:myName(),to:to,state:state,typing:state})
+          body:JSON.stringify({from:dev(),fromName:myName(),to:to,on:(state==='on')})
         }).catch(function(){});
       });
     }catch(e){}
@@ -6669,7 +6679,7 @@ html body .clubview .post .pmore{width:26px!important;height:26px!important;min-
       var e=document.querySelector('.dmnm span');
       if(!e)return;
       var nm=openThreadName(),t=typingSeen[nm]||0;
-      if(Date.now()-t<4500){
+      if(Date.now()<t){
         if(e.textContent!=='يكتب…'){if(e.getAttribute('data-orig')===null)e.setAttribute('data-orig',e.textContent);e.textContent='يكتب…';}
       }else if(e.getAttribute('data-orig')!==null){
         e.textContent=e.getAttribute('data-orig')||'';
