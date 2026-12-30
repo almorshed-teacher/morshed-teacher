@@ -1,5 +1,5 @@
 /* build marker — cache name for this deploy */
-var SWCACHE = 'morshed-teacher-v1195';
+var SWCACHE = 'morshed-teacher-v1196';
 /* مرشد المعلم — service worker (no-cache + web push) */
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
