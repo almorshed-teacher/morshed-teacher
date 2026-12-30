@@ -6,9 +6,12 @@ from chat_live_e2e import Tab, peers_of, SET
 
 LIVE = 'https://morshed-teacher.surge.sh/index.html'
 PHASE = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-NA, NB = 'مراد القرم', 'مراد البربري'
-DEVA, DEVB = 'soakfixA01', 'soakfixB01'
-PROFA, PROFB = '/tmp/soakprofA', '/tmp/soakprofB'
+RUN = sys.argv[2] if len(sys.argv) > 2 else 'r1'
+PAIRS = {'r1': ('مراد القرم','مراد البربري'), 'r2': ('ناهد الشرقاوي','نبيل الشرقاوي'),
+         'r3': ('سماح العدل','سامر العدل'), 'r4': ('رأفت الجزار','رضوى الجزار')}
+NA, NB = PAIRS.get(RUN, PAIRS['r1'])
+DEVA, DEVB = 'catchA' + RUN, 'catchB' + RUN
+PROFA, PROFB = '/tmp/profA' + RUN, '/tmp/profB' + RUN
 
 def open_tab(port, prof, dev, first, last):
     T = Tab(port, prof)
@@ -20,8 +23,8 @@ def open_tab(port, prof, dev, first, last):
         pass
     return T
 
-A = open_tab(9241, PROFA, DEVA, 'مراد', 'القرم')
-B = open_tab(9242, PROFB, DEVB, 'مراد', 'البربري')
+A = open_tab(9241, PROFA, DEVA, NA.split(' ')[0], NA.split(' ')[1])
+B = open_tab(9242, PROFB, DEVB, NB.split(' ')[0], NB.split(' ')[1])
 out = {'phase': PHASE}
 try:
     A.go(LIVE + '?guest=1&cb=%d' % time.time()); time.sleep(4)
@@ -72,4 +75,11 @@ try:
     A.shot('/downloads/phase-A.png'); B.shot('/downloads/phase-B.png')
 finally:
     print(json.dumps(out, ensure_ascii=False))
+    # إغلاق مهذّب عشان الـlocalStorage يتكتب على القرص قبل قفل المتصفح
+    for T in (A, B):
+        try:
+            T.send('Page.close')
+        except Exception:
+            pass
+    time.sleep(3)
     A.close(); B.close()
