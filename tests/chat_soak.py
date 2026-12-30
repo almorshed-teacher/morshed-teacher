@@ -15,9 +15,16 @@ NA, NB = free[0][0] + ' ' + free[0][1], free[1][0] + ' ' + free[1][1]
 A = Tab(9241, tempfile.mkdtemp(prefix='chrKSA')); B = Tab(9242, tempfile.mkdtemp(prefix='chrKSB'))
 rep = {'live': LIVE, 'duration': DUR, 'names': [NA, NB]}
 
-def setup(T, first, last):
+def setup(T, first, last, dev_id):
+    # نبدأ الـlocalStorage بالقيم الجاهزة قبل تحميل الصفحة: مفيش شاشة إعداد ولا انتظار
+    try:
+        T.send('Page.addScriptToEvaluateOnNewDocument', source=(
+            "try{localStorage.setItem('mr_dev','%s');localStorage.setItem('tname','%s');localStorage.setItem('tname2','%s');"
+            "localStorage.setItem('mr_uid','uid-%s');}catch(e){}" % (dev_id, first, last, dev_id)))
+    except Exception:
+        pass
     T.go(LIVE + '?guest=1&cb=' + stamp)
-    for _ in range(40):
+    for _ in range(5):
         time.sleep(1)
         if T.ev("!!document.getElementById('setup')"): break
     T.ev("document.getElementById('ddspecbtn').click()"); time.sleep(0.5)
@@ -32,14 +39,20 @@ def setup(T, first, last):
     T.ev("document.getElementById('tnok').click()"); time.sleep(4)
 
 try:
-    setup(A, *NA.split(' ')); setup(B, *NB.split(' '))
+    devA = 'soakA' + stamp[-6:]
+    devB = 'soakB' + stamp[-6:]
+    setup(A, NA.split(' ')[0], NA.split(' ')[1], devA)
+    setup(B, NB.split(' ')[0], NB.split(' ')[1], devB)
     for _ in range(20):
         n = peers_of()
         if NA in n and NB in n: break
         time.sleep(1.5)
     rep['gate'] = (NA in n and NB in n)
+    print('gate', rep['gate'], NA, NB, flush=True)
     A.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(NB) + '&cb=' + stamp); time.sleep(7)
+    print('A dm open:', A.ev("!!document.querySelector('.dmpage')"), flush=True)
     B.go(LIVE + '?guest=1&go=dm&who=' + urllib.parse.quote(NA) + '&cb=' + stamp); time.sleep(7)
+    print('B dm open:', B.ev("!!document.querySelector('.dmpage')"), flush=True)
 
     def send(T, txt):
         T.ev(SET + "var i=document.getElementById('cdmin');s.call(i,%s);i.dispatchEvent(new Event('input',{bubbles:true}));" % json.dumps(txt))
@@ -66,6 +79,7 @@ try:
             sender.ev(SET + "var i=document.getElementById('cdmin');s.call(i,'');i.dispatchEvent(new Event('input',{bubbles:true}));")
             time.sleep(6)
             typing_samples.append({'n': n, 'after': recv.ev("(function(){var e=document.querySelector('.dmnm .typinglbl');return e?e.textContent:'NONE'})()")})
+        print('send', n, who, flush=True)
         send(sender, txt)
         sent.append({'n': n, 'who': who, 'txt': txt, 'at': round(time.time() - t0, 1)})
         if n == 8:
@@ -93,6 +107,9 @@ try:
     rep['A_scroll_changes'] = A.ev("(window.__scrollChanges||[]).length")
     rep['A_scroll_values'] = A.ev("JSON.stringify((window.__scrollChanges||[]).slice(0,10))")
     A.shot('/downloads/soak-A.png'); B.shot('/downloads/soak-B.png')
+except Exception as _e:
+    import traceback; traceback.print_exc()
+    rep['error'] = str(_e)
 finally:
     open('/downloads/soak-report.json', 'w', encoding='utf-8').write(json.dumps(rep, ensure_ascii=False, indent=2))
     print(json.dumps(rep, ensure_ascii=False)[:1200])
