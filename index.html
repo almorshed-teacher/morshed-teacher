@@ -1359,8 +1359,9 @@ html body #view{overscroll-behavior-y:contain!important}
 /* هيدر بثلاث سطور: تحية / اسم / مهنة */
 html body .brand .tname{display:flex!important;flex-direction:column!important;align-items:flex-start!important;
   font-size:15px!important;line-height:1.2!important;margin-top:5px!important;text-shadow:none!important}
+html body .brand .tname .tline{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:6px!important;white-space:nowrap!important}
 html body .brand .tname .tgreet{font-size:12.5px!important;font-weight:500!important;opacity:.94;letter-spacing:0;white-space:nowrap}
-html body .brand .tname .tme{font-size:16px!important;font-weight:700!important;margin-top:1px!important;letter-spacing:0;white-space:nowrap}
+html body .brand .tname .tme{font-size:16px!important;font-weight:700!important;margin-top:0!important;letter-spacing:0;white-space:nowrap}
 html body .brand .tname .tspec{display:block!important;align-self:center!important;text-align:center!important;
   justify-content:center!important;font-size:11px!important;font-weight:500!important;margin-top:3px!important;
   color:rgba(255,255,255,.94)!important;line-height:1.25!important;white-space:nowrap}
@@ -3784,7 +3785,7 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
 </script>
 <script>
 (function(){
-  var V='1218';window.__V=V;
+  var V='1219';window.__V=V;
   window.__V=V;
   var first=false;
   try{
@@ -3845,8 +3846,8 @@ console.log('morshed app ready',document.querySelectorAll('.card,.gcard').length
       var hh=new Date().getHours(),am=(hh>=0&&hh<12);
       var gtxt=en?(am?'Good morning':'Good evening'):greet();
       var sl=en?'Teacher of English':specLine(sp,gd);
-      var html='<span class="tgreet">'+hx(gtxt)+'</span>'+
-               '<span class="tme">'+hx(o0.n)+'</span>'+
+      var html='<span class="tline"><span class="tgreet">'+hx(gtxt)+'</span>'+
+               '<span class="tme">'+hx(en?'M/ '+o0.n:'أ/ '+o0.n)+'</span></span>'+
                (sp?'<span class="tspec" dir="'+(en?'ltr':'rtl')+'">'+hx(sl)+'</span>':'');
       if(e.getAttribute('data-k')!==html){e.setAttribute('data-k',html);e.innerHTML=html;}
     });}
