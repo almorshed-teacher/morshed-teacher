@@ -12,10 +12,16 @@
 
 <link rel="manifest" href="manifest2.json">
 <meta name="theme-color" content="#00A99D">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-180-v8.png">
-<script>/* pay-fresh-guard */
-try{if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}
-</script>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مرشد المعلم">
+<meta name="application-name" content="مرشد المعلم">
+
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00A99D">
@@ -64,7 +70,7 @@ input:focus{border-color:#00A99D;background:#fff}
 .note{font-size:12px;color:#7E9E9B;font-weight:500;line-height:1.6;margin-top:10px}
 .avatar{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;color:#00A99D;font-weight:700}
 .hrow{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
-.err{color:#B03A2E;font-size:13px;font-weight:700;margin-top:10px;text-align:center}
+.err{color:#00786F;font-size:13px;font-weight:700;margin-top:10px;text-align:center}
 .good{color:#1E7A4B;font-size:13px;font-weight:700;margin-top:10px;text-align:center}
 .tiny{font-size:11px;color:#A9C4C1;text-align:center;margin-top:14px}
 .spin{text-align:center;padding:30px;color:#7E9E9B;font-weight:500}
@@ -122,6 +128,8 @@ function phoneError(d){
   return '';
 }
 function phoneInput(el){el.value=normNum(el.value).slice(0,11)}
+function pwMixOk(p){p=String(p||'');return /[A-Za-z\u0621-\u064A]/.test(p)&&/[0-9]/.test(p)}
+var PW_MIX_MSG='يجب أن تحتوي كلمة السر على حروف وأرقام معًا';
 function h(x){document.getElementById('app').innerHTML=x}
 /* BACKFIX_V3 — الرجوع يرجّع للشاشة اللي قبلها، ومن أول شاشة يرجّع للتطبيق من غير ما يقفله */
 var __stk=['base'],__cur='base';
@@ -135,8 +143,8 @@ window.addEventListener('popstate',function(e){
     __leave();
   }catch(x){__leave();}
 });
-var MSG={code_used:'الكود ده مستخدم قبل كده',pending_proof_exists:'فيه صورة تحويل مستنية المراجعة بالفعل',bad_file_path:'الصورة مش مظبوطة، جرب تاني',method_required:'اختار طريقة الدفع',no_teacher_profile:'الحساب مش مكتمل، سجل من الأول',already_reviewed:'اتشاف قبل كده',proof_not_found:'الطلب مش موجود',code_not_found:'الكود مش موجود',phone_taken:'الرقم ده مسجل قبل كده',not_admin:'مش مسموح',invalid_credentials:'الرقم أو كلمة السر غلط',user_already_exists:'الرقم ده مسجل قبل كده'};
-function m(e){var s=(e&&(e.message||e.error_description||e.error))||'';for(var k in MSG){if(s.indexOf(k)>=0)return MSG[k]}return 'حصل خطأ، جرب تاني'}
+var MSG={code_used:'الكود ده مستخدم قبل كده',pending_proof_exists:'فيه صورة تحويل مستنية المراجعة بالفعل',bad_file_path:'الصورة مش مظبوطة، جرب تاني',method_required:'اختار طريقة الدفع',no_teacher_profile:'الحساب مش مكتمل، سجل من الأول',already_reviewed:'اتشاف قبل كده',proof_not_found:'الطلب مش موجود',code_not_found:'الكود مش موجود',phone_taken:'رقم الهاتف مسجل بالفعل',not_admin:'مش مسموح',invalid_credentials:'رقم الهاتف أو كلمة السر غير صحيح',user_already_exists:'رقم الهاتف مسجل بالفعل'};
+function m(e){var s=(e&&(e.message||e.error_description||e.error))||'';var c=(e&&e.code)||'';if(c&&MSG[c])return MSG[c];for(var k in MSG){if(s.indexOf(k)>=0)return MSG[k]}return 'حدث خطأ، يرجى المحاولة مرة أخرى'}
 
 async function boot(){
   var r=await sb.auth.getSession();
@@ -144,13 +152,13 @@ async function boot(){
   if(!s)return screenLogin();
   S.me=s.user;
   await loadState();
+  if(mustChangePw())return screenPwForce();
   go();
 }
 async function loadState(){
-  var a=await sb.rpc('am_i_admin');S.admin=!!(a.data);
-  var q=await sb.rpc('my_subscription');
-  S.sub=q.data||null;
-  await loadMyProofs();
+  var r=await Promise.all([sb.rpc('am_i_admin'),sb.rpc('my_subscription'),loadMyProofs()]);
+  S.admin=!!(r[0]&&r[0].data);
+  S.sub=(r[1]&&r[1].data)||null;
 }
 async function loadMyProofs(){
   try{
@@ -233,12 +241,62 @@ function go(){var g=(location.search.match(/[?&]go=([a-z]+)/)||[])[1]; if(g==='s
 function screenLogin(err){__mark('login');
   h('<div class="hdr" style="text-align:center;padding:36px 22px 32px"><div class="brand">مرشد المعلم</div><div class="sub">دخول المعلم</div></div>'+
   '<div class="wrap"><div class="card">'+
-  '<label class="lbl">رقم الموبايل</label><input id="ph" inputmode="numeric" maxlength="11" oninput="phoneInput(this)" placeholder="01xxxxxxxxx" dir="ltr">'+
-  '<label class="lbl" style="margin-top:14px">كلمة السر</label><input id="pw" type="password" placeholder="••••••••">'+
+  '<label class="lbl">رقم الموبايل</label>'+
+  '<div class="v1228-phwrap"><input id="ph" inputmode="numeric" maxlength="11" oninput="phoneInput(this)" placeholder="أدخل رقم هاتفك" dir="ltr"><span class="v1228-phhint">01xxxxxxxxx</span></div>'+
+  '<label class="lbl" style="margin-top:14px">كلمة السر</label>'+
+  '<div class="v1228-pwwrap"><input id="pw" type="password" placeholder="أنشئ كلمة سر خاصة بك"><button type="button" id="pweye" class="v1228-eye" aria-label="إظهار كلمة السر"></button></div>'+
+  '<div id="lgerr"></div>'+
   (err?'<div class="err">'+err+'</div>':'')+
-  '<button class="btn" onclick="doLogin()">دخول</button>'+
-  '<div class="lnks"><span onclick="screenSignup()">أول مرة؟ إنشاء حساب</span><span onclick="screenHelp()">نسيت كلمة السر؟</span></div>'+
+  '<button class="btn v1228-combo" onclick="doLogin()">دخول</button>'+
+  '<div class="v1228-row"><button class="v1228-mini on" data-v1228="signup" onclick="v1228tap(\'signup\')">إنشاء حساب لأول مرة</button><button class="v1228-mini" data-v1228="help" onclick="v1228tap(\'help\')">نسيت كلمة السر</button></div>'+
   '</div></div>');
+  v1228wire();
+}
+var V1228_EYE_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9BBEBB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+var V1228_EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0F8B82" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="3.1"/><path d="M4 20L20 4"/></svg>';
+function v1228lgerr(msg){
+  var e=document.getElementById('lgerr');
+  if(e)e.innerHTML=msg?('<div class="err" style="text-align:right;margin-top:12px">'+msg+'</div>'):'';
+}
+async function v1228checkPhone(){
+  var p=document.getElementById('ph');
+  var raw=(p&&p.value)||'';
+  if(!String(raw).trim()){v1228lgerr('يجب إدخال رقم الهاتف أولاً');return;}
+  var pd=egyptPhone(raw), pe=phoneError(pd);
+  if(pe){v1228lgerr('رقم الهاتف غير صحيح');return;}
+  v1228lgerr('');
+  var canon=emailFor(pd).split('@')[0];
+  var r=null;
+  try{ r=await sb.rpc('phone_registered',{p_phone:canon}); }catch(e){ r=null; }
+  if(!r||r.error){v1228lgerr('تعذر التحقق من الرقم الآن، حاول مرة أخرى');return;}
+  if(r.data===true)return screenHelp();
+  return screenNoAccount();
+}
+function screenNoAccount(){
+  h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">نسيت كلمة السر</div></div>'+
+  '<div class="wrap"><div class="card">'+
+  '<div style="font-size:15px;line-height:1.9">هذا الرقم غير مسجل. يمكنك إنشاء حساب جديد.</div>'+
+  '<button class="btn v1228-combo" onclick="screenSignup()">إنشاء حساب لأول مرة</button>'+
+  '<button class="btn sec" onclick="screenLogin()">رجوع</button>'+
+  '</div></div>');
+}
+function v1228tap(k){
+  var el=document.querySelector('[data-v1228="'+k+'"]');
+  if(!el)return;
+  if(el.classList.contains('on')){ if(k==='signup')screenSignup(); else v1228checkPhone(); return; }
+  var all=document.querySelectorAll('.v1228-mini');
+  for(var i=0;i<all.length;i++){ if(all[i]===el){all[i].classList.add('on');} else {all[i].classList.remove('on');} }
+}
+function v1228wire(){
+  var pw=document.getElementById('pw'),eye=document.getElementById('pweye');
+  if(!pw||!eye)return;
+  eye.innerHTML=V1228_EYE_ON;
+  eye.onclick=function(ev){ev.preventDefault();
+    var show=pw.type==='password';
+    pw.type=show?'text':'password';
+    eye.innerHTML=show?V1228_EYE_OFF:V1228_EYE_ON;
+    eye.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');
+  };
 }
 function afterAuth(){
   try{ if(/[?&]next=app/.test(location.search)){ location.replace('index.html'); return; } }catch(e){}
@@ -248,18 +306,20 @@ async function doLogin(){
   var p=document.getElementById('ph').value,w=document.getElementById('pw').value;
   var pd=egyptPhone(p),pe=phoneError(pd);
   if(pe)return screenLogin(pe);
-  if(!w)return screenLogin('اكتب كلمة السر');
+  if(!w)return screenLogin('أدخل كلمة السر');
   h('<div class="spin">بيدخل…</div>');
   var r=await sb.auth.signInWithPassword({email:emailFor(pd),password:w});
   if(r.error)return screenLogin(m(r.error));
-  S.me=r.data.user;await loadState();afterAuth();
+  S.me=r.data.user;await loadState();
+  if(mustChangePw())return screenPwForce();
+  afterAuth();
 }
 function screenSignup(){__mark('signup');
-  h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">حساب جديد</div><div class="sub">دقيقة واحدة</div></div>'+
+  h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">حساب جديد</div><div class="sub">يستغرق دقيقة واحدة</div></div>'+
   '<div class="wrap"><div class="card">'+
-  '<label class="lbl">الاسم</label><input id="nm" placeholder="اسمك زي ما تحب يظهر">'+
+  '<label class="lbl">الاسم</label><input id="nm" placeholder="الاسم كما تحب أن يظهر">'+
   '<label class="lbl" style="margin-top:14px">رقم الموبايل</label><input id="ph" inputmode="numeric" maxlength="11" oninput="phoneInput(this)" placeholder="01xxxxxxxxx" dir="ltr">'+
-  '<label class="lbl" style="margin-top:14px">كلمة السر</label><input id="pw" type="password" placeholder="٦ حروف أو أرقام على الأقل">'+
+  '<label class="lbl" style="margin-top:14px">كلمة السر</label><input id="pw" type="password" placeholder="٦ حروف وأرقام على الأقل">'+
   '<div id="em"></div>'+
   '<button class="btn" onclick="doSignup()">إنشاء حساب</button>'+
   '<button class="btn sec" onclick="screenLogin()">رجوع للدخول</button>'+
@@ -267,10 +327,11 @@ function screenSignup(){__mark('signup');
 }
 async function doSignup(){
   var n=document.getElementById('nm').value.trim(),p=document.getElementById('ph').value,w=document.getElementById('pw').value,em=document.getElementById('em');
-  if(!n)return em.innerHTML='<div class="err">اكتب الاسم</div>';
+  if(!n)return em.innerHTML='<div class="err">أدخل الاسم</div>';
   var pd=egyptPhone(p),pe=phoneError(pd);
   if(pe)return em.innerHTML='<div class="err">'+pe+'</div>';
   if(w.length<6)return em.innerHTML='<div class="err">كلمة السر ٦ حروف على الأقل</div>';
+  if(!pwMixOk(w))return em.innerHTML='<div class="err">'+PW_MIX_MSG+'</div>';
   em.innerHTML='';
   h('<div class="spin">بنسجل…</div>');
   var r=await sb.auth.signUp({email:emailFor(pd),password:w,options:{data:{phone:pd,full_name:n}}});
@@ -279,10 +340,23 @@ async function doSignup(){
   S.me=r.data.user;await loadState();afterAuth();
 }
 function screenSignup0(err){screenSignup();setTimeout(function(){var e=document.getElementById('em');if(e)e.innerHTML='<div class="err">'+err+'</div>'},0)}
+function v1228keepPh(){ try{ var e=document.getElementById('ph'); if(e&&e.value) V1228_PH=String(e.value).replace(/[^0-9]/g,''); }catch(x){} }
+var V1228_SUP='201212100188';
+var V1228_PH='';
+var V1228_WA='<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 1 1-4.2 15.3l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8zm-3.1 4c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2s.9 2.3 1 2.5c.1.2 1.7 2.8 4.3 3.8 2.1.8 2.6.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4h-.4z"/></svg>';
+function v1228support(){
+  v1228keepPh();
+  var msg='السلام عليكم، نسيت كلمة السر في تطبيق مرشد المعلم.';
+  if(V1228_PH) msg+=' رقم الموبايل بتاعي: '+V1228_PH+' .';
+  var url='https://wa.me/'+V1228_SUP+'?text='+encodeURIComponent(msg);
+  try{ window.open(url,'_blank'); }catch(e){ try{ location.href=url; }catch(e2){} }
+}
 function screenHelp(){__mark('help');
+  v1228keepPh();
   h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">نسيت كلمة السر</div></div>'+
-  '<div class="wrap"><div class="card"><div style="font-size:15px;line-height:1.9">كلّم الدعم الفني من داخل التطبيق، وهو يعملك كلمة سر جديدة ويديهالك.</div>'+
-  '<button class="btn" onclick="screenLogin()">رجوع</button></div></div>');
+  '<div class="wrap"><div class="card"><div style="font-size:15px;line-height:1.9">تواصل مع فريق الدعم الفني من داخل التطبيق، وسيقوم بتعيين كلمة سر جديدة لك.</div>'+
+  '<button class="btn v1228-combo v1228-sup" onclick="v1228support()">'+V1228_WA+'<span>تواصل مع الدعم</span></button>'+
+  '<button class="btn sec" onclick="screenLogin()">رجوع</button></div></div>');
 }
 function screenHome(){__mark('home');
   var on=!!(S.sub&&S.sub.active);
@@ -532,10 +606,39 @@ async function saveName(){
   '<div style="font-size:17px;font-weight:700;margin-bottom:6px">الاسم اتغير</div>'+
   '<button class="btn" style="margin-top:16px" onclick="screenHome()">تمام</button></div></div>');
 }
+function mustChangePw(){try{var u=(S.me&&S.me.user_metadata)||{};return u.must_change_pw===true;}catch(e){return false}}
+function screenPwForce(msg){
+  h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">تعيين كلمة سر جديدة</div><div class="sub">يجب تغيير كلمة السر المؤقتة قبل المتابعة</div></div>'+
+  '<div class="wrap"><div class="card">'+
+  '<div style="background:#FFF4E0;border:1px solid #F3E2C8;color:#B9791A;border-radius:14px;padding:11px 13px;font-size:13px;font-weight:700;line-height:1.8;margin-bottom:14px">لقد حصلت على كلمة سر مؤقتة من فريق الدعم. أدخلها هنا، ثم اختر كلمة سر جديدة خاصة بك لإكمال الدخول.</div>'+
+  '<label class="lbl">كلمة السر المؤقتة</label><input id="cp" type="password" placeholder="أدخل كلمة السر المؤقتة">'+
+  '<label class="lbl" style="margin-top:14px">اختر كلمة السر الجديدة</label><input id="np" type="password" placeholder="أدخل كلمة السر الجديدة">'+
+  '<div style="font-size:12px;font-weight:600;color:#7E9E9B;margin:6px 4px 6px">حروف وأرقام</div>'+
+  '<label class="lbl" style="margin-top:14px">أكد كلمة السر</label><input id="np2" type="password" placeholder="أعد كتابة كلمة السر">'+
+  (msg?'<div class="err">'+msg+'</div>':'')+
+  '<button class="btn" onclick="savePwForce()">حفظ ومتابعة</button>'+
+  '</div></div>');
+}
+async function savePwForce(){
+  var c=(document.getElementById('cp').value||''),a=(document.getElementById('np').value||''),b=(document.getElementById('np2').value||'');
+  if(!c)return screenPwForce('يجب إدخال كلمة السر المؤقتة');
+  if(a.length<6)return screenPwForce('يجب ألا تقل كلمة السر الجديدة عن ٦ حروف');
+  if(!pwMixOk(a))return screenPwForce(PW_MIX_MSG);
+  if(a!==b)return screenPwForce('كلمتا السر غير متطابقتين');
+  var em=(S.me&&S.me.email)||emailFor(((S.me&&S.me.user_metadata&&S.me.user_metadata.phone)||''));
+  h('<div class="spin">جارٍ التحقق…</div>');
+  var chk=await sb.auth.signInWithPassword({email:em,password:c});
+  if(chk.error)return screenPwForce('كلمة السر المؤقتة غير صحيحة');
+  var r=await sb.auth.updateUser({password:a});
+  if(r.error)return screenPwForce(m(r.error));
+  try{await sb.auth.updateUser({data:{must_change_pw:false}});}catch(x){}
+  try{S.me.user_metadata.must_change_pw=false;}catch(x){}
+  afterAuth();
+}
 function screenPw(err){__mark('pw');
   h('<div class="hdr" style="padding:24px 22px 26px"><div class="brand" style="font-size:24px">تغيير كلمة السر</div><div class="sub">اختار كلمة سر جديدة</div></div>'+
   '<div class="wrap"><div class="card">'+
-  '<label class="lbl">كلمة السر الجديدة</label><input id="np" type="password" placeholder="٦ حروف أو أرقام على الأقل">'+
+  '<label class="lbl">كلمة السر الجديدة</label><input id="np" type="password" placeholder="٦ حروف وأرقام على الأقل">'+
   '<label class="lbl" style="margin-top:14px">اكتبها تاني</label><input id="np2" type="password" placeholder="نفسها بالظبط">'+
   (err?'<div class="err">'+err+'</div>':'')+
   '<button class="btn" onclick="savePw()">حفظ</button>'+
@@ -545,6 +648,7 @@ function screenPw(err){__mark('pw');
 async function savePw(){
   var a=(document.getElementById('np').value||''),b=(document.getElementById('np2').value||'');
   if(a.length<6)return screenPw('كلمة السر ٦ حروف على الأقل');
+  if(!pwMixOk(a))return screenPw(PW_MIX_MSG);
   if(a!==b)return screenPw('الكلمتين مش زي بعض');
   h('<div class="spin">بنحفظ…</div>');
   var r=await sb.auth.updateUser({password:a});
@@ -560,25 +664,36 @@ function backApp(){try{sessionStorage.setItem('nosplash','1');}catch(e){}try{ses
 async function logout(){await sb.auth.signOut();S={sub:null,admin:false,me:null};screenLogin()}
 
 var T=[];
+function adminRow(t,i){
+  var on=t.status==='active';
+  return '<div class="row"><div class="ic">'+((t.full_name||'م').trim().charAt(0))+'</div><div><div class="it">'+(t.full_name||'بدون اسم')+(t.is_admin?' · إدارة':'')+'</div><div class="is" dir="ltr">'+t.phone+'</div></div>'+
+  '<div class="tag '+(on?'ok':'no')+'">'+(on?'ينتهي '+fmt(t.expires_at):'مش مشترك')+'</div></div>'+
+  '<div style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap">'+
+  (on?'<button class="btn mini sec" onclick="setSub('+i+',\'stopped\')">إيقاف</button>':'<button class="btn mini" onclick="setSub('+i+',\'active\')">تفعيل ترم</button>')+
+  '<button class="btn mini sec" onclick="resetPw('+i+')">تصفير كلمة السر</button></div>';
+}
+function adminFilter(q){
+  q=String(q||'').trim();
+  var box=document.getElementById('tlist'); if(!box)return;
+  var qd=normNum(q), ql=q.toLowerCase(), out=[];
+  for(var i=0;i<T.length;i++){
+    var t=T[i]||{}, ph=normNum(t.phone||''), nm=String(t.full_name||'').toLowerCase();
+    if(!q||(qd&&ph.indexOf(qd)>=0)||(ql&&nm.indexOf(ql)>=0)) out.push(adminRow(t,i));
+  }
+  box.innerHTML=out.length?out.join(''):'<div class="note">مفيش معلم بالرقم أو الاسم ده</div>';
+}
 async function screenAdmin(){__mark('admin');
   h('<div class="spin">بنجهز اللوحة…</div>');
   var r=await sb.rpc('admin_list_teachers');
   T=(r.data||[]);
   var act=T.filter(function(t){return t.status==='active'}).length;
   var soon=T.filter(function(t){return t.status==='active'&&t.expires_at&&(new Date(t.expires_at)-Date.now())<7*864e5}).length;
-  var rows=T.map(function(t,i){
-    var on=t.status==='active';
-    return '<div class="row"><div class="ic">'+((t.full_name||'م').trim().charAt(0))+'</div><div><div class="it">'+(t.full_name||'بدون اسم')+(t.is_admin?' · إدارة':'')+'</div><div class="is" dir="ltr">'+t.phone+'</div></div>'+
-    '<div class="tag '+(on?'ok':'no')+'">'+(on?'ينتهي '+fmt(t.expires_at):'مش مشترك')+'</div></div>'+
-    '<div style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap">'+
-    (on?'<button class="btn mini sec" onclick="setSub('+i+',\'stopped\')">إيقاف</button>':'<button class="btn mini" onclick="setSub('+i+',\'active\')">تفعيل ترم</button>')+
-    '<button class="btn mini sec" onclick="resetPw('+i+')">تصفير كلمة السر</button></div>';
-  }).join('')||'<div class="note">مفيش معلمين لسه</div>';
+  var rows=T.map(adminRow).join('')||'<div class="note">مفيش معلمين لسه</div>';
   h('<div class="hdr" style="padding:22px 20px 24px"><div style="display:flex;align-items:center;gap:10px;position:relative;z-index:2"><button onclick="backApp()" aria-label="رجوع" style="width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.22);display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M15 5l-7 7 7 7"/></svg></button><div style="font-size:23px;font-weight:700">لوحة التحكم</div></div><div class="sub" style="padding-inline-start:46px">للإدارة</div></div>'+
   '<div class="wrap">'+
   '<div class="stats"><div class="st"><div class="n">'+ar(act)+'</div><div class="l">مشترك نشط</div></div><div class="st"><div class="n">'+ar(T.length)+'</div><div class="l">إجمالي المعلمين</div></div><div class="st"><div class="n">'+ar(soon)+'</div><div class="l">ينتهي قريب</div></div></div>'+
   '<div class="tabs"><div class="tb on" onclick="tabA(0,this)">المشتركين</div><div class="tb" onclick="tabA(1,this)">الأكواد</div><div class="tb" onclick="tabA(3,this)">إحصائيات التطبيق</div><div class="tb" onclick="tabA(2,this)">المدفوعات<span id="prfN" style="display:none;margin-inline-start:6px;background:#E60000;color:#fff;border-radius:9px;font-size:11px;font-weight:700;padding:1px 7px"></span></div></div>'+
-  '<div id="t0"><div class="card">'+rows+'</div></div>'+
+  '<div id="t0"><div class="card" style="padding:12px"><input id="tq" placeholder="ابحث برقم الموبايل أو الاسم" autocomplete="off" oninput="adminFilter(this.value)" style="font-size:15px;padding:11px 13px"></div><div class="card" id="tlist">'+rows+'</div></div>'+
   '<div id="t1" class="hide"><div class="card"><div style="font-size:15px;font-weight:700;margin-bottom:10px">اعمل أكواد جديدة</div>'+
   '<input id="cnt" value="10" inputmode="numeric" maxlength="2" style="text-align:center;font-size:20px" dir="ltr">'+
   '<button class="btn" onclick="genCodes()">اعمل الأكواد</button>'+
@@ -692,12 +807,41 @@ async function setSub(i,st){
   if(r.error)return alert(m(r.error));
   screenAdmin();
 }
+function pwDialog(pw){
+  var old=document.getElementById('pwov');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var ov=document.createElement('div');ov.className='pwov';ov.id='pwov';
+  ov.innerHTML='<div class="pwcard" role="dialog" aria-modal="true">'
+    +'<div class="pwic"><svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><path d="M12.65 10A5.99 5.99 0 0 0 7 6a6 6 0 1 0 5.65 8H14v2h2v-2h2v-2h-2v-2h-3.35zM7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"></path></svg></div>'
+    +'<div class="pwt">كلمة السر الجديدة</div>'
+    +'<div class="pwn">سلّمها للمعلم، ولن تظهر مرة أخرى. وسيُطلب منه تغييرها عند أول دخول.</div>'
+    +'<div class="pwbox" id="pwv" tabindex="0"></div>'
+    +'<button class="btn" id="pwcopy">نسخ</button>'
+    +'<button class="btn sec" id="pwclose">إغلاق</button>'
+    +'</div>';
+  document.body.appendChild(ov);
+  var box=ov.querySelector('#pwv'),cp=ov.querySelector('#pwcopy'),cl=ov.querySelector('#pwclose');
+  box.textContent=String(pw==null?'':pw);
+  var L=box.textContent.length;
+  box.style.fontSize=(L>18?17:(L>14?20:23))+'px';
+  box.style.letterSpacing=(L>14?'1px':'2px');
+  function sel(){try{var r=document.createRange();r.selectNodeContents(box);var s=window.getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}}
+  function done(){cp.classList.add('copied');cp.textContent='تم النسخ';setTimeout(function(){cp.classList.remove('copied');cp.textContent='نسخ';},1800);}
+  function legacy(){try{sel();var ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}if(ok)done();}catch(e){}}
+  cp.onclick=function(){
+    var t=box.textContent||'';
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,legacy);return;} }catch(e){}
+    legacy();
+  };
+  box.onclick=sel;
+  cl.onclick=function(){if(ov.parentNode)ov.parentNode.removeChild(ov);};
+  return ov;
+}
 async function resetPw(i){
   var t=T[i];
   if(!confirm('تعمل كلمة سر جديدة لـ '+(t.full_name||t.phone)+'؟'))return;
   var r=await sb.rpc('admin_reset_password',{p_teacher_id:t.teacher_id});
   if(r.error)return alert(m(r.error));
-  alert('كلمة السر الجديدة: '+r.data.password+'\n\nادّيها للمعلم، ومش هتظهر تاني.');
+  pwDialog(r.data.password);
 }
 async function genCodes(){
   var raw=String(document.getElementById('cnt').value||'').replace(/[^0-9]/g,'');
@@ -712,4 +856,173 @@ async function genCodes(){
   el.innerHTML=list.map(function(c){return '<span class="code">'+c+'</span>'}).join(' ')+'<div class="note">دول '+ar(list.length)+' كود جداد.</div>';
 }
 boot();
-</script></body></html>
+</script>
+<style id="v1228css">
+/* v1228 — شاشة الدخول */
+.v1228-phwrap,.v1228-pwwrap{position:relative;display:block}
+.v1228-phwrap #ph{text-align:right;padding-left:84px}
+.v1228-phhint{position:absolute;top:50%;left:13px;transform:translateY(-50%);font-size:12px;font-weight:700;color:#A9CEC9;direction:ltr;letter-spacing:.6px;pointer-events:none;user-select:none}
+.v1228-pwwrap #pw{padding-left:48px}
+.v1228-eye{position:absolute;top:50%;left:8px;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;border-radius:50%}
+.v1228-eye svg{display:block}
+.btn.v1228-combo{background:linear-gradient(100deg,#F4B522 0%,#E0B22F 4%,#C2A845 11%,#9AA355 19%,#6E9F5F 28%,#479C71 38%,#2A9A83 48%,#1E9286 58%,#1E9286 100%);color:#fff;border:0;box-shadow:0 8px 18px rgba(0,110,103,.22);text-shadow:0 1px 2px rgba(0,60,55,.18)}
+.v1228-row{display:flex;gap:10px;margin-top:12px}
+.v1228-row button{flex:1;border-radius:14px;padding:13px 8px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;line-height:1.2}
+.v1228-mini{background:linear-gradient(100deg,#F4B522 0%,#E0B22F 4%,#C2A845 11%,#9AA355 19%,#6E9F5F 28%,#479C71 38%,#2A9A83 48%,#1E9286 58%,#1E9286 100%);color:#fff;border:1.5px solid rgba(0,0,0,0);box-shadow:0 7px 16px rgba(0,110,103,.20);text-shadow:0 1px 3px rgba(0,60,55,.30);opacity:1;filter:none;transition:opacity .2s ease,filter .2s ease,box-shadow .2s ease}
+.v1228-mini:not(.on){opacity:.42;filter:grayscale(.9) saturate(.35);box-shadow:none;text-shadow:none}
+.v1228-sup{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;font-size:17px;padding:15px}
+</style>
+<style id="pwdlgcss">
+/* v1232 — نافذة كلمة السر الجديدة */
+.pwov{position:fixed;inset:0;background:rgba(6,40,37,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;animation:pwfade .16s ease-out}
+.pwcard{background:#fff;border-radius:26px;padding:22px 20px 18px;width:100%;max-width:360px;box-shadow:0 18px 50px rgba(0,60,55,.3);text-align:center;animation:pwpop .22s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pwfade{from{opacity:0}to{opacity:1}}
+@keyframes pwpop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.pwic{width:54px;height:54px;border-radius:50%;background:linear-gradient(160deg,#00B9AB 0%,#00A99D 45%,#00786F 100%);display:flex;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 8px 18px rgba(0,169,157,.28)}
+.pwt{font-size:20px;font-weight:700;color:#1F3F3C;margin-top:12px}
+.pwn{font-size:13px;font-weight:500;color:#7E9E9B;line-height:1.7;margin-top:6px}
+.pwbox{margin-top:14px;background:#F2FBFA;border:1.5px solid #DDF7F4;border-radius:16px;padding:16px 12px;font-family:monospace;font-size:23px;font-weight:700;letter-spacing:2px;color:#00786F;direction:ltr;text-align:center;word-break:break-all;user-select:text;-webkit-user-select:text;cursor:text}
+.pwbox::selection{background:#00A99D;color:#fff}
+.pwcard .btn{margin-top:12px}
+#pwcopy.copied{background:linear-gradient(160deg,#2FB86E 0%,#1E9E5B 100%)!important;box-shadow:0 8px 20px rgba(30,158,91,.25)!important}
+</style>
+<script id="swupd">
+/* v1233 — تحديث ذاتي: لو نسخة جديدة من الـSW اشتغلت، الصفحة تعيد تحميل نفسها مرة واحدة */
+(function(){
+  try{ window.AV='1234'; }catch(e){}
+  if(!('serviceWorker' in navigator))return;
+  var RELOADED=false;
+  try{ if(sessionStorage.getItem('mr_sw_rl')==='1') RELOADED=true; }catch(e){}
+  function reloadOnce(){
+    if(RELOADED)return; RELOADED=true;
+    try{ sessionStorage.setItem('mr_sw_rl','1'); }catch(e){}
+    try{ location.reload(); }catch(e){}
+  }
+  try{ setTimeout(function(){ try{ sessionStorage.removeItem('mr_sw_rl'); }catch(e){} },8000); }catch(e){}
+  try{
+    navigator.serviceWorker.addEventListener('controllerchange',reloadOnce);
+    navigator.serviceWorker.addEventListener('message',function(e){ var d=e.data||{}; if(d.type==='sw-activated') reloadOnce(); });
+  }catch(e){}
+  function reg(){
+    try{
+      navigator.serviceWorker.register('sw.js?v=1234',{updateViaCache:'none'}).then(function(r){
+        try{ r.update(); }catch(e){}
+        try{ setInterval(function(){ try{ r.update(); }catch(e){} },30*60*1000); }catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='complete') reg(); else window.addEventListener('load',reg);
+  function askPrecache(){
+    var tries=[2500,7000,15000];
+    tries.forEach(function(ms){
+      setTimeout(function(){
+        try{ if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.controller.postMessage({type:'precache'}); } }catch(e){}
+      }, ms);
+    });
+  }
+  if(document.readyState==='complete') askPrecache(); else window.addEventListener('load',askPrecache);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)return;
+    try{ navigator.serviceWorker.getRegistration().then(function(r){ if(r){ try{ r.update(); }catch(e){} } }); }catch(e){}
+  });
+})();
+</script>
+<style id="mrshimmer">
+/* v1240 — تمويج تحميل الصور بهوية التطبيق */
+@keyframes mrShim{0%{background-position:120% 0}100%{background-position:-20% 0}}
+img:not([data-mrld]):not([data-mrerr]){
+  background-color:#E9FBFA;
+  background-image:linear-gradient(100deg,rgba(0,169,157,0) 20%,rgba(0,169,157,.18) 45%,rgba(0,169,157,.05) 60%,rgba(0,169,157,0) 80%);
+  background-size:220% 100%;background-repeat:no-repeat;
+  animation:mrShim 1.25s linear infinite;
+  color:transparent;
+}
+img[data-mrld]{background-image:none;animation:none}
+img[data-mrerr]{animation:none;background-image:none;background-color:#E9FBFA}
+@media (prefers-reduced-motion:reduce){img:not([data-mrld]):not([data-mrerr]){animation:none}}
+</style>
+<script id="mrshimjs">
+(function(){
+  var MRPH="data:image/svg+xml;charset=utf-8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='4' height='3'><rect width='4' height='3' fill='#E9FBFA'/></svg>");
+  function mark(im){
+    if(!im||im.tagName!=='IMG')return;
+    if(im.complete){
+      if(im.naturalWidth>0){ im.setAttribute('data-mrld','1'); im.removeAttribute('data-mrerr'); }
+      else { im.setAttribute('data-mrerr','1'); im.removeAttribute('data-mrld'); }
+    }else{
+      im.removeAttribute('data-mrld'); im.removeAttribute('data-mrerr');
+    }
+  }
+  function hook(im){
+    if(!im||im.tagName!=='IMG')return;
+    if(!im.__mr){
+      im.__mr=1;
+      im.addEventListener('load',function(){ im.setAttribute('data-mrld','1'); im.removeAttribute('data-mrerr'); },{passive:true});
+      im.addEventListener('error',function(){
+        im.setAttribute('data-mrerr','1'); im.removeAttribute('data-mrld');
+        try{ if(!im.getAttribute('onerror') && !im.__mrph){ im.__mrph=1; im.src=MRPH; } }catch(e){}
+      },{passive:true});
+    }
+    mark(im);
+  }
+  function sweep(root){
+    try{ var list=(root||document).querySelectorAll?root.querySelectorAll('img'):[]; for(var i=0;i<list.length;i++) hook(list[i]); }catch(e){}
+  }
+  sweep(document);
+  try{
+    new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){ var m=ms[i];
+        for(var j=0;j<m.addedNodes.length;j++){ var n=m.addedNodes[j];
+          if(n.nodeType===1){ if(n.tagName==='IMG')hook(n); else sweep(n); } } }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){sweep(document);},{once:true});
+  window.addEventListener('load',function(){sweep(document);},{once:true});
+  window.__mrShimSweep=function(){sweep(document);};
+})();
+</script>
+<script id="tapsnd">
+(function(){
+  var AC=null,last=0,buf=null,SR=48000,DUR=0.055;
+  function ctx(){
+    if(AC)return AC;
+    try{var C=window.AudioContext||window.webkitAudioContext;C&&(AC=new C());}catch(e){AC=null;}
+    return AC;
+  }
+  function build(c){
+    var n=Math.max(1,Math.round(SR*DUR));
+    var b=c.createBuffer(1,n,SR),d=b.getChannelData(0),i,t,m=0,a,mx=0;
+    for(i=0;i<n;i++){
+      t=i/SR;
+      m=(0.5*Math.sin(2*Math.PI*1500*t)+0.35*Math.sin(2*Math.PI*760*t)
+        +(Math.random()*2-1)*0.25*Math.exp(-260*t))*Math.exp(-70*t);
+      d[i]=m*0.55;
+    }
+    for(i=0;i<n;i++){a=d[i]<0?-d[i]:d[i];if(a>mx)mx=a;}
+    if(mx>0){var g=0.85/mx;for(i=0;i<n;i++)d[i]*=g;}
+    return b;
+  }
+  function play(){
+    var n=Date.now();
+    if(n-last<120)return;
+    last=n;
+    var c=ctx();if(!c)return;
+    if(c.state==='suspended'){try{c.resume();}catch(e){}}
+    if(!buf){try{buf=build(c);}catch(e){return;}}
+    try{var s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start(0);}catch(e){}
+  }
+  window.__tapSnd=play;
+  var SEL='button,a[href],[role="button"],.btn,.tb,.nh-nv,.clnb,.chip,.mini,input[type="submit"],input[type="button"]';
+  document.addEventListener('pointerdown',function(ev){
+    try{
+      var t=ev.target;
+      if(!t||!t.closest)return;
+      var el=t.closest(SEL);
+      if(!el)return;
+      if(el.disabled||el.getAttribute('aria-disabled')==='true')return;
+      play();
+    }catch(e){}
+  },{capture:true,passive:true});
+})();
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+{
+  "name": "رصد الدرجات",
+  "short_name": "رصد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./rasd.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F7F6",
+  "theme_color": "#22A89B",
+  "icons": []
+}
