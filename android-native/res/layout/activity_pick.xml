@@ -31,51 +31,85 @@
         <LinearLayout
             android:id="@+id/stagePrimary"
             android:layout_width="0dp"
-            android:layout_height="150dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/bg_card_mint"
+            android:background="@drawable/bg_stage_card"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="26dp"
+            android:paddingBottom="22dp">
 
           <ImageView
-              android:layout_width="46dp"
-              android:layout_height="46dp"
-              android:src="@drawable/ic_book_green"
-              android:contentDescription="@null" />
+              android:layout_width="64dp"
+              android:layout_height="64dp"
+              android:src="@drawable/ic_school_primary"
+              android:contentDescription="@string/stage_primary" />
+
+          <TextView
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="12dp"
+              android:text="@string/stage_primary"
+              android:textColor="#000000"
+              android:textSize="16sp" />
 
           <TextView
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginTop="10dp"
-              android:text="@string/stage_primary"
-              android:textColor="@color/inkName"
-              android:textSize="15sp"
+              android:background="@drawable/bg_go_pill"
+              android:paddingStart="16dp"
+              android:paddingEnd="16dp"
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp"
+              android:text="@string/pick_tap"
+              android:textColor="#FFFFFF"
+              android:textSize="13sp"
               android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/stagePrep"
             android:layout_width="0dp"
-            android:layout_height="150dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_card_mint"
+            android:background="@drawable/bg_stage_card"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="26dp"
+            android:paddingBottom="22dp">
 
           <ImageView
-              android:layout_width="46dp"
-              android:layout_height="46dp"
-              android:src="@drawable/ic_classes"
-              android:contentDescription="@null" />
+              android:layout_width="64dp"
+              android:layout_height="64dp"
+              android:src="@drawable/ic_school_prep"
+              android:contentDescription="@string/stage_prep" />
+
+          <TextView
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="12dp"
+              android:text="@string/stage_prep"
+              android:textColor="#000000"
+              android:textSize="16sp" />
 
           <TextView
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_marginTop="10dp"
-              android:text="@string/stage_prep"
-              android:textColor="@color/inkName"
-              android:textSize="15sp"
+              android:background="@drawable/bg_go_pill"
+              android:paddingStart="16dp"
+              android:paddingEnd="16dp"
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp"
+              android:text="@string/pick_tap"
+              android:textColor="#FFFFFF"
+              android:textSize="13sp"
               android:textStyle="bold" />
         </LinearLayout>
       </LinearLayout>
@@ -84,11 +118,11 @@
           android:id="@+id/inviteBtn"
           android:layout_width="match_parent"
           android:layout_height="52dp"
-          android:layout_marginTop="16dp"
-          android:background="@drawable/bg_rbtn_on"
+          android:layout_marginTop="26dp"
+          android:background="@drawable/bg_card_mint"
           android:gravity="center"
-          android:text="@string/invite_title"
-          android:textColor="#FFFFFF"
+          android:text="@string/invite_friend"
+          android:textColor="@color/tealDeep"
           android:textSize="14sp"
           android:textStyle="bold" />
     </LinearLayout>

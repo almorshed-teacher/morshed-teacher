@@ -288,6 +288,7 @@ public class Lang {
         m.put("تقييم الأسبوع وحلوله", "The week's test and its solutions");
         m.put("الدرجات والمواظبة", "Grades & attendance");
         m.put("العام الدراسي ٢٠٢٦ / ٢٠٢٧", "School year 2026 / 2027");
+        m.put("دعوة صديق", "Invite a friend");
         M = m;
         return m;
     }
