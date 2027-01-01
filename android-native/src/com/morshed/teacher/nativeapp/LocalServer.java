@@ -98,6 +98,11 @@ public class LocalServer {
                 fd = ctx.getAssets().openFd(asset);
                 body = fd.createInputStream();
                 len = flen;
+            } else if (path.startsWith("book/")) {
+                java.io.File f = new java.io.File(new java.io.File(ctx.getFilesDir(), "books"),
+                        path.substring(5));
+                body = new java.io.FileInputStream(f);
+                len = f.length();
             } else {
                 InputStream a = ctx.getAssets().open(asset);
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
