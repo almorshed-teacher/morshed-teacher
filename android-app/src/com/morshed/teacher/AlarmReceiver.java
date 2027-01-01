@@ -1,0 +1,96 @@
+package com.morshed.teacher;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioAttributes;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+
+public class AlarmReceiver extends BroadcastReceiver {
+    public static final String CHANNEL = "mr_alarm";
+    public static final int NOTIF_ID = 7200;
+
+    @Override
+    public void onReceive(Context c, Intent in) {
+        try {
+            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "morshed:lesson");
+            wl.acquire(90000L);
+        } catch (Exception e) { }
+
+        int period = in.getIntExtra("period", 0);
+        int end = in.getIntExtra("endPeriod", period);
+        String subj = in.getStringExtra("subj");
+        String cls = in.getStringExtra("cls");
+        if (subj == null) subj = "";
+
+        Intent act = new Intent(c, AlarmActivity.class);
+        act.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        act.putExtra("period", period);
+        act.putExtra("endPeriod", end);
+        act.putExtra("subj", subj);
+        act.putExtra("cls", cls == null ? "" : cls);
+
+        if (MainActivity.foreground) {
+            AlarmScheduler.reschedule(c);
+            return;
+        }
+        postNotification(c, act, period, end, subj, cls == null ? "" : cls);
+
+        boolean canShow = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c);
+        if (canShow) {
+            try { c.startActivity(act); } catch (Exception e) { }
+        }
+        AlarmScheduler.reschedule(c);
+    }
+
+    private void postNotification(Context c, Intent act, int period, int end, String subj, String cls) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(CHANNEL, "رنة الحصص", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("تنبيه بداية الحصة");
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{ 300, 150, 300, 150, 300 });
+                ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell),
+                        new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build());
+                ch.setBypassDnd(false);
+                nm.createNotificationChannel(ch);
+            }
+            int pf = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) pf |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent full = PendingIntent.getActivity(c, NOTIF_ID, act, pf);
+            String title = "الحصة " + AlarmScheduler.periodName(period)
+                    + (end > period ? " + " + AlarmScheduler.periodName(end) : "");
+            Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(c, CHANNEL);
+            else b = new Notification.Builder(c);
+            b.setSmallIcon(R.drawable.ic_bell)
+                    .setContentTitle(title)
+                    .setContentText(subj + (cls.length() > 0 ? " · " + cls : ""))
+                    .setCategory(Notification.CATEGORY_ALARM)
+                    .setPriority(Notification.PRIORITY_MAX)
+                    .setAutoCancel(true)
+                    .setOngoing(false)
+                    .setContentIntent(full)
+                    .setFullScreenIntent(full, true)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC);
+            if (Build.VERSION.SDK_INT < 26) {
+                b.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell));
+                b.setVibrate(new long[]{ 300, 150, 300, 150, 300 });
+            }
+            nm.notify(NOTIF_ID, b.build());
+        } catch (Exception e) { }
+    }
+}
