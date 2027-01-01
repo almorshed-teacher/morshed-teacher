@@ -40,16 +40,32 @@ public class LocalServer {
         try { server.close(); } catch (Exception e) { }
     }
 
+    private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(8);
+
     private void loop() {
         while (running) {
-            Socket s = null;
+            final Socket s;
             try {
                 s = server.accept();
-                serve(s);
             } catch (Exception e) {
-            } finally {
-                try { if (s != null) s.close(); } catch (Exception e) { }
+                continue;
             }
+            try { s.setSoTimeout(8000); } catch (Exception e) { }
+            if (!slots.tryAcquire()) {
+                try { s.close(); } catch (Exception e) { }
+                continue;
+            }
+            Thread t = new Thread(new Runnable() {
+                public void run() {
+                    try { serve(s); } catch (Exception e) { }
+                    finally {
+                        try { s.close(); } catch (Exception e) { }
+                        slots.release();
+                    }
+                }
+            }, "local-assets-conn");
+            t.setDaemon(true);
+            t.start();
         }
     }
 

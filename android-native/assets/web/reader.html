@@ -41,9 +41,10 @@ function toast(m){}
   setTimeout(function(){
     var any=document.querySelector('#pvpages .pvpg');
     if(!any && !/[?&]fake=1/.test(location.search)){
-      location.href=location.pathname+location.search+'&fake=1';
+      var q=location.search?location.search+'&fake=1':'?fake=1';
+      location.href=location.pathname+q;
     }
-  },9000);
+  },20000);
   if(document.readyState==='complete'){start();}
   else{window.addEventListener('load',start);}
   /* زرار الإغلاق ✕ يقفل الشاشة في التطبيق */
