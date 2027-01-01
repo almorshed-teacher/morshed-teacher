@@ -88,4 +88,8 @@
   <string name="page_failed">مش قادرين نحمّل الصفحة. دوس لتجربة تاني</string>
   <string name="zoom_close_hint">دوس في أي مكان للرجوع</string>
   <string name="reader_preparing">بجهّز الكتاب…</string>
+  <string name="rasd_title">سجلات الرصد</string>
+  <string name="rasd_offline_title">مفيش نت</string>
+  <string name="rasd_offline_msg">سجلات الرصد محتاجة إنترنت عشان تفتح. وصّل النت وجرّب تاني.</string>
+  <string name="retry">حاول تاني</string>
 </resources>
