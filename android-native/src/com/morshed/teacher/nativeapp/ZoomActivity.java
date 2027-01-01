@@ -13,6 +13,8 @@ import android.widget.TextView;
 /** تكبير صورة: زوم بالإصبع وسحب، والضغطة الخفيفة بترجع */
 public class ZoomActivity extends Activity {
     public static final String EXTRA_URL = "url";
+    public static final String EXTRA_ASSET = "asset";
+    public static final String EXTRA_PAGE = "page";
 
     private float scale = 1f;
     private float dx = 0f, dy = 0f;
@@ -24,6 +26,8 @@ public class ZoomActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         String url = getIntent().getStringExtra(EXTRA_URL);
+        final String asset = getIntent().getStringExtra(EXTRA_ASSET);
+        final int pageNo = getIntent().getIntExtra(EXTRA_PAGE, 1);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0B1A18);
@@ -44,7 +48,30 @@ public class ZoomActivity extends Activity {
         root.addView(hint, hp);
         setContentView(root);
 
-        if (url != null) {
+        if (asset != null) {
+            final ImageView target = iv;
+            final TextView hintRef = hint;
+            hint.setText(R.string.loading);
+            new Thread(new Runnable() {
+                public void run() {
+                    int w = getResources().getDisplayMetrics().widthPixels * 2;
+                    if (w > 1600) w = 1600;
+                    final PdfBook bk = PdfBook.open(ZoomActivity.this, asset);
+                    final Bitmap page = bk == null ? null : bk.render(pageNo - 1, w);
+                    if (bk != null) bk.close();
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (page != null) {
+                                target.setImageBitmap(page);
+                                hintRef.setText(R.string.zoom_close_hint);
+                            } else {
+                                hintRef.setText(R.string.load_failed);
+                            }
+                        }
+                    });
+                }
+            }).start();
+        } else if (url != null) {
             Bitmap cached = Img.cached(url);
             if (cached != null) iv.setImageBitmap(cached);
             else Img.load(iv, url, false, new Img.Cb() {

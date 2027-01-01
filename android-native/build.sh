@@ -18,7 +18,7 @@ rm -rf build/res.zip build/app*.apk build/morshed-teacher-native.apk
 
 $BT/aapt2 compile --dir res -o build/res.zip
 $BT/aapt2 link -o build/app-unaligned.apk -I "$AJ" --manifest AndroidManifest.xml \
-    -R build/res.zip -A assets --java build/gen --custom-package com.morshed.teacher.nativeapp \
+    -R build/res.zip -A assets -0 .pdf --java build/gen --custom-package com.morshed.teacher.nativeapp \
     --min-sdk-version 21 --target-sdk-version 34 --auto-add-overlay \
     -0 .png -0 .jpg -0 .ttf -0 .wav -0 .mp3
 $JDK/bin/javac -encoding UTF-8 --release 8 -classpath "$AJ" -d build/classes $(find src build/gen -name '*.java')

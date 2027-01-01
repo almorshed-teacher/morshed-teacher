@@ -2,21 +2,40 @@ package com.morshed.teacher.nativeapp;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-/** قارئ كتب الوزارة — صفحة صفحة زي النسخة الحية */
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** قارئ كتب الوزارة من ملف PDF مدمج جوه التطبيق — من غير نت */
 public class ReaderActivity extends Activity {
-    public static final String EXTRA_DIR = "dir";
+    public static final String EXTRA_ASSET = "asset";
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_PAGES = "pages";
 
-    private String dir = "ar4t1";
+    private String asset = "ar4-t1-student.pdf";
     private int pages = 154;
     private int page = 1;
+    private int gen = 0;
+    private int renderWidth = 900;
+
+    private PdfBook book;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Map<Integer, Bitmap> cache = new HashMap<Integer, Bitmap>();
+
     private ImageView img;
     private TextView counter;
     private TextView btnPrev;
@@ -33,7 +52,7 @@ public class ReaderActivity extends Activity {
         Ui.fonts(findViewById(android.R.id.content), this);
 
         Intent in = getIntent();
-        dir = in.getStringExtra(EXTRA_DIR) == null ? dir : in.getStringExtra(EXTRA_DIR);
+        if (in.getStringExtra(EXTRA_ASSET) != null) asset = in.getStringExtra(EXTRA_ASSET);
         pages = in.getIntExtra(EXTRA_PAGES, pages);
         String title = in.getStringExtra(EXTRA_TITLE);
         if (title == null) title = getString(R.string.book_student_title);
@@ -47,10 +66,14 @@ public class ReaderActivity extends Activity {
         track = (FrameLayout) findViewById(R.id.progTrack);
         loading = (TextView) findViewById(R.id.pageLoading);
         error = (TextView) findViewById(R.id.pageError);
-        error.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { go(page); }
-        });
 
+        int dp34 = (int) (34 * getResources().getDisplayMetrics().density);
+        renderWidth = Math.min(Math.max(320, getResources().getDisplayMetrics().widthPixels - dp34), 900);
+
+        loading.setText(R.string.reader_preparing);
+        error.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { openBook(); }
+        });
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
@@ -67,40 +90,128 @@ public class ReaderActivity extends Activity {
         });
         img.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
+                Bitmap cur = cache.get(page);
+                if (cur == null) return;
                 Intent i = new Intent(ReaderActivity.this, ZoomActivity.class);
-                i.putExtra(ZoomActivity.EXTRA_URL, url(page));
+                i.putExtra(ZoomActivity.EXTRA_ASSET, asset);
+                i.putExtra(ZoomActivity.EXTRA_PAGE, page);
                 startActivity(i);
             }
         });
 
-        go(1);
+        update();
+        openBook();
     }
 
-    private static String pg3(int n) {
-        return (n < 10 ? "00" : n < 100 ? "0" : "") + n;
-    }
-
-    private String url(int n) {
-        return Img.BASE + "books/" + dir + "/" + pg3(n) + ".jpg";
+    /** يفتح الـPDF من assets في الخلفية (أول مرة بينسخه لملف داخلي) */
+    private void openBook() {
+        error.setVisibility(View.GONE);
+        loading.setVisibility(View.VISIBLE);
+        loading.setText(R.string.reader_preparing);
+        worker.execute(new Runnable() {
+            public void run() {
+                final PdfBook bk = PdfBook.open(ReaderActivity.this, asset);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (isFinishing()) {
+                            if (bk != null) bk.close();
+                            return;
+                        }
+                        if (bk == null) {
+                            loading.setVisibility(View.GONE);
+                            error.setVisibility(View.VISIBLE);
+                            return;
+                        }
+                        book = bk;
+                        if (bk.pages() > 0) pages = bk.pages();
+                        update();
+                        go(1);
+                    }
+                });
+            }
+        });
     }
 
     private void go(int n) {
         if (n < 1) n = 1;
         if (n > pages) n = pages;
         page = n;
+        final int asked = ++gen;
+        final int target = page;
+        update();
+
+        Bitmap hit = cache.get(page);
+        if (hit != null) {
+            img.setImageBitmap(hit);
+            loading.setVisibility(View.GONE);
+            error.setVisibility(View.GONE);
+            prefetch();
+            return;
+        }
+
         img.setImageBitmap(null);
         error.setVisibility(View.GONE);
+        loading.setText(R.string.loading);
         loading.setVisibility(View.VISIBLE);
-        final int asked = page;
-        Img.load(img, url(page), true, new Img.Cb() {
-            public void done(boolean ok) {
-                if (asked != page) return;
-                loading.setVisibility(View.GONE);
-                error.setVisibility(ok ? View.GONE : View.VISIBLE);
+
+        worker.execute(new Runnable() {
+            public void run() {
+                if (book == null) return;
+                final Bitmap bmp = book.render(target - 1, renderWidth);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (asked != gen || isFinishing()) {
+                            if (bmp != null && !bmp.isRecycled()) bmp.recycle();
+                            return;
+                        }
+                        loading.setVisibility(View.GONE);
+                        if (bmp == null) {
+                            error.setVisibility(View.VISIBLE);
+                            return;
+                        }
+                        cache.put(page, bmp);
+                        trimCache();
+                        img.setImageBitmap(bmp);
+                        prefetch();
+                    }
+                });
             }
         });
-        if (page < pages) Img.prefetch(url(page + 1));
-        update();
+    }
+
+    private void prefetch() {
+        final int next = page + 1;
+        if (next > pages || cache.containsKey(next)) return;
+        final int at = gen;
+        worker.execute(new Runnable() {
+            public void run() {
+                if (book == null) return;
+                final Bitmap bmp = book.render(next - 1, renderWidth);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (at != gen || bmp == null || cache.containsKey(next) || isFinishing()) {
+                            if (bmp != null && !bmp.isRecycled()) bmp.recycle();
+                            return;
+                        }
+                        cache.put(next, bmp);
+                        trimCache();
+                    }
+                });
+            }
+        });
+    }
+
+    private void trimCache() {
+        List<Integer> drop = new ArrayList<Integer>();
+        Iterator<Integer> it = cache.keySet().iterator();
+        while (it.hasNext()) {
+            int k = it.next();
+            if (k < page - 1 || k > page + 1) drop.add(k);
+        }
+        for (int k : drop) {
+            Bitmap b = cache.remove(k);
+            if (b != null && !b.isRecycled()) b.recycle();
+        }
     }
 
     private void update() {
@@ -115,5 +226,23 @@ public class ReaderActivity extends Activity {
                 progFill.requestLayout();
             }
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        gen++;
+        worker.shutdownNow();
+        final PdfBook bk = book;
+        book = null;
+        if (bk != null) {
+            new Thread(new Runnable() {
+                public void run() { bk.close(); }
+            }).start();
+        }
+        for (Bitmap b : cache.values()) {
+            if (b != null && !b.isRecycled()) b.recycle();
+        }
+        cache.clear();
+        super.onDestroy();
     }
 }

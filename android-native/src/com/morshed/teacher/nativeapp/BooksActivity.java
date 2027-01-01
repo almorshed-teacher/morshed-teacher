@@ -25,19 +25,19 @@ public class BooksActivity extends Activity {
         });
         findViewById(R.id.book1).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                openReader("ar4t1", getString(R.string.book_student_title), 154);
+                openReader("ar4-t1-student.pdf", getString(R.string.book_student_title), 154);
             }
         });
         findViewById(R.id.book2).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                openReader("ar4t1a", getString(R.string.book_assmt_title), 74);
+                openReader("ar4-t1-assmt.pdf", getString(R.string.book_assmt_title), 74);
             }
         });
     }
 
-    private void openReader(String dir, String title, int pages) {
+    private void openReader(String asset, String title, int pages) {
         Intent i = new Intent(this, ReaderActivity.class);
-        i.putExtra(ReaderActivity.EXTRA_DIR, dir);
+        i.putExtra(ReaderActivity.EXTRA_ASSET, asset);
         i.putExtra(ReaderActivity.EXTRA_TITLE, title);
         i.putExtra(ReaderActivity.EXTRA_PAGES, pages);
         startActivity(i);

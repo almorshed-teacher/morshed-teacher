@@ -87,4 +87,5 @@
   <string name="book_assmt_title">الأداءات والتقييمات — الترم الأول ٢٠٢٦/٢٠٢٧</string>
   <string name="page_failed">مش قادرين نحمّل الصفحة. دوس لتجربة تاني</string>
   <string name="zoom_close_hint">دوس في أي مكان للرجوع</string>
+  <string name="reader_preparing">بجهّز الكتاب…</string>
 </resources>
