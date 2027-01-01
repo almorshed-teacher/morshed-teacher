@@ -35,9 +35,9 @@ public class HomeActivity extends Activity {
 
         click(R.id.cardDist, DistActivity.class);
         click(R.id.cardBooks, BooksActivity.class);
-        click(R.id.cardPrep, null);
-        click(R.id.cardPerf, null);
-        click(R.id.cardAssess, null);
+        click(R.id.cardPrep, PrepActivity.class);
+        click(R.id.cardPerf, PerfActivity.class);
+        click(R.id.cardAssess, AssessActivity.class);
         click(R.id.cardRasd, null);
         click(R.id.cardAll, null);
 

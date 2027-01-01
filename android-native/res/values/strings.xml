@@ -65,4 +65,18 @@
   <string name="s_name">الاسم</string>
   <string name="s_ring">نغمة الرنة</string>
   <string name="alarm_title">مرشد المعلم</string>
+  <string name="week_one">الأسبوع الأول</string>
+  <string name="subj_arabic">لغة عربية</string>
+  <string name="subj_religion">تربية دينية</string>
+  <string name="solve_perf">إجابة الأداءات</string>
+  <string name="solve_perf_back">الأداءات</string>
+  <string name="solve_assess">إجابة التقييم</string>
+  <string name="solve_assess_back">التقييم</string>
+  <string name="zoom_hint">اضغط على الصورة لتكبيرها</string>
+  <string name="prep_tab_day">التحضير اليومي</string>
+  <string name="prep_tab_notebook">نماذج لكشكول التحضير للطباعة</string>
+  <string name="prep_tab_cover">نماذج لغلاف التحضير للطباعة</string>
+  <string name="perf_sub">الأداء الصفي والمنزلي اليومي\nاللغة العربية · الصف الثاني الابتدائي · الترم الأول</string>
+  <string name="assess_sub">اللغة العربية · الصف الثاني الابتدائي · الترم الأول</string>
+  <string name="load_failed">مش قادرين نحمّل الصور. اتأكد من النت وجرّب تاني</string>
 </resources>

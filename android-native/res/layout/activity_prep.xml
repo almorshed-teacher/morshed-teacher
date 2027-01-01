@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+  <include layout="@layout/part_header_hero" />
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="52dp"
+      android:layout_marginTop="8dp"
+      android:gravity="center"
+      android:orientation="horizontal"
+      android:paddingStart="16dp"
+      android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/tabPrepDay"
+        android:layout_width="0dp"
+        android:layout_height="44dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_tab_on"
+        android:gravity="center"
+        android:text="@string/prep_tab_day"
+        android:textColor="@color/white"
+        android:textSize="10.5sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tabPrepNotebook"
+        android:layout_width="0dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_tab_off"
+        android:gravity="center"
+        android:text="@string/prep_tab_notebook"
+        android:textColor="@color/tealInk"
+        android:textSize="10.5sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tabPrepCover"
+        android:layout_width="0dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_tab_off"
+        android:gravity="center"
+        android:text="@string/prep_tab_cover"
+        android:textColor="@color/tealInk"
+        android:textSize="10.5sp"
+        android:textStyle="bold" />
+  </LinearLayout>
+
+  <LinearLayout
+      android:id="@+id/prepHost"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:orientation="vertical"
+      android:paddingStart="16dp"
+      android:paddingEnd="16dp"
+      android:paddingTop="12dp" />
+</LinearLayout>
