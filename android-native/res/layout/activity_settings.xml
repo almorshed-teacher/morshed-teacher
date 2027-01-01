@@ -114,7 +114,7 @@
       <!-- الإشعارات -->
       <LinearLayout android:id="@+id/rowNotif" style="@style/SetRow">
         <FrameLayout style="@style/SetIcon">
-          <ImageView style="@style/IconInside" android:src="@drawable/ic_bell_dark" android:contentDescription="@string/s_notif" />
+          <ImageView style="@style/IconInside" android:src="@drawable/ic_sound_off" android:contentDescription="@string/s_notif" />
         </FrameLayout>
         <TextView style="@style/SetLabel" android:text="@string/s_notif" />
         <FrameLayout android:id="@+id/swNotif" style="@style/SetSwitch">

@@ -301,6 +301,13 @@ public class Lang {
         m.put("موسيقية", "Music");
         m.put("بدنية", "PE");
         m.put("توكاتسو", "Tokkatsu");
+        m.put("املأ جدولك", "Fill your timetable");
+        m.put("الحصة / اليوم", "Period / Day");
+        m.put("تنبيه الحصص", "Lesson alerts");
+        m.put("مواعيد الحصص", "Lesson times");
+        m.put("هنضيفها قريب", "Coming soon");
+        m.put("شغال", "On");
+        m.put("مقفول", "Off");
         M = m;
         return m;
     }

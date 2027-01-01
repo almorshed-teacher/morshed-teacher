@@ -175,4 +175,11 @@ https://morshed-teacher.surge.sh</string>
   <string name="sec_rasd_meta">الدرجات والمواظبة</string>
   <string name="year_2627">العام الدراسي ٢٠٢٦ / ٢٠٢٧</string>
   <string name="invite_friend">دعوة صديق</string>
+  <string name="fill_schedule">املأ جدولك</string>
+  <string name="period_day">الحصة / اليوم</string>
+  <string name="bell_title">تنبيه الحصص</string>
+  <string name="times_title">مواعيد الحصص</string>
+  <string name="coming_soon">هنضيفها قريب</string>
+  <string name="on">شغال</string>
+  <string name="off">مقفول</string>
 </resources>
