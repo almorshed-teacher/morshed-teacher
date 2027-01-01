@@ -23,6 +23,11 @@ public class AssessActivity extends Activity {
         ((TextView) findViewById(R.id.pageSub)).setText(R.string.assess_sub);
         ((TextView) findViewById(R.id.weekLabel)).setText(R.string.week_one);
         ((TextView) findViewById(R.id.btnSolve)).setText(R.string.solve_assess);
+        try {
+            View h = findViewById(R.id.weekLabel);
+            android.view.ViewGroup head = (android.view.ViewGroup) h.getParent();
+            head.setMinimumHeight((int) (132 * getResources().getDisplayMetrics().density));
+        } catch (Exception e) { }
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }

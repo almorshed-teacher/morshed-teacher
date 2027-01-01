@@ -23,6 +23,8 @@ public class ReaderActivity extends Activity {
     private TextView btnNext;
     private View progFill;
     private FrameLayout track;
+    private TextView loading;
+    private TextView error;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -43,6 +45,11 @@ public class ReaderActivity extends Activity {
         btnNext = (TextView) findViewById(R.id.btnNext);
         progFill = findViewById(R.id.progFill);
         track = (FrameLayout) findViewById(R.id.progTrack);
+        loading = (TextView) findViewById(R.id.pageLoading);
+        error = (TextView) findViewById(R.id.pageError);
+        error.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { go(page); }
+        });
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
@@ -81,14 +88,18 @@ public class ReaderActivity extends Activity {
         if (n < 1) n = 1;
         if (n > pages) n = pages;
         page = n;
-        ((TextView) findViewById(R.id.pageLoading)).setVisibility(View.VISIBLE);
-        Img.load(img, url(page));
-        img.postDelayed(new Runnable() {
-            public void run() {
-                ((TextView) findViewById(R.id.pageLoading)).setVisibility(View.GONE);
+        img.setImageBitmap(null);
+        error.setVisibility(View.GONE);
+        loading.setVisibility(View.VISIBLE);
+        final int asked = page;
+        Img.load(img, url(page), true, new Img.Cb() {
+            public void done(boolean ok) {
+                if (asked != page) return;
+                loading.setVisibility(View.GONE);
+                error.setVisibility(ok ? View.GONE : View.VISIBLE);
             }
-        }, 1200);
-        if (page < pages) Img.load(new ImageView(this), url(page + 1));
+        });
+        if (page < pages) Img.prefetch(url(page + 1));
         update();
     }
 

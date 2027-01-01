@@ -6,23 +6,53 @@ import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 
-/** تكبير صورة الشاشة */
+/** تكبير صورة: زوم بالإصبع وسحب، والضغطة الخفيفة بترجع */
 public class ZoomActivity extends Activity {
     public static final String EXTRA_URL = "url";
+
     private float scale = 1f;
+    private float dx = 0f, dy = 0f;
+    private float lastX, lastY, downX, downY;
+    private long downAt;
+    private boolean dragging = false;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         String url = getIntent().getStringExtra(EXTRA_URL);
-        ImageView iv = new ImageView(this);
-        iv.setBackgroundColor(0xFF0B1A18);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF0B1A18);
+        final ImageView iv = new ImageView(this);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        setContentView(iv);
-        Bitmap cached = url == null ? null : Img.fromCache(url);
-        if (cached != null) iv.setImageBitmap(cached); else if (url != null) Img.load(iv, url);
+        root.addView(iv, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        final TextView hint = new TextView(this);
+        hint.setText(R.string.zoom_close_hint);
+        hint.setTextColor(0x99FFFFFF);
+        hint.setTextSize(12f);
+        hint.setTypeface(Ui.typeface(this, false));
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        hp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+        hp.bottomMargin = 40;
+        root.addView(hint, hp);
+        setContentView(root);
+
+        if (url != null) {
+            Bitmap cached = Img.cached(url);
+            if (cached != null) iv.setImageBitmap(cached);
+            else Img.load(iv, url, false, new Img.Cb() {
+                public void done(boolean ok) {
+                    if (!ok) hint.setText(R.string.load_failed);
+                }
+            });
+        }
 
         final ScaleGestureDetector sd = new ScaleGestureDetector(this,
                 new ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -30,19 +60,55 @@ public class ZoomActivity extends Activity {
                         scale *= d.getScaleFactor();
                         if (scale < 1f) scale = 1f;
                         if (scale > 4f) scale = 4f;
+                        apply(iv);
                         return true;
                     }
                 });
-        iv.setOnTouchListener(new View.OnTouchListener() {
+
+        root.setOnTouchListener(new View.OnTouchListener() {
             public boolean onTouch(View v, MotionEvent e) {
                 sd.onTouchEvent(e);
-                v.setScaleX(scale);
-                v.setScaleY(scale);
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = lastX = e.getX();
+                        downY = lastY = e.getY();
+                        downAt = System.currentTimeMillis();
+                        dragging = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        if (e.getPointerCount() == 1 && scale > 1f) {
+                            dx += e.getX() - lastX;
+                            dy += e.getY() - lastY;
+                            if (Math.abs(e.getX() - downX) > 8 || Math.abs(e.getY() - downY) > 8) dragging = true;
+                            apply(iv);
+                        }
+                        lastX = e.getX();
+                        lastY = e.getY();
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        boolean tap = !dragging && (System.currentTimeMillis() - downAt) < 350
+                                && Math.abs(e.getX() - downX) < 12 && Math.abs(e.getY() - downY) < 12;
+                        if (tap) finish();
+                        return true;
+                }
                 return true;
             }
         });
-        iv.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { finish(); }
-        });
+    }
+
+    /** الزوم بيستخدم تحويلات الـView نفسها، فمش بيتأثر بنوع الـscaleType ولا بيغيّر أي تخطيط */
+    private void apply(ImageView iv) {
+        iv.setScaleX(scale);
+        iv.setScaleY(scale);
+        iv.setTranslationX(clamp(dx, iv.getWidth()));
+        iv.setTranslationY(clamp(dy, iv.getHeight()));
+    }
+
+    private float clamp(float v, float size) {
+        float limit = size * (scale - 1f) / 2f;
+        if (limit < 0) limit = 0;
+        if (v > limit) return limit;
+        if (v < -limit) return -limit;
+        return v;
     }
 }

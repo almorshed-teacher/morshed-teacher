@@ -6,7 +6,11 @@
     android:orientation="vertical"
     android:background="@color/bg">
 
-  <include layout="@layout/part_header_hero" />
+  <include
+      layout="@layout/part_header_hero"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:minHeight="160dp" />
 
   <ScrollView
       android:layout_width="match_parent"
@@ -19,30 +23,11 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-      <include layout="@layout/part_subject_row" />
-
-      <LinearLayout
+      <include
+          layout="@layout/part_subject_row"
           android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:orientation="horizontal"
-          android:paddingStart="16dp"
-          android:paddingEnd="16dp"
-          android:paddingTop="14dp">
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/btnSolve"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/solve_perf"
-            android:textColor="#2D6BD6"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-      </LinearLayout>
+          android:layout_height="74dp"
+          android:layout_marginTop="20dp" />
 
       <TextView
           android:layout_width="match_parent"

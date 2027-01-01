@@ -85,4 +85,6 @@
   <string name="page_of">صفحة %1$s من %2$s</string>
   <string name="book_student_title">كتاب الطالب — الترم الأول ٢٠٢٦/٢٠٢٧</string>
   <string name="book_assmt_title">الأداءات والتقييمات — الترم الأول ٢٠٢٦/٢٠٢٧</string>
+  <string name="page_failed">مش قادرين نحمّل الصفحة. دوس لتجربة تاني</string>
+  <string name="zoom_close_hint">دوس في أي مكان للرجوع</string>
 </resources>

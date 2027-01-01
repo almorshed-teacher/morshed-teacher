@@ -47,6 +47,19 @@
             android:text="@string/loading"
             android:textColor="@color/inkMeta"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/pageError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:paddingTop="60dp"
+            android:paddingBottom="60dp"
+            android:text="@string/page_failed"
+            android:textColor="@color/inkMeta"
+            android:textSize="13sp"
+            android:visibility="gone" />
       </FrameLayout>
 
       <LinearLayout

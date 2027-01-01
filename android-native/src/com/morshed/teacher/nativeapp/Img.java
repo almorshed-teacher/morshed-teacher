@@ -2,41 +2,75 @@ package com.morshed.teacher.nativeapp;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-/** تحميل صور الشاشات من السيرفر (نفس مسار الصور اللي في الويب) */
+/**
+ * تحميل صور الشاشات من السيرفر.
+ * كاش محدود (٨ صور) + تصغير عند فك الترميز عشان الذاكرة متتملاش على الأجهزة الضعيفة.
+ */
 public class Img {
     public static final String BASE = "https://morshed-teacher.surge.sh/";
-    private static final HashMap<String, Bitmap> CACHE = new HashMap<String, Bitmap>();
+    private static final int MAX_ITEMS = 8;
+    private static final int MAX_WIDTH_PX = 1100;
 
-    public static Bitmap fromCache(String url) {
-        return CACHE.get(url);
+    public interface Cb { void done(boolean ok); }
+
+    private static final LinkedHashMap<String, Bitmap> CACHE =
+            new LinkedHashMap<String, Bitmap>(16, 0.75f, true) {
+                protected boolean removeEldestEntry(Map.Entry<String, Bitmap> e) {
+                    return size() > MAX_ITEMS;
+                }
+            };
+
+    public static Bitmap cached(String url) {
+        synchronized (CACHE) { return CACHE.get(url); }
+    }
+
+    public static void prefetch(final String url) {
+        if (url == null) return;
+        synchronized (CACHE) { if (CACHE.get(url) != null) return; }
+        new Thread(new Runnable() {
+            public void run() { Bitmap b = fetch(url); if (b != null) put(url, b); }
+        }).start();
     }
 
     public static void load(final ImageView v, final String url) {
-        Bitmap b = CACHE.get(url);
-        if (b != null) { show(v, b); return; }
+        load(v, url, true, null);
+    }
+
+    public static void load(final ImageView v, final String url, final boolean fitView, final Cb cb) {
+        if (url == null) { if (cb != null) cb.done(false); return; }
+        Bitmap b = cached(url);
+        if (b != null) { show(v, b, fitView); if (cb != null) cb.done(true); return; }
         new Thread(new Runnable() {
             public void run() {
                 final Bitmap bmp = fetch(url);
-                if (bmp == null) return;
-                CACHE.put(url, bmp);
+                if (bmp != null) put(url, bmp);
                 v.post(new Runnable() {
-                    public void run() { show(v, bmp); }
+                    public void run() {
+                        if (bmp != null) show(v, bmp, fitView);
+                        if (cb != null) cb.done(bmp != null);
+                    }
                 });
             }
         }).start();
     }
 
-    private static void show(ImageView v, Bitmap b) {
+    private static void put(String url, Bitmap b) {
+        synchronized (CACHE) { CACHE.put(url, b); }
+    }
+
+    private static void show(ImageView v, Bitmap b, boolean fitView) {
         v.setImageBitmap(b);
+        if (!fitView) return;
         try {
             ViewGroup.LayoutParams lp = v.getLayoutParams();
             int w = v.getWidth() > 0 ? v.getWidth() : v.getResources().getDisplayMetrics().widthPixels;
@@ -47,18 +81,39 @@ public class Img {
     }
 
     private static Bitmap fetch(String url) {
+        HttpURLConnection c = null;
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(20000);
-            c.setReadTimeout(30000);
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(25000);
             c.setInstanceFollowRedirects(true);
             c.connect();
+            if (c.getResponseCode() / 100 != 2) return null;
             InputStream in = c.getInputStream();
-            Bitmap b = BitmapFactory.decodeStream(in);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream(196608);
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
             in.close();
-            c.disconnect();
-            return b;
-        } catch (Exception e) { return null; }
-        catch (OutOfMemoryError e) { return null; }
+            byte[] data = bos.toByteArray();
+
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(data, 0, data.length, o);
+            int sample = 1;
+            int w = o.outWidth > 0 ? o.outWidth : MAX_WIDTH_PX;
+            while (w / sample > MAX_WIDTH_PX) sample *= 2;
+            BitmapFactory.Options o2 = new BitmapFactory.Options();
+            o2.inSampleSize = sample;
+            o2.inPreferredConfig = Bitmap.Config.RGB_565;
+            return BitmapFactory.decodeByteArray(data, 0, data.length, o2);
+        } catch (Exception e) {
+            return null;
+        } catch (OutOfMemoryError e) {
+            synchronized (CACHE) { CACHE.clear(); }
+            return null;
+        } finally {
+            try { if (c != null) c.disconnect(); } catch (Exception e) { }
+        }
     }
 }

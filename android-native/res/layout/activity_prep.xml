@@ -6,7 +6,74 @@
     android:orientation="vertical"
     android:background="@color/bg">
 
-  <include layout="@layout/part_header_hero" />
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="112dp"
+      android:background="@drawable/bg_header_sub"
+      android:orientation="vertical"
+      android:paddingStart="16dp"
+      android:paddingEnd="16dp"
+      android:paddingTop="10dp"
+      android:paddingBottom="12dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp">
+
+      <FrameLayout
+          android:id="@+id/btnBack"
+          android:layout_width="40dp"
+          android:layout_height="40dp"
+          android:layout_gravity="end"
+          android:background="@drawable/bg_circle_soft2">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_chev_right"
+            android:contentDescription="@string/back" />
+      </FrameLayout>
+
+      <TextView
+          android:id="@+id/pageTitle"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:layout_marginStart="48dp"
+          android:layout_marginEnd="48dp"
+          android:gravity="center"
+          android:maxLines="1"
+          android:text="@string/prep_tab_day"
+          android:textColor="@color/white"
+          android:textSize="19sp"
+          android:textStyle="bold" />
+
+      <FrameLayout
+          android:id="@+id/btnSettings"
+          android:layout_width="40dp"
+          android:layout_height="40dp"
+          android:layout_gravity="start"
+          android:background="@drawable/bg_circle_soft">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_gear"
+            android:contentDescription="@string/settings_title" />
+      </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/weekLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="17dp"
+        android:gravity="center"
+        android:text="@string/week_one"
+        android:textColor="@color/white"
+        android:textSize="11sp" />
+  </LinearLayout>
 
   <LinearLayout
       android:layout_width="match_parent"
