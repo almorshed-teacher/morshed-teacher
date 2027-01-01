@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>درس ٢ — إزاي تضيف شاشة جديدة</title>
+<style>
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'TajawalApp',system-ui,sans-serif;background:#F2F8F7;color:#123;padding-bottom:36px}
+.top{background:linear-gradient(135deg,#00A99D,#00867c);padding:22px 18px 26px;color:#fff;border-radius:0 0 24px 24px}
+.top h1{font-size:21px;font-weight:700}
+.top p{font-size:13px;opacity:.88;margin-top:5px;font-weight:300}
+.wrap{padding:16px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;border:1.5px solid #E6EFEE}
+.h{font-size:17px;font-weight:700;color:#0B3B38;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.num{width:26px;height:26px;border-radius:50%;background:#F4B522;color:#3a2c00;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
+.sub{font-size:13.5px;color:#6B7C80;line-height:1.7;margin-bottom:12px;font-weight:300}
+pre{background:#0F2E2B;color:#D8F3EE;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.8;overflow-x:auto;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace}
+pre .t{color:#7FD8CB}pre .s{color:#BFE6A0}pre .a{color:#F4B522}
+.demo{border:1.5px dashed #9FD9D3;border-radius:12px;padding:16px;margin-top:10px;background:#F7FCFB;text-align:center}
+.demo a{display:inline-block;background:#00A99D;color:#fff;text-decoration:none;border-radius:12px;padding:12px 22px;font-size:14.5px;font-weight:700}
+.note{font-size:12.5px;color:#8B9AA0;text-align:center;margin-top:8px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>درس ٢ — إزاي تضيف شاشة جديدة</h1>
+  <p>الشاشة الجديدة = ملف جديد + لينك ليها</p>
+</div>
+<div class="wrap">
+
+  <div class="card">
+    <div class="h"><span class="num">١</span>اعمل ملف جديد</div>
+    <div class="sub">كل شاشة في التطبيق هي ملف لوحده. عايز شاشة «المراسلة»؟ اعمل ملف اسمه mess.html جنب باقي الملفات.</div>
+<pre>mess.html
+upload.html
+shahada.html</pre>
+  </div>
+
+  <div class="card">
+    <div class="h"><span class="num">٢</span>اكتب جواها الشاشة</div>
+    <div class="sub">أقل شاشة ممكنة: عنوان وزرار. بس كده.</div>
+<pre>&lt;<span class="t">h1</span>&gt;المراسلة&lt;/<span class="t">h1</span>&gt;
+&lt;<span class="t">button</span>&gt;رسالة جديدة&lt;/<span class="t">button</span>&gt;</pre>
+  </div>
+
+  <div class="card">
+    <div class="h"><span class="num">٣</span>اربطها من شاشة تانية</div>
+    <div class="sub">عشان الناس توصلها، لازم لينك. اللينك ده هو اللي بيفتح الملف.</div>
+<pre>&lt;<span class="t">a</span> <span class="a">href</span>=<span class="s">"mess.html"</span>&gt;المراسلة&lt;/<span class="t">a</span>&gt;</pre>
+    <div class="demo"><a href="lesson1.html">جرّب اللينك ده</a></div>
+    <div class="note">ده بالظبط اللي بيحصل: دوست على لينك، فتح ملف تاني.</div>
+  </div>
+
+  <div class="card">
+    <div class="h"><span class="num">٤</span>ارفعها على النت</div>
+    <div class="sub">الملف على جهازك مش بيتشاف. لازم يطلع على السيرفر — وده اللي أنا بعمله بأمر واحد.</div>
+  </div>
+
+</div>
+</body>
+</html>

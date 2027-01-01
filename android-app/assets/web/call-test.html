@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00877E">
+<title>تجربة مكالمة صوتية — مرشد المعلم</title>
+<style>
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'TajawalApp',Tajawal,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#F2FBF9;color:#17302C}
+.hidden{display:none!important}
+
+/* ===== لوحة الدخول واللوبي (نفس شكل كروت التطبيق) ===== */
+.shell{min-height:100%;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:100%;max-width:420px;background:#fff;border:1px solid #DFF8F5;border-radius:22px;box-shadow:0 14px 40px rgba(0,90,84,.12);padding:20px 18px 20px}
+.card h1{font-size:19px;margin:0 0 6px;font-weight:700}
+.who{display:inline-block;background:#E9F7F4;color:#0C6B62;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;margin:0 0 12px}
+.card .sub{font-size:12.5px;color:#6B8B86;margin:0 0 16px;line-height:1.7;font-weight:500}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 7px;color:#0E3B36}
+input{width:100%;border:1.5px solid #CFEDE8;border-radius:14px;padding:13px;font:inherit;font-size:15px;outline:0;background:#FBFFFE;color:#17302C}
+input:focus{border-color:#22A89B}
+button{font:inherit;border:0;cursor:pointer}
+.btn{width:100%;border-radius:14px;padding:14px;font-weight:700;font-size:15px;margin-top:10px;background:#00877E;color:#fff;box-shadow:0 8px 18px rgba(0,135,126,.22)}
+.btn.ghost{background:#E9F7F4;color:#0C6B62;box-shadow:none}
+.me{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:#0C6B62;background:#E9F7F4;border-radius:14px;padding:10px 13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#1FA97C;flex:0 0 9px;box-shadow:0 0 0 4px rgba(31,169,124,.16)}
+.peer{display:flex;align-items:center;gap:11px;border:1.5px solid #E2F3EF;border-radius:18px;padding:9px 10px;margin-top:10px}
+.peer .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(150deg,#12B7AA,#00877E);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:0 0 40px}
+.peer .nm{flex:1;font-weight:700;font-size:14.5px}
+.peer .go{background:#00877E;color:#fff;border-radius:999px;padding:10px 20px;font-size:13.5px;font-weight:700;box-shadow:0 6px 14px rgba(0,135,126,.2)}
+.status{font-size:12.5px;color:#6B8B86;margin:12px 0 0;line-height:1.7;min-height:18px;font-weight:500}
+.note{font-size:11.5px;color:#8AA9A4;margin-top:14px;line-height:1.8;border-top:1px solid #EAF5F2;padding-top:12px;font-weight:500}
+
+/* ===== شاشة المكالمة (نفس هيدر التطبيق) ===== */
+.cMic{margin-top:9px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.72);position:relative;z-index:2;letter-spacing:.2px}
+.cMic.bad{color:#FFE0A6}
+.spknote{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;background:rgba(9,58,54,.94);color:#fff;font-size:12px;line-height:1.7;padding:11px 15px;border-radius:15px;text-align:center;font-weight:500;box-shadow:0 10px 24px rgba(0,40,36,.25)}
+#callBox,#incomingBox{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,#12B7AA 0%,#00A99D 45%,#00877E 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#callBox::before,#incomingBox::before{content:'';position:absolute;width:520px;height:520px;top:-260px;right:-170px;border-radius:50%;background:radial-gradient(circle at 55% 45%,rgba(255,255,255,.32) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);pointer-events:none}
+.cTop{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:22px 18px 0;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.86);position:relative;z-index:2}
+.cTop .lbl{letter-spacing:.2px}
+.cAvatar{width:112px;height:112px;border-radius:50%;margin:38px auto 0;background:rgba(255,255,255,.20);border:1.5px solid rgba(255,255,255,.42);display:grid;place-items:center;font-size:44px;font-weight:700;color:#fff;box-shadow:0 14px 34px rgba(0,60,55,.18);position:relative;z-index:2}
+.cName{margin-top:20px;font-size:22px;font-weight:700;text-align:center;position:relative;z-index:2;padding:0 24px}
+.cState{margin-top:7px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.82);text-align:center;min-height:20px;position:relative;z-index:2;padding:0 30px;line-height:1.6}
+.cTimer{margin-top:12px;font-size:34px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums;position:relative;z-index:2;opacity:.96}
+.cBtns{margin-top:auto;margin-bottom:calc(40px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;justify-content:center;gap:34px;position:relative;z-index:2}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:9px;width:82px}
+.rb{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.30);display:grid;place-items:center;transition:transform .12s ease,background .15s ease}
+.rb:active{transform:scale(.94)}
+.rb svg{width:27px;height:27px;display:block}
+.rb.end{background:#E5484D;border-color:#E5484D;box-shadow:0 10px 22px rgba(180,30,40,.28)}
+.rb.ok{background:#1FA97C;border-color:#1FA97C;box-shadow:0 10px 22px rgba(10,110,80,.28)}
+.rb.off{background:#fff;border-color:#fff}
+.rb.off svg{stroke:#00877E}
+.cbtn span{font-size:12px;font-weight:500;color:rgba(255,255,255,.9)}
+</style>
+</head>
+<body>
+
+<!-- الدخول -->
+<div class="shell" id="joinBox">
+  <div class="card">
+    <h1>تجربة مكالمة صوتية</h1>
+    <p class="who hidden" id="whoLine"></p>
+    <p class="sub">افتح نفس اللينك على تليفونين، اكتب اسم مختلف في كل واحد، وبعدين اضغط «اتصل» جنب اسم الطرف التاني.</p>
+    <label for="nameIn">اسمك</label>
+    <input id="nameIn" type="text" placeholder="مثال: أ. محمود" maxlength="24" autocomplete="off">
+    <button id="joinBtn" class="btn">دخول</button>
+    <p class="status" id="joinStatus"></p>
+    <p class="note">مكالمة صوت بس، من غير سيرفر وسيط (TURN). لو مالمعتش على شبكة معينة، ده معناه إن الشبكة دي محتاجة السيرفر الوسيط.</p>
+  </div>
+</div>
+
+<!-- اللوبي -->
+<div class="shell hidden" id="lobbyBox">
+  <div class="card">
+    <h1>مين متصل دلوقتي</h1>
+    <p class="sub">اضغط «اتصل» جنب أي اسم، وخلي الطرف التاني يفتح نفس اللينك ويضغط «رد».</p>
+    <div class="me"><span class="dot"></span><span id="meName"></span></div>
+    <div id="peers"></div>
+    <p class="status" id="lobbyStatus">مستني حد تاني يدخل…</p>
+    <p class="note">مكالمة صوت بس، من غير سيرفر وسيط (TURN). لو مالمعتش على شبكة معينة، ده معناه إن الشبكة دي محتاجة السيرفر الوسيط.</p>
+  </div>
+</div>
+
+<!-- مكالمة جاية -->
+<div id="incomingBox" class="hidden">
+  <div class="cTop"><span class="lbl">مكالمة صوتية · مرشد المعلم</span></div>
+  <div class="cAvatar" id="inAv">م</div>
+  <div class="cName" id="inName">مكالمة جاية</div>
+  <div class="cState">بيرن عليك دلوقتي…</div>
+  <div class="cBtns">
+    <div class="cbtn">
+      <button id="acceptBtn" class="rb ok" aria-label="رد">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2 2c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.7 1.4 1.8 2.5 3.2 3.2.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2 2c.5.5.5 1.3 0 1.8l-1.2 1.2c-.7.7-1.7 1-2.7.8-5.4-1.2-9.6-5.4-10.8-10.8-.2-1 .1-2 .8-2.7z"/></svg>
+      </button>
+      <span>رد</span>
+    </div>
+    <div class="cbtn">
+      <button id="declineBtn" class="rb end" aria-label="رفض">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5l5-2 2 5-2.5 1.5a12 12 0 0 0 6 6l1.5-2.5 5 2-2 5c-.3.8-1.2 1.2-2 1A19 19 0 0 1 1.5 7.5c-.2-.8.2-1.7 1-2z" transform="rotate(135 12 12)"/></svg>
+      </button>
+      <span>رفض</span>
+    </div>
+  </div>
+</div>
+
+<!-- في المكالمة -->
+<div id="callBox" class="hidden">
+  <div class="cTop"><span class="lbl">مكالمة صوتية · مرشد المعلم</span></div>
+  <div class="cAvatar" id="callAv">م</div>
+  <div class="cName" id="callName"></div>
+  <div class="cState" id="callStatus"></div>
+  <div class="cTimer" id="timer">00:00</div>
+  <div class="cMic hidden" id="micState">الميك شغال</div>
+  <div class="cBtns">
+    <div class="cbtn">
+      <button id="muteBtn" class="rb" aria-label="كتم">
+        <svg id="micOn" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>
+        <svg id="micOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="#00877E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M3 3l18 18"/></svg>
+      </button>
+      <span id="muteLbl">كتم</span>
+    </div>
+    <div class="cbtn">
+      <button id="spkBtn" class="rb" aria-label="مكان الصوت">
+        <svg id="spkEar" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.6 6.6 9H3.6v6h3L11 18.4z"/><path d="M15 9.7a3.5 3.5 0 0 1 0 4.6"/></svg>
+        <svg id="spkLoud" class="hidden" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.6 6.6 9H3.6v6h3L11 18.4z"/><path d="M14.6 9.4a3.9 3.9 0 0 1 0 5.2"/><path d="M17.4 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>
+      </button>
+      <span id="spkLbl">سماعة</span>
+    </div>
+    <div class="cbtn">
+      <button id="hangBtn" class="rb end" aria-label="إنهاء">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5l5-2 2 5-2.5 1.5a12 12 0 0 0 6 6l1.5-2.5 5 2-2 5c-.3.8-1.2 1.2-2 1A19 19 0 0 1 1.5 7.5c-.2-.8.2-1.7 1-2z" transform="rotate(135 12 12)"/></svg>
+      </button>
+      <span>إنهاء</span>
+    </div>
+  </div>
+  <div id="spkNote" class="spknote hidden"></div>
+</div>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+
+<script src="vendor/supabase.js"></script>
+<script>
+(function(){
+  var SU='https://uiufzbuwqdhmfpjizawl.supabase.co';
+  var SK='sb_publishable_6du9X6_wwgZVbXuJs7Lizg_QibLJIJH';
+  var ROOM=(new URLSearchParams(location.search).get('room')||'t1').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,24)||'t1';
+  var CONTACT=(function(){try{return (new URLSearchParams(location.search).get('name')||'').trim().slice(0,40);}catch(e){return '';}})();
+
+  var el=function(id){return document.getElementById(id);};
+  var joinBox=el('joinBox'),lobbyBox=el('lobbyBox'),incomingBox=el('incomingBox'),callBox=el('callBox');
+  var peersBox=el('peers'),lobbyStatus=el('lobbyStatus'),joinStatus=el('joinStatus');
+  var callStatus=el('callStatus'),callNameEl=el('callName'),callAv=el('callAv'),timerEl=el('timer');
+  var inNameEl=el('inName'),inAv=el('inAv'),remoteAudio=el('remoteAudio');
+
+  if(CONTACT){el('whoLine').textContent='هتتكلم مع: '+CONTACT;el('whoLine').classList.remove('hidden');}
+
+  var sb=supabase.createClient(SU,SK,{auth:{persistSession:false,autoRefreshToken:false}});
+
+  /* ===== نغمات: رنة من ملف صوتي (نغمة ٣) + نغمة انتظار ===== */
+  var actx=null,dialT=null,ringAudio=null;
+  function ringSrc(){
+    try{
+      var a=new Audio();
+      if(a.canPlayType('audio/mp4; codecs="mp4a.40.2"'))return 'sfx/ring3.m4a';
+      if(a.canPlayType('audio/mpeg'))return 'sfx/ring3.mp3';
+    }catch(e){}
+    return 'sfx/ring3.ogg';
+  }
+  function ensureAudio(){
+    try{
+      if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}
+      if(actx&&actx.state==='suspended')actx.resume();
+    }catch(e){}
+    if(!ringAudio){
+      try{
+        ringAudio=new Audio(ringSrc());
+        ringAudio.loop=true;ringAudio.preload='auto';ringAudio.volume=1;
+      }catch(e){}
+    }
+    /* المتصفحات بتمنع الصوت قبل أي لمسة — بنشغّل الملف جوه أول ضغطة وبنوقفه فوراً */
+    if(ringAudio&&!ringAudio.getAttribute('data-unlocked')){
+      ringAudio.setAttribute('data-unlocked','1');
+      try{
+        ringAudio.volume=0;
+        var p=ringAudio.play();
+        var relock=function(){try{ringAudio.pause();ringAudio.currentTime=0;ringAudio.volume=1;}catch(e){}};
+        if(p&&p.then){p.then(relock).catch(relock);}
+        else{relock();}
+        setTimeout(relock,900);
+      }catch(e){}
+    }
+  }
+  function beep(freq,dur,delay,vol){
+    if(!actx)return;
+    try{
+      var t0=actx.currentTime+(delay||0);
+      var o=actx.createOscillator(),g=actx.createGain();
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.linearRampToValueAtTime(vol||0.15,t0+0.03);
+      g.gain.setValueAtTime(vol||0.15,t0+Math.max(0.05,dur-0.06));
+      g.gain.linearRampToValueAtTime(0.0001,t0+dur);
+      o.connect(g);g.connect(actx.destination);
+      o.start(t0);o.stop(t0+dur+0.06);
+    }catch(e){}
+  }
+  function startRing(){
+    ensureAudio();
+    if(ringAudio){try{ringAudio.volume=1;ringAudio.currentTime=0;var p=ringAudio.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+    try{if(navigator.vibrate)navigator.vibrate([900,400,900,1500]);}catch(e){}
+  }
+  function stopRing(){
+    if(ringAudio){try{ringAudio.pause();ringAudio.currentTime=0;}catch(e){}}
+    try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
+  }
+  function dialCycle(){beep(425,0.9,0,0.06);}
+  function startDial(){ensureAudio();if(dialT)return;dialCycle();dialT=setInterval(dialCycle,2600);}
+  function stopDial(){if(dialT){clearInterval(dialT);dialT=null;}}
+  function stopAllTones(){stopRing();stopDial();}
+  document.addEventListener('click',ensureAudio,{once:true});
+  var ch=null,myId=Math.random().toString(36).slice(2,10),myName='';
+  var pc=null,localStream=null,remoteId=null,remoteName='';
+  var pendingOffer=null,iceQueue=[],tick=null,startedAt=0;
+
+  function show(sec){[joinBox,lobbyBox,incomingBox,callBox].forEach(function(s){s.classList.add('hidden');});if(sec)sec.classList.remove('hidden');}
+  function initial(n){n=String(n||'').replace(/^\s*(أ\.|الأستاذ|أستاذ)\s*/,'').trim();return n?n.charAt(0):'م';}
+  function setStatus(t){joinStatus.textContent=t;}
+
+  function onlinePeers(){
+    var out=[],st=(ch&&ch.presenceState)?ch.presenceState():{};
+    Object.keys(st).forEach(function(k){(st[k]||[]).forEach(function(p){if(p&&p.id&&p.id!==myId)out.push(p);});});
+    return out;
+  }
+  var noteUntil=0;
+  function sayNote(t){lobbyStatus.textContent=t;noteUntil=Date.now()+6000;}
+  function noteHold(){return Date.now()<noteUntil;}
+  function renderPeers(){
+    var list=onlinePeers();
+    peersBox.innerHTML='';
+    if(!list.length){if(!noteHold())lobbyStatus.textContent='مستني حد تاني يدخل…';return;}
+    if(!noteHold())lobbyStatus.textContent=list.length+' متصل دلوقتي';
+    list.forEach(function(p){
+      var row=document.createElement('div');row.className='peer';
+      var av=document.createElement('span');av.className='av';av.textContent=initial(p.name);
+      var nm=document.createElement('span');nm.className='nm';nm.textContent=p.name||'معلم';
+      var b=document.createElement('button');b.className='go';b.textContent='اتصل';
+      b.onclick=function(){startCall(p);};
+      row.appendChild(av);row.appendChild(nm);row.appendChild(b);peersBox.appendChild(row);
+    });
+  }
+
+  function send(payload){
+    if(!ch)return;
+    payload.from=myId;payload.fromName=myName;
+    ch.send({type:'broadcast',event:'signal',payload:payload});
+  }
+
+  function newPc(){
+    var c=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});
+    c.onicecandidate=function(e){if(e.candidate&&remoteId)send({type:'ice',to:remoteId,candidate:e.candidate});};
+    c.ontrack=function(e){remoteAudio.srcObject=e.streams[0];remoteAudio.play().catch(function(){});};
+    c.onconnectionstatechange=function(){
+      var s=c.connectionState;
+      if(s==='connected'){stopAllTones();startTimer();startMicWatch();callStatus.textContent='المكالمة شغالة';applyRoute('ear');}
+      else if(s==='connecting'){callStatus.textContent='بيتوصل…';}
+      else if(s==='failed'){stopAllTones();callStatus.textContent='المكالمة فشلت — الشبكة دي غالباً محتاجة سيرفر وسيط';}
+      else if(s==='disconnected'){callStatus.textContent='الاتصال اتقطع';}
+    };
+    return c;
+  }
+
+  /* ===== اختيار المايك ===== */
+  /* في بلاغات WebRTC إن المايك المختار على أندرويد هو اللي بيحدد مسار الصوت،
+     فبنحاول نمسك مايك سماعة الأذن/الهاندسيت لو موجود قبل أي حاجة تانية. */
+  var micRoute='',earHintShown=false;
+  function pickEarInput(ins){
+    var ear=/earpiece|handset|receiver|headset|ear|أذن|اذن/i,spk=/speaker|speakerphone|سبيكر|مكبر/i;
+    for(var i=0;i<ins.length;i++){
+      var l=(ins[i].label||'');
+      if(l&&ear.test(l)&&!spk.test(l))return ins[i].deviceId;
+    }
+    return null;
+  }
+  async function mic(){
+    if(localStream)return localStream;
+    var base={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+    localStream=await navigator.mediaDevices.getUserMedia({audio:base,video:false});
+    micRoute='default';
+    return localStream;
+  }
+  function waitUnmuted(t,ms){
+    return new Promise(function(res){
+      if(t.readyState!=='live'||!t.muted)return res();
+      var done=false;
+      var fin=function(){if(done)return;done=true;t.removeEventListener('unmute',fin);res();};
+      t.addEventListener('unmute',fin);
+      setTimeout(fin,ms||900);
+    });
+  }
+  /* بنجرّب مايك سماعة الأذن بعد ما الصوت يبقى شغال بالمايك الافتراضي:
+     بنفتح التراك الجديد ونتأكد إنه حي ومسموع، ونحوّل المرسِلات بـreplaceTrack،
+     وبعدين بس نقفل الستريم القديم — عشان ميبقاش فيه لحظة من غير صوت. */
+  async function earSetup(){
+    try{
+      if(micRoute==='ear'||!localStream)return;
+      var ds=await navigator.mediaDevices.enumerateDevices();
+      var id=pickEarInput(ds.filter(function(d){return d.kind==='audioinput';}));
+      if(!id)return;
+      var s2=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id},echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      var nt=s2.getAudioTracks()[0];
+      if(!nt){s2.getTracks().forEach(function(t){t.stop();});return;}
+      var st={};try{st=nt.getSettings();}catch(e){}
+      /* لو إلغاء الصدى مش متطبّق على المدخل ده، منستعملوش — الصدى أوحش من السبيكر */
+      if(st.echoCancellation===false){s2.getTracks().forEach(function(t){t.stop();});return;}
+      await waitUnmuted(nt,900);
+      if(nt.readyState!=='live'||nt.muted){s2.getTracks().forEach(function(t){t.stop();});return;}
+      var old=localStream,senders=[],replaced=0,i;
+      if(pc){senders=pc.getSenders().filter(function(x){return x.track&&x.track.kind==='audio';});}
+      for(i=0;i<senders.length;i++){
+        try{await senders[i].replaceTrack(nt);replaced++;}catch(e){}
+      }
+      if(senders.length&&!replaced){s2.getTracks().forEach(function(t){t.stop();});return;}
+      localStream=s2;micRoute='ear';
+      setTimeout(function(){try{old.getTracks().forEach(function(t){t.stop();});}catch(e){}},600);
+    }catch(e){}finally{micHint();}
+  }
+  function micHint(){
+    if(micRoute==='ear'||canSink||earHintShown)return;
+    earHintShown=true;
+    spkNote('مفيش مايك سماعة أذن على الجهاز ده، فالصوت غالباً هيطلع من السبيكر.');
+  }
+
+  function startTimer(){
+    if(tick)return;
+    startedAt=Date.now();
+    tick=setInterval(function(){
+      var s=Math.floor((Date.now()-startedAt)/1000);
+      timerEl.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);
+    },500);
+  }
+  /* بنراقب الصوت الطالع فعلاً من المايك (مش بس إن التراك موجود) */
+  var micWatch=null,micSent=false;
+  function stopMicWatch(){
+    if(micWatch){clearInterval(micWatch);micWatch=null;}
+    micSent=false;
+    var m=el('micState');if(m){m.classList.add('hidden');m.classList.remove('bad');}
+  }
+  function startMicWatch(){
+    stopMicWatch();
+    if(!pc)return;
+    var m=el('micState'),t0=Date.now(),last=-1,lastE=-1,shown=false;
+    micWatch=setInterval(function(){
+      if(!pc){stopMicWatch();return;}
+      pc.getStats().then(function(stats){
+        var energy=0,bytes=0;
+        stats.forEach(function(r){
+          if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio')){
+            if(typeof r.totalAudioEnergy==='number')energy+=r.totalAudioEnergy;
+            if(typeof r.bytesSent==='number')bytes+=r.bytesSent;
+          }
+        });
+        if(last>=0&&(bytes>last||energy>lastE))micSent=true;
+        last=bytes;lastE=energy;
+        if(micSent){
+          if(!shown){shown=true;m.textContent='الميك شغال';m.classList.remove('hidden','bad');}
+        }else if(!shown&&Date.now()-t0>6000){
+          shown=true;m.textContent='الميك مش بيرسل';m.classList.remove('hidden');m.classList.add('bad');
+        }
+      }).catch(function(){});
+    },1000);
+  }
+  function stopTimer(){if(tick){clearInterval(tick);tick=null;}timerEl.textContent='00:00';}
+
+  async function startCall(peer){
+    try{
+      remoteId=peer.id;remoteName=peer.name||'معلم';
+      var shown=CONTACT||remoteName;
+      callAv.textContent=initial(shown);callNameEl.textContent=shown;
+      callStatus.textContent='بيترن…';timerEl.textContent='00:00';show(callBox);paintRoute();startDial();
+      await mic();
+      pc=newPc();
+      localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+      earSetup();
+      var offer=await pc.createOffer();await pc.setLocalDescription(offer);
+      send({type:'offer',to:peer.id,sdp:pc.localDescription});
+    }catch(e){callStatus.textContent='الميكروفون مش متاح: '+((e&&e.message)||e);}
+  }
+
+  async function acceptCall(){
+    try{
+      var o=pendingOffer;pendingOffer=null;
+      remoteId=o.from;remoteName=o.fromName||'معلم';
+      callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
+      callStatus.textContent='بيتوصل…';timerEl.textContent='00:00';show(callBox);paintRoute();
+      await mic();
+      pc=newPc();
+      localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+      earSetup();
+      await pc.setRemoteDescription(o.sdp);
+      var ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+      send({type:'answer',to:o.from,sdp:pc.localDescription});
+      while(iceQueue.length){try{await pc.addIceCandidate(iceQueue.shift());}catch(e){}}
+    }catch(e){callStatus.textContent='مش قادر أرد: '+((e&&e.message)||e);}
+  }
+
+  function endCall(note){
+    try{if(remoteId)send({type:'bye',to:remoteId});}catch(e){}
+    try{if(pc)pc.close();}catch(e){}
+    pc=null;remoteId=null;pendingOffer=null;iceQueue=[];
+    stopAllTones();
+    stopTimer();
+    stopMicWatch();
+    if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
+    remoteAudio.srcObject=null;
+    el('muteBtn').classList.remove('off');el('micOn').classList.remove('hidden');el('micOff').classList.add('hidden');el('muteLbl').textContent='كتم';
+    route='ear';paintRoute();el('spkNote').classList.add('hidden');
+    show(lobbyBox);
+    renderPeers();
+    if(note)sayNote(note);
+  }
+
+  async function onSignal(m){
+    if(!m)return;
+    if(m.to&&m.to!==myId)return;
+    if(m.type==='offer'){
+      if(pc){send({type:'busy',to:m.from});return;}
+      pendingOffer=m;
+      inNameEl.textContent=m.fromName||'معلم';
+      inAv.textContent=initial(m.fromName);
+      show(incomingBox);startRing();
+    }else if(m.type==='answer'){
+      try{await pc.setRemoteDescription(m.sdp);}catch(e){}
+      while(iceQueue.length){try{await pc.addIceCandidate(iceQueue.shift());}catch(e){}}
+    }else if(m.type==='ice'){
+      if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(m.candidate);}catch(e){}}
+      else{iceQueue.push(m.candidate);}
+    }else if(m.type==='bye'){
+      endCall('الطرف التاني قفل المكالمة');
+    }else if(m.type==='busy'){
+      endCall('الطرف التاني في مكالمة');
+    }
+  }
+
+  el('joinBtn').onclick=async function(){
+    var n=(el('nameIn').value||'').trim();
+    if(!n){setStatus('اكتب اسمك الأول');return;}
+    myName=n;
+    ensureAudio();
+    el('joinBtn').disabled=true;setStatus('بيدخل…');
+    ch=sb.channel('call-'+ROOM,{config:{presence:{key:myId},broadcast:{self:false}}});
+    ch.on('presence',{event:'sync'},renderPeers);
+    ch.on('presence',{event:'join'},function(){setTimeout(renderPeers,300);});
+    ch.on('presence',{event:'leave'},function(){setTimeout(renderPeers,300);});
+    setInterval(function(){if(!pc)renderPeers();},2000);
+    ch.on('broadcast',{event:'signal'},function(msg){onSignal(msg&&msg.payload);});
+    ch.subscribe(async function(state){
+      if(state==='SUBSCRIBED'){
+        await ch.track({id:myId,name:myName});
+        el('meName').textContent='انت: '+myName;
+        show(lobbyBox);renderPeers();
+      }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){
+        setStatus('مش قادر أوصل للسيرفر — جرب تحدّث الصفحة');
+        el('joinBtn').disabled=false;
+      }
+    });
+  };
+
+  el('acceptBtn').onclick=function(){stopRing();acceptCall();};
+  el('declineBtn').onclick=function(){stopRing();if(pendingOffer)send({type:'bye',to:pendingOffer.from});pendingOffer=null;show(lobbyBox);renderPeers();};
+  el('hangBtn').onclick=function(){endCall('قفلت المكالمة');};
+  /* ===== مكان الصوت: سماعة الأذن / السبيكر ===== */
+  /* مفيش طريقة نتحكم بيها في مكان الصوت على أندرويد من المتصفح، وعلى سفاري التحويل
+     متاح من iOS 18.4 بس وممكن النظام يتجاهله. فبنحاول، ولو مش متاح بنقول للمستخدم صريح. */
+  var canSink=!!(window.HTMLMediaElement&&HTMLMediaElement.prototype&&HTMLMediaElement.prototype.setSinkId);
+  var route='ear',outs=[],spkHinted=false,spkNoteTimer=null;
+  function spkNote(t){
+    var n=el('spkNote');if(!n)return;
+    n.textContent=t;n.classList.remove('hidden');
+    clearTimeout(spkNoteTimer);
+    spkNoteTimer=setTimeout(function(){n.classList.add('hidden');},5000);
+  }
+  function paintRoute(){
+    if(!canSink){
+      /* المتصفح مش بيدينا أي تحكم — بنعرض الزرار محايد بدل ما ندّعي حاجة */
+      el('spkLbl').textContent='الصوت';
+      el('spkEar').classList.remove('hidden');
+      el('spkLoud').classList.add('hidden');
+      el('spkBtn').classList.remove('off');
+      return;
+    }
+    el('spkLbl').textContent=route==='ear'?'سماعة':'سبيكر';
+    el('spkEar').classList.toggle('hidden',route!=='ear');
+    el('spkLoud').classList.toggle('hidden',route!=='speaker');
+    el('spkBtn').classList.toggle('off',route==='speaker');
+  }
+  async function refreshOuts(){
+    try{
+      var ds=await navigator.mediaDevices.enumerateDevices();
+      outs=ds.filter(function(d){return d.kind==='audiooutput';});
+    }catch(e){outs=[];}
+    return outs;
+  }
+  function findOut(which){
+    var ear=/earpiece|receiver|handset|ear|أذن|اذن/i;
+    var spk=/speaker|سبيكر|مكبر|external/i;
+    var i;
+    for(i=0;i<outs.length;i++){
+      if((which==='ear'?ear:spk).test(outs[i].label||''))return outs[i].id;
+    }
+    /* على iOS المخرج الافتراضي هو سماعة الأذن، وأي مخرج تاني يبقى السبيكر */
+    if(which==='speaker'){
+      for(i=0;i<outs.length;i++){if(!/default|افتراضي/i.test(outs[i].label||''))return outs[i].id;}
+    }
+    return null;
+  }
+  async function applyRoute(which){
+    if(!canSink)return 'unsupported';
+    await refreshOuts();
+    var id=findOut(which);
+    if(id===null)return 'notfound';
+    try{await remoteAudio.setSinkId(id);}catch(e){return 'denied';}
+    route=which;paintRoute();
+    return 'ok';
+  }
+  el('spkBtn').onclick=async function(){
+    var next=(route==='ear'?'speaker':'ear');
+    if(!canSink){
+      spkNote('المتصفح ده مش بيسمح للصفحة تغيّر مكان الصوت — النظام هو اللي بيحدده.');
+      return;
+    }
+    var r=await applyRoute(next);
+    if(r==='ok'){
+      if(!spkHinted){spkHinted=true;spkNote('طلبنا التحويل. لو الصوت لسه طالع من نفس المكان، يبقى النظام رفض التحويل.');}
+    }else if(r==='notfound'){
+      spkNote(next==='speaker'?'مش لاقي السبيكر في مخارج الصوت على الجهاز ده.':'مش لاقي سماعة الأذن في مخارج الصوت على الجهاز ده.');
+    }else{
+      spkNote('المتصفح رفض تغيير مكان الصوت.');
+    }
+  };
+
+  el('muteBtn').onclick=function(){
+    if(!localStream)return;
+    var t=localStream.getAudioTracks()[0];if(!t)return;
+    t.enabled=!t.enabled;
+    el('muteBtn').classList.toggle('off',!t.enabled);
+    el('micOn').classList.toggle('hidden',!t.enabled);
+    el('micOff').classList.toggle('hidden',t.enabled);
+    el('muteLbl').textContent=t.enabled?'كتم':'تشغيل';
+    var ms=el('micState');
+    if(ms){
+      if(!t.enabled){ms.textContent='الميك مقفول';ms.classList.remove('hidden','bad');}
+      else if(micSent){ms.textContent='الميك شغال';ms.classList.remove('hidden','bad');}
+    }
+  };
+
+  window.addEventListener('beforeunload',function(){try{if(remoteId)send({type:'bye',to:remoteId});}catch(e){}});
+})();
+</script>
+</body>
+</html>

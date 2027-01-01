@@ -1,7 +1,7 @@
 /* build marker — cache name for this deploy */
 var SWCACHE = 'morshed-teacher-v1234';
 var BOOKCACHE = 'morshed-book-v1';
-var CDN_SB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+var CDN_SB = 'vendor/supabase.js';
 
 /* هيكل التطبيق اللي بيتخزن أول مرة عشان الفتحة الباردة تشتغل أوفلاين */
 var SHELL = [

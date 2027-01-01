@@ -7,15 +7,15 @@ Built 1 Jan 2027 without Gradle: aapt2 + javac + d8 + zipalign + apksigner.
 - build-tools 35: https://dl.google.com/android/repository/build-tools_r35_linux.zip
 - platform 35 (android.jar): https://dl.google.com/android/repository/platform-35_r02.zip
 Unzip to /tmp/sdk; build.sh expects /tmp/sdk/android-15 (build-tools), /tmp/sdk/android-35/android.jar, /tmp/sdk/jdk-17*.
-Override with BT= AJ= JDK= env vars.
+Override with BT= AJ= JDK= env vars. Signing key: pass KS= (path to .jks) and KPF= (path to its password file) to reuse the same key between builds; otherwise build.sh generates build/morshed.jks and build/keystore.pass on first run (both git-ignored).
 
 ## Build
-  ./build.sh        -> build/morshed-teacher-alarm.apk (signed, versionCode 2, package com.morshed.teacher)
+  ./build.sh        -> build/morshed-teacher-alarm.apk (signed, versionCode 3 / versionName 1.2, package com.morshed.teacher)
 
 ## What it does
 
 ### 1) Offline first
-- كل ملفات الويب متسخة في `assets/web/` (index.html, app1076.html, account.html, gadwali.html,
+- كل ملفات الويب متسخة في `assets/web/` (شجرة الموقع الكاملة ١٢٩٩: ٨٦٠ ملف، ما عدا كتب الوزارة PDF) (index.html, app1076.html, account.html, gadwali.html,
   morshed-screens-dropin.js, sw.js, manifest2.json, rasd/, fonts/, icons/, vendor/, prep/, pdfjs/, sfx/).
 - الصفحة بتفتح من أصل https ثابت: `https://appassets.androidplatform.net/assets/web/index.html`
   (نفس أسلوب WebViewAssetLoader، بس مكتوب بإيدنا في `MainActivity.serveAsset` عشان المشروع من غير Gradle

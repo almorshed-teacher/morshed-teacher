@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00877E">
+<title>مكالمة — مرشد المعلم</title>
+<link rel="manifest" href="manifest2.json">
+<style>
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'TajawalApp',Tajawal,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#F2FBF9;color:#17302C}
+.hidden{display:none!important}
+.shell{min-height:100%;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:100%;max-width:420px;background:#fff;border:1px solid #DFF8F5;border-radius:22px;box-shadow:0 14px 40px rgba(0,90,84,.12);padding:20px 18px}
+.card h1{font-size:19px;margin:0 0 6px;font-weight:700}
+.card .sub{font-size:12.5px;color:#6B8B86;margin:0 0 14px;line-height:1.7;font-weight:500}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 7px;color:#0E3B36}
+input{width:100%;border:1.5px solid #CFEDE8;border-radius:14px;padding:13px;font:inherit;font-size:15px;outline:0;background:#FBFFFE;color:#17302C}
+input:focus{border-color:#22A89B}
+button{font:inherit;border:0;cursor:pointer}
+.btn{width:100%;border-radius:14px;padding:14px;font-weight:700;font-size:15px;margin-top:10px;background:#00877E;color:#fff;box-shadow:0 8px 18px rgba(0,135,126,.22)}
+.btn.ghost{background:#E9F7F4;color:#0C6B62;box-shadow:none}
+.status{font-size:12.5px;color:#6B8B86;margin:12px 0 0;line-height:1.7;min-height:18px;font-weight:500}
+.note{font-size:11.5px;color:#8AA9A4;margin-top:14px;line-height:1.8;border-top:1px solid #EAF5F2;padding-top:12px;font-weight:500}
+#callBox,#incomingBox{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,#12B7AA 0%,#00A99D 45%,#00877E 100%);color:#fff;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#callBox::before,#incomingBox::before{content:'';position:absolute;width:520px;height:520px;top:-260px;right:-170px;border-radius:50%;background:radial-gradient(circle at 55% 45%,rgba(255,255,255,.32) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);pointer-events:none}
+.cTop{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:22px 18px 0;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.86);position:relative;z-index:2}
+.cAvatar{width:112px;height:112px;border-radius:50%;margin:38px auto 0;background:rgba(255,255,255,.20);border:1.5px solid rgba(255,255,255,.42);display:grid;place-items:center;font-size:44px;font-weight:700;color:#fff;box-shadow:0 14px 34px rgba(0,60,55,.18);position:relative;z-index:2}
+.cName{margin-top:20px;font-size:22px;font-weight:700;text-align:center;position:relative;z-index:2;padding:0 24px}
+.cState{margin-top:7px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.82);text-align:center;min-height:20px;position:relative;z-index:2;padding:0 30px;line-height:1.6}
+.cTimer{margin-top:12px;font-size:34px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums;position:relative;z-index:2;opacity:.96}
+.cWarn{margin:14px 22px 0;background:rgba(9,58,54,.34);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:14px;padding:10px 13px;font-size:12px;line-height:1.7;text-align:center;position:relative;z-index:2;font-weight:500}
+.cBtns{margin-top:auto;margin-bottom:calc(40px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;justify-content:center;gap:34px;position:relative;z-index:2}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:9px;width:82px}
+.rb{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.30);display:grid;place-items:center;transition:transform .12s ease,background .15s ease}
+.rb:active{transform:scale(.94)}
+.rb svg{width:27px;height:27px;display:block}
+.rb.end{background:#E5484D;border-color:#E5484D;box-shadow:0 10px 22px rgba(180,30,40,.28)}
+.rb.ok{background:#1FA97C;border-color:#1FA97C;box-shadow:0 10px 22px rgba(10,110,80,.28)}
+.rb.off{background:#fff;border-color:#fff}
+.rb.off svg{stroke:#00877E}
+.cbtn span{font-size:12px;font-weight:500;color:rgba(255,255,255,.9)}
+.enableChip{margin-top:14px;position:relative;z-index:2;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);color:#fff;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:700}
+.spknote{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;background:rgba(9,58,54,.94);color:#fff;font-size:12px;line-height:1.7;padding:11px 15px;border-radius:15px;text-align:center;font-weight:500;box-shadow:0 10px 24px rgba(0,40,36,.25)}
+</style>
+</head>
+<body>
+
+<!-- شاشة الإعداد (مرة واحدة): الاسم + تفعيل الإشعارات -->
+<div class="shell hidden" id="setupBox">
+  <div class="card">
+    <h1>مكالمات مرشد المعلم</h1>
+    <p class="sub">خطوة مرة واحدة على الجهاز ده: اسمك، وتفعيل الإشعارات عشان المكالمة ترن والتطبيق مقفول.</p>
+    <div id="nameWrap">
+      <label for="nameIn">اسمك</label>
+      <input id="nameIn" type="text" placeholder="مثال: أ. محمود" maxlength="24" autocomplete="off">
+      <button id="saveNameBtn" class="btn">حفظ الاسم</button>
+    </div>
+    <button id="pushBtn" class="btn ghost">فعّل الإشعارات</button>
+    <p class="status" id="setupStatus"></p>
+    <p class="note">مكالمة صوت بس، من غير سيرفر وسيط للصوت (TURN). لو مالصوتش على شبكة معينة، يبقى الشبكة دي محتاجة السيرفر الوسيط.</p>
+  </div>
+</div>
+
+<!-- مكالمة جاية -->
+<div id="incomingBox" class="hidden">
+  <div class="cTop"><span>مكالمة صوتية · مرشد المعلم</span></div>
+  <div class="cAvatar" id="inAv">م</div>
+  <div class="cName" id="inName">مكالمة جاية</div>
+  <div class="cState" id="inState">بيرن عليك دلوقتي…</div>
+  <button id="inPushBtn" class="enableChip hidden">فعّل الإشعارات</button>
+  <div class="cBtns">
+    <div class="cbtn">
+      <button id="acceptBtn" class="rb ok" aria-label="رد">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2 2c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.7 1.4 1.8 2.5 3.2 3.2.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2 2c.5.5.5 1.3 0 1.8l-1.2 1.2c-.7.7-1.7 1-2.7.8-5.4-1.2-9.6-5.4-10.8-10.8-.2-1 .1-2 .8-2.7z"/></svg>
+      </button>
+      <span>رد</span>
+    </div>
+    <div class="cbtn">
+      <button id="declineBtn" class="rb end" aria-label="رفض">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5l5-2 2 5-2.5 1.5a12 12 0 0 0 6 6l1.5-2.5 5 2-2 5c-.3.8-1.2 1.2-2 1A19 19 0 0 1 1.5 7.5c-.2-.8.2-1.7 1-2z" transform="rotate(135 12 12)"/></svg>
+      </button>
+      <span>رفض</span>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة المكالمة (صادرة أو شغالة) -->
+<div id="callBox" class="hidden">
+  <div class="cTop"><span>مكالمة صوتية · مرشد المعلم</span></div>
+  <div class="cAvatar" id="callAv">م</div>
+  <div class="cName" id="callName"></div>
+  <div class="cState" id="callStatus">بيرن…</div>
+  <div class="cTimer hidden" id="timer">00:00</div>
+  <button id="callPushBtn" class="enableChip hidden">فعّل الإشعارات على الجهاز ده</button>
+  <div class="cWarn hidden" id="callWarn"></div>
+  <div class="cBtns">
+    <div class="cbtn">
+      <button id="muteBtn" class="rb" aria-label="كتم">
+        <svg id="micOn" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>
+        <svg id="micOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="#00877E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M3 3l18 18"/></svg>
+      </button>
+      <span id="muteLbl">كتم</span>
+    </div>
+    <div class="cbtn">
+      <button id="spkBtn" class="rb" aria-label="مكان الصوت">
+        <svg id="spkEar" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.6 6.6 9H3.6v6h3L11 18.4z"/><path d="M15 9.7a3.5 3.5 0 0 1 0 4.6"/></svg>
+        <svg id="spkLoud" class="hidden" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.6 6.6 9H3.6v6h3L11 18.4z"/><path d="M14.6 9.4a3.9 3.9 0 0 1 0 5.2"/><path d="M17.4 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>
+      </button>
+      <span id="spkLbl">سماعة</span>
+    </div>
+    <div class="cbtn">
+      <button id="hangBtn" class="rb end" aria-label="إنهاء">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5l5-2 2 5-2.5 1.5a12 12 0 0 0 6 6l1.5-2.5 5 2-2 5c-.3.8-1.2 1.2-2 1A19 19 0 0 1 1.5 7.5c-.2-.8.2-1.7 1-2z" transform="rotate(135 12 12)"/></svg>
+      </button>
+      <span>إنهاء</span>
+    </div>
+  </div>
+  <div id="spkNote" class="spknote hidden"></div>
+</div>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+
+<script>
+(function(){
+  /* ====== الإعدادات ====== */
+  var RELAY_DEFAULT='https://morshed-calls.morshed-calls.workers.dev';            /* مثال: https://morshed-calls.<sub>.workers.dev */
+  var KEY_DEFAULT='yk6RXsp2LEFOQIWGG3d5YbaULntWH8kG';              /* نفس APP_KEY اللي على السيرفر */
+  var VAPID_PUBLIC='BOQMn_3ClHhjcJHhHAZgBmBf4cVFEV3YIL5z51kjfXvLO2SEaqVikDk1t85yIKZbHmbuUD2DzIDQxJgKCPi1TEg';             /* المفتاح العام من make-vapid.mjs */
+
+  var qs=new URLSearchParams(location.search);
+  var RELAY=(qs.get('relay')||localStorage.getItem('mr_relay')||RELAY_DEFAULT||'').replace(/\/+$/,'');
+  var KEY=qs.get('key')||localStorage.getItem('mr_key')||KEY_DEFAULT||'';
+  if(qs.get('relay'))localStorage.setItem('mr_relay',RELAY);
+  if(qs.get('key'))localStorage.setItem('mr_key',KEY);
+  if(qs.get('vapid'))localStorage.setItem('mr_vapid',qs.get('vapid'));
+  if(!VAPID_PUBLIC)VAPID_PUBLIC=localStorage.getItem('mr_vapid')||'';
+
+  var el=function(id){return document.getElementById(id);};
+  var setupBox=el('setupBox'),incomingBox=el('incomingBox'),callBox=el('callBox');
+  var callStatus=el('callStatus'),callNameEl=el('callName'),callAv=el('callAv'),timerEl=el('timer');
+  var inNameEl=el('inName'),inAv=el('inAv'),inStateEl=el('inState'),remoteAudio=el('remoteAudio');
+  var setupStatus=el('setupStatus'),callWarn=el('callWarn');
+
+  var device=localStorage.getItem('mr_dev')||('d'+Math.random().toString(36).slice(2,10));
+  localStorage.setItem('mr_dev',device);
+  var myName=localStorage.getItem('mr_name')||'';
+  var toName=(qs.get('to')||'').trim();
+  var state='idle',remoteId='',remoteName='',callId='',pc=null,localStream=null;
+  var iceQueue=[],since='latest',polling=false,ringT=null,dialT=null,missT=null,tick=null,startedAt=0;
+  var ringAudio=null,actx=null,seenRings={},pushOn=false;
+  var RING_MS=40000;   /* الرنة تقف لوحدها بعد ٤٠ ثانية (عند المتصل والطرف التاني) */
+
+  if(!RELAY||!KEY){callWarn.textContent='السيرفر مش متظبط في الصفحة دي.';}
+
+  /* ===== الصوت ===== */
+  function ringSrc(){
+    try{var a=new Audio();if(a.canPlayType('audio/mp4; codecs="mp4a.40.2"'))return 'sfx/ring3.m4a';if(a.canPlayType('audio/mpeg'))return 'sfx/ring3.mp3';}catch(e){}
+    return 'sfx/ring3.ogg';
+  }
+  function ensureAudio(){
+    try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==='suspended')actx.resume();}catch(e){}
+    if(!ringAudio){try{ringAudio=new Audio(ringSrc());ringAudio.loop=true;ringAudio.preload='auto';ringAudio.volume=1;}catch(e){}}
+    if(ringAudio&&!ringAudio.getAttribute('data-unlocked')){
+      ringAudio.setAttribute('data-unlocked','1');
+      try{ringAudio.volume=0;var p=ringAudio.play();var relock=function(){try{ringAudio.pause();ringAudio.currentTime=0;ringAudio.volume=1;}catch(e){}};if(p&&p.then){p.then(relock).catch(relock);}else{relock();}setTimeout(relock,900);}catch(e){}
+    }
+  }
+  function beep(freq,dur,delay,vol){
+    if(!actx)return;
+    try{var t0=actx.currentTime+(delay||0);var o=actx.createOscillator(),g=actx.createGain();
+      o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0.0001,t0);
+      g.gain.linearRampToValueAtTime(vol||0.15,t0+0.03);g.gain.setValueAtTime(vol||0.15,t0+Math.max(0.05,dur-0.06));
+      g.gain.linearRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+dur+0.06);}catch(e){}
+  }
+  function startRing(){
+    ensureAudio();
+    var blocked=false;
+    if(ringAudio){
+      try{
+        ringAudio.volume=1;ringAudio.currentTime=0;
+        var p=ringAudio.play();
+        if(p&&p.catch)p.catch(function(){blocked=true;ringBlockedHint();});
+      }catch(e){blocked=true;ringBlockedHint();}
+    }
+    try{if(navigator.vibrate)navigator.vibrate([900,400,900,1500]);}catch(e){}
+    return blocked;
+  }
+  /* لو المتصفح منع الصوت (autoplay) بنقولها صريح ونشغّلها أول أي لمسة */
+  var ringBlocked=false;
+  function ringBlockedHint(){
+    ringBlocked=true;
+    if(state==='incoming'&&inStateEl)inStateEl.textContent='الصوت مقفول من المتصفح — دوس في أي مكان في الشاشة عشان الرنة تشتغل.';
+  }
+  function unlockAndRetry(){
+    ensureAudio();
+    if(ringBlocked&&ringAudio){
+      try{ringAudio.play().then(function(){ringBlocked=false;if(state==='incoming'&&inStateEl)inStateEl.textContent='بيرن عليك دلوقتي…';}).catch(function(){});}catch(e){}
+    }
+  }
+  function stopRing(){if(ringAudio){try{ringAudio.pause();ringAudio.currentTime=0;}catch(e){}}try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}}
+  function startDial(){ensureAudio();if(dialT)return;beep(425,0.9,0,0.06);dialT=setInterval(function(){beep(425,0.9,0,0.06);},2600);}
+  function stopDial(){if(dialT){clearInterval(dialT);dialT=null;}}
+  function stopAll(){stopRing();stopDial();}
+  document.addEventListener('click',ensureAudio,{once:true});
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    document.addEventListener(ev,unlockAndRetry,{passive:true});
+  });
+
+  /* ===== أدوات ===== */
+  function show(sec){[setupBox,incomingBox,callBox].forEach(function(s){if(s)s.classList.add('hidden');});if(sec)sec.classList.remove('hidden');}
+  function initial(n){n=String(n||'').replace(/^\s*(أ\.|الأستاذ|أستاذ)\s*/,'').trim();return n?n.charAt(0):'م';}
+  function api(path,body){
+    if(!RELAY)return Promise.reject(new Error('no_relay'));
+    var u=RELAY+path+(path.indexOf('?')>=0?'&':'?')+'k='+encodeURIComponent(KEY);
+    var opt=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+    return fetch(u,opt).then(function(r){
+      return r.text().then(function(t){
+        var j=null;try{j=JSON.parse(t);}catch(e){}
+        if(!r.ok)throw new Error('http '+r.status+' '+(t||'').slice(0,120));
+        return j||{};
+      });
+    });
+  }
+
+  /* ===== الإشعارات ===== */
+  function b64ToU8(b){var pad='='.repeat((4-b.length%4)%4);var s=(b+pad).replace(/-/g,'+').replace(/_/g,'/');var raw=atob(s);var a=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;}
+  function swReady(){
+    if(!('serviceWorker' in navigator))return Promise.reject(new Error('no_sw'));
+    return navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(){return navigator.serviceWorker.ready;});
+  }
+  function enablePush(){
+    if(!('Notification' in window)||!('PushManager' in window))return Promise.resolve(false).then(function(){setStatusText('المتصفح ده مش بيدعم الإشعارات.');return false;});
+    if(!VAPID_PUBLIC)return Promise.resolve(false).then(function(){setStatusText('مفتاح الإشعارات مش متظبط في الصفحة.');return false;});
+    return Notification.requestPermission().then(function(perm){
+      if(String(perm)!=='granted'){setStatusText('الإشعارات مرفوضة من إعدادات المتصفح — لازم تسمح بيها عشان المكالمة ترن.');return false;}
+      return swReady().then(function(reg){
+        return reg.pushManager.getSubscription().then(function(sub){
+          /* مهم: لو المتصفح عنده اشتراك قديم بمفتاح تاني (من نظام إشعارات تاني على نفس الموقع)،
+             خدمة الإشعارات بترفض إشعاراتنا بـ 403. فلازم نتأكد إن الاشتراك بمفتاحنا، وإلا نعمله جديد. */
+          var want=b64ToU8(VAPID_PUBLIC);
+          if(sub){
+            var have=null;
+            try{have=sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;}catch(e){have=null;}
+            var same=!!have&&have.length===want.length;
+            if(same){for(var i=0;i<want.length;i++){if(have[i]!==want[i]){same=false;break;}}}
+            if(!same){
+              return sub.unsubscribe().then(function(){
+                return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});
+              });
+            }
+            return sub;
+          }
+          return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});
+        });
+      }).then(function(sub){
+        return api('/api/subscribe',{device:device,name:myName,subscription:sub.toJSON(),ua:navigator.userAgent.slice(0,180)}).then(function(){
+          pushOn=true;paintPush();
+          setStatusText('الإشعارات مفعّلة على الجهاز ده.');
+          return true;
+        });
+      });
+    }).catch(function(e){setStatusText('مش قادر أفعّل الإشعارات: '+String((e&&e.message)||e).slice(0,60));return false;});
+  }
+  function setStatusText(t){if(setupStatus)setupStatus.textContent=t;if(inStateEl&&state==='incoming')inStateEl.textContent=t;}
+  function paintPush(){
+    var need=!pushOn&&('Notification' in window)&&String(Notification.permission)!=='granted';
+    [el('pushBtn'),el('callPushBtn'),el('inPushBtn')].forEach(function(b){if(b)b.classList.toggle('hidden',!need);});
+  }
+
+  /* ===== الشبكة ===== */
+  function pollLoop(){
+    if(polling)return;polling=true;
+    var backoff=1000;
+    (async function(){
+      while(polling){
+        try{
+          var r=await api('/api/poll?device='+encodeURIComponent(device)+'&since='+since+'&wait=25000');
+          backoff=1000;
+          if(typeof r.seq==='number'&&(since==='latest'||r.seq>since))since=r.seq;
+          (r.messages||[]).forEach(function(m){handleMsg(m,r.now);});
+        }catch(e){
+          await new Promise(function(res){setTimeout(res,backoff);});
+          backoff=Math.min(backoff*2,15000);
+        }
+      }
+    })();
+  }
+  function register(){
+    return api('/api/register',{device:device,name:myName});
+  }
+
+  /* ===== المكالمة ===== */
+  function newPc(){
+    var c=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});
+    c.onicecandidate=function(e){if(e.candidate&&remoteId)send({type:'ice',candidate:e.candidate});};
+    c.ontrack=function(e){remoteAudio.srcObject=e.streams[0];remoteAudio.play().catch(function(){});};
+    c.onconnectionstatechange=function(){
+      var s=c.connectionState;
+      if(s==='connected'){stopAll();startTimer();callStatus.textContent='المكالمة شغالة';}
+      else if(s==='connecting'){callStatus.textContent='بيتوصل…';}
+      else if(s==='failed'){stopAll();callStatus.textContent='المكالمة فشلت — الشبكة دي غالباً محتاجة سيرفر وسيط';}
+      else if(s==='disconnected'){callStatus.textContent='الاتصال اتقطع';}
+    };
+    return c;
+  }
+  function mic(){
+    if(localStream)return Promise.resolve(localStream);
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})
+      .then(function(s){localStream=s;return s;});
+  }
+  function send(msg){
+    msg.from=device;msg.fromName=myName;if(callId)msg.callId=callId;msg.to=remoteId;
+    return api('/api/msg',msg);
+  }
+  function startTimer(){
+    if(tick)return;startedAt=Date.now();timerEl.classList.remove('hidden');
+    tick=setInterval(function(){var s=Math.floor((Date.now()-startedAt)/1000);timerEl.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);},500);
+  }
+  function stopTimer(){if(tick){clearInterval(tick);tick=null;}timerEl.textContent='00:00';timerEl.classList.add('hidden');}
+
+  function startCall(){
+    ensureAudio();
+    var name=toName||remoteName||'الطرف التاني';
+    remoteId='@'+name;remoteName=name;
+    callId=device.slice(0,4)+'-'+Date.now().toString(36);
+    state='outgoing';
+    callAv.textContent=initial(name);callNameEl.textContent=name;
+    callStatus.textContent='بيرن…';callWarn.classList.add('hidden');timerEl.classList.add('hidden');
+    show(callBox);paintPush();startDial();
+    send({type:'ring'}).then(function(r){
+      var delivered=(r&&r.delivered)||0;
+      if(delivered===0){
+        callWarn.textContent=name+' مش مفعّل الإشعارات — لو التطبيق مقفول عنده مش هيرن. قوله يفتح صفحة المكالمة ويدوس «فعّل الإشعارات» مرة واحدة.';
+        callWarn.classList.remove('hidden');
+      }
+    }).catch(function(e){
+      var msg=String((e&&e.message)||e);
+      callWarn.textContent=(msg.indexOf('404')>=0)
+        ? name+' لسه ما سجّلش صفحة المكالمة — قوله يفتحها مرة واحدة من اللينك.'
+        : 'مش قادر أوصل للسيرفر — اتأكد من النت.';
+      callWarn.classList.remove('hidden');
+    });
+    /* ٤٠ ثانية من لحظة بدء الرنة: لو محدش رد ولا قفل، نقفل إحنا ونبلغ السيرفر */
+    ringT=setTimeout(function(){
+      if(state==='outgoing'){send({type:'bye'}).catch(function(){});endCall('محدش رد');}
+    },RING_MS);
+  }
+
+  async function onAccepted(){
+    clearTimeout(ringT);stopDial();
+    callStatus.textContent='بيتوصل…';
+    try{
+      var s=await mic();
+      pc=newPc();
+      s.getTracks().forEach(function(t){pc.addTrack(t,s);});
+      var offer=await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      send({type:'offer',sdp:pc.localDescription});
+    }catch(e){callStatus.textContent='الميكروفون مش متاح: '+((e&&e.message)||e);}
+  }
+
+  async function acceptCall(){
+    if(state!=='incoming')return;
+    clearTimeout(missT);stopRing();
+    state='accepted';show(callBox);
+    callAv.textContent=initial(remoteName);callNameEl.textContent=remoteName;
+    callStatus.textContent='بيتوصل…';timerEl.classList.add('hidden');
+    send({type:'accept'}).catch(function(){});
+    try{
+      var s=await mic();
+      pc=newPc();
+      s.getTracks().forEach(function(t){pc.addTrack(t,s);});
+    }catch(e){callStatus.textContent='الميكروفون مش متاح: '+((e&&e.message)||e);}
+  }
+
+  function startIncoming(m,serverNow){
+    if(state!=='idle'){if(callId!==m.callId&&remoteId)send({type:'decline'}).catch(function(){});return;}
+    var age=serverNow&&m.ts?(serverNow-m.ts):0;
+    if(age>90000)return;
+    if(seenRings[m.callId])return;
+    seenRings[m.callId]=1;
+    callId=m.callId;remoteId=m.from;remoteName=m.fromName||'معلم';state='incoming';
+    inNameEl.textContent=remoteName;inAv.textContent=initial(remoteName);inStateEl.textContent='بيرن عليك دلوقتي…';
+    show(incomingBox);paintPush();startRing();
+    missT=setTimeout(function(){
+      if(state!=='incoming')return;
+      send({type:'bye'}).catch(function(){});
+      stopRing();state='idle';callId='';
+      showDone('مكالمة فايتة من '+remoteName);
+    },RING_MS);
+  }
+
+  function endCall(noteText){
+    if(callId&&state!=='idle')send({type:'bye'}).catch(function(){});
+    try{if(pc)pc.close();}catch(e){}
+    pc=null;remoteId='';remoteName='';callId='';state='idle';iceQueue=[];
+    clearTimeout(ringT);clearTimeout(missT);
+    stopAll();stopTimer();
+    if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
+    remoteAudio.srcObject=null;
+    el('muteBtn').classList.remove('off');el('micOn').classList.remove('hidden');el('micOff').classList.add('hidden');el('muteLbl').textContent='كتم';
+    showDone(noteText);
+  }
+
+  /* بعد انتهاء المكالمة: بنرجع لشاشة الإعداد لو لسه محتاج اسم/إشعارات، وإلا بنقفل الشاشة بهدوء */
+  function showDone(noteText){
+    if(!myName){setupBox.classList.remove('hidden');if(setupStatus)setupStatus.textContent=noteText||'';return;}
+    if(noteText){
+      callAv.textContent=initial(remoteName||toName);callNameEl.textContent=remoteName||toName||'مرشد المعلم';
+      callStatus.textContent=noteText;callWarn.classList.add('hidden');timerEl.classList.add('hidden');
+      show(callBox);paintPush();
+      setTimeout(function(){
+        if(state!=='idle')return;
+        setupBox.classList.remove('hidden');
+        if(setupStatus)setupStatus.textContent='تقدر تقفل الصفحة. أول ما حد يتصل بيك هيرن عليك هنا.';
+        show(setupBox);
+      },2200);
+    }else{
+      show(null);
+    }
+  }
+
+  function handleMsg(m,serverNow){
+    if(!m)return;
+    if(m.to&&m.to!==device&&m.to!==('@'+(myName||'')))return;
+    if(m.type==='ring'){startIncoming(m,serverNow);return;}
+    /* لو رنّا بالاسم (@اسم)، أول رسالة من الطرف التاني بتحدد جهازه */
+    if(remoteId&&remoteId.charAt(0)==='@'&&m.from&&['accept','offer','ice','answer'].indexOf(m.type)>=0){remoteId=m.from;}
+    if(m.from&&remoteId&&m.from!==remoteId&&m.type!=='bye'&&m.type!=='decline')return;
+    if(m.type==='accept'){if(state==='outgoing')onAccepted();}
+    else if(m.type==='offer'){(async function(){
+      try{
+        if(!pc){var s=await mic();pc=newPc();s.getTracks().forEach(function(t){pc.addTrack(t,s);});}
+        await pc.setRemoteDescription(m.sdp);
+        var ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+        send({type:'answer',sdp:pc.localDescription});
+        while(iceQueue.length){try{await pc.addIceCandidate(iceQueue.shift());}catch(e){}}
+      }catch(e){callStatus.textContent='مش قادر أرد: '+((e&&e.message)||e);}
+    })();}
+    else if(m.type==='answer'){(async function(){try{await pc.setRemoteDescription(m.sdp);while(iceQueue.length){try{await pc.addIceCandidate(iceQueue.shift());}catch(e){}}}catch(e){}})();}
+    else if(m.type==='ice'){if(pc&&pc.remoteDescription){pc.addIceCandidate(m.candidate).catch(function(){});}else{iceQueue.push(m.candidate);}}
+    else if(m.type==='decline'){endCall('الطرف التاني رفض المكالمة');}
+    else if(m.type==='bye'){if(state!=='idle')endCall(state==='outgoing'?'محدش رد':'الطرف التاني قفل المكالمة');}
+  }
+
+  /* ===== أزرار ===== */
+  el('saveNameBtn').onclick=function(){
+    var n=(el('nameIn').value||'').trim();
+    if(!n){setupStatus.textContent='اكتب اسمك الأول';return;}
+    myName=n;localStorage.setItem('mr_name',n);
+    el('nameWrap').classList.add('hidden');
+    boot();
+  };
+  el('pushBtn').onclick=function(){enablePush();};
+  el('callPushBtn').onclick=function(){enablePush();};
+  el('inPushBtn').onclick=function(){enablePush();};
+  el('acceptBtn').onclick=function(){acceptCall();};
+  el('declineBtn').onclick=function(){
+    stopRing();clearTimeout(missT);
+    if(state==='incoming'){send({type:'decline'}).catch(function(){});state='idle';callId='';showDone('رفضت المكالمة');}
+  };
+  el('hangBtn').onclick=function(){endCall(state==='outgoing'?'قفلت قبل ما يرد':'قفلت المكالمة');};
+  el('muteBtn').onclick=function(){
+    if(!localStream)return;
+    var t=localStream.getAudioTracks()[0];if(!t)return;
+    t.enabled=!t.enabled;
+    el('muteBtn').classList.toggle('off',!t.enabled);
+    el('micOn').classList.toggle('hidden',!t.enabled);el('micOff').classList.toggle('hidden',t.enabled);
+    el('muteLbl').textContent=t.enabled?'كتم':'تشغيل';
+  };
+  var canSink=!!(window.HTMLMediaElement&&HTMLMediaElement.prototype&&HTMLMediaElement.prototype.setSinkId);
+  el('spkBtn').onclick=async function(){
+    if(!canSink){el('spkNote').textContent='المتصفح ده مش بيسمح للصفحة تغيّر مكان الصوت — النظام هو اللي بيحدده.';el('spkNote').classList.remove('hidden');setTimeout(function(){el('spkNote').classList.add('hidden');},5000);return;}
+    try{
+      var outs=(await navigator.mediaDevices.enumerateDevices()).filter(function(d){return d.kind==='audiooutput';});
+      var want=el('spkLbl').textContent==='سماعة'?/speaker|سبيكر|مكبر/i:/earpiece|receiver|ear|أذن/i;
+      var pick=outs.filter(function(o){return want.test(o.label||'');})[0]||outs[1]||outs[0];
+      if(pick&&pick.deviceId){await remoteAudio.setSinkId(pick.deviceId);el('spkLbl').textContent=el('spkLbl').textContent==='سماعة'?'سبيكر':'سماعة';}
+    }catch(e){}
+  };
+  window.addEventListener('beforeunload',function(){try{if(callId)send({type:'bye'});}catch(e){}});
+
+  try{
+    navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(ev){
+      var d=ev.data||{};
+      if(d.type==='call-ring')startIncoming({type:'ring',callId:d.callId,from:d.from,fromName:d.fromName,ts:Date.now()},Date.now());
+    });
+  }catch(e){}
+
+  /* ===== التشغيل ===== */
+  async function boot(){
+    if(!myName){show(setupBox);el('nameIn').focus();return;}
+    el('nameWrap').classList.add('hidden');
+    if('Notification' in window&&String(Notification.permission)==='granted'){enablePush();}
+    try{await register();}catch(e){setStatusText('مش قادر أوصل للسيرفر: '+String((e&&e.message)||e).slice(0,70));}
+    pollLoop();
+    if(toName){startCall();}
+    else if(!qs.get('call')){
+      /* زيارة عادية للصفحة: بس نفعّل الإشعارات لو مش مفعّلة، من غير لستة ولا انتظار */
+      show(setupBox);paintPush();
+      setupStatus.textContent=pushOn?'الإشعارات مفعّلة. تقدر تقفل الصفحة.':'فعّل الإشعارات مرة واحدة عشان المكالمة ترن والتطبيق مقفول.';
+    }else{
+      show(null);
+    }
+    paintPush();
+  }
+
+  /* اختبار آلي */
+  window.__st=function(){return {state:state,pc:pc&&pc.connectionState,remote:remoteId,callId:callId,name:myName,to:toName,push:('Notification' in window)?Notification.permission:'none',warn:callWarn.textContent||''};};
+  window.__stats=async function(){
+    if(!pc)return null;
+    var s=await pc.getStats(),out=0,inc=0;
+    s.forEach(function(r){
+      if(r.type==='outbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))out=r.packetsSent||0;
+      if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))inc=r.packetsReceived||0;
+    });
+    return {out:out,in:inc};
+  };
+  window.__join=function(n){myName=n;localStorage.setItem('mr_name',n);el('nameWrap').classList.add('hidden');boot();};
+
+  /* الاسم: من التخزين → من اللينك → سؤال مرة واحدة */
+  if(!myName&&qs.get('name')){myName=qs.get('name').trim();if(myName)localStorage.setItem('mr_name',myName);}
+  boot();
+})();
+</script>
+</body>
+</html>

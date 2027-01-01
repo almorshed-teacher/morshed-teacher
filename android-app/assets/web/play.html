@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورشة الكود — جرّب بنفسك</title>
+<style>
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-300.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'TajawalApp';src:url('fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'TajawalApp',system-ui,sans-serif;background:#F2F8F7;color:#123}
+.top{background:linear-gradient(135deg,#00A99D,#00867c);padding:18px 16px 20px;color:#fff;border-radius:0 0 20px 20px}
+.top h1{font-size:19px;font-weight:700}
+.top p{font-size:12.5px;opacity:.88;margin-top:4px;font-weight:300}
+.wrap{padding:14px}
+.lbl{font-size:13px;font-weight:700;color:#0B3B38;margin:10px 0 7px}
+textarea{width:100%;height:230px;border:1.5px solid #D7E6E4;border-radius:14px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;direction:ltr;text-align:left;background:#0F2E2B;color:#D8F3EE;resize:vertical}
+.btn{display:block;width:100%;text-align:center;background:#00A99D;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15.5px;font-weight:700;font-family:inherit;margin-top:12px;cursor:pointer}
+iframe{width:100%;height:220px;border:1.5px dashed #9FD9D3;border-radius:14px;background:#fff;margin-top:8px}
+.note{font-size:12.5px;color:#8B9AA0;line-height:1.7;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>ورشة الكود — جرّب بنفسك</h1>
+  <p>غيّر أي حاجة في الكود، ودوس «شوف النتيجة»</p>
+</div>
+<div class="wrap">
+  <div class="lbl">الكود</div>
+  <textarea id="code" spellcheck="false"><style>
+  body { font-family: sans-serif; text-align: center; padding-top: 30px; }
+  h1 { color: #00A99D; font-size: 26px; }
+  button {
+    background: #00A99D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 16px;
+  }
+</style>
+
+<h1>مرشد المعلم</h1>
+<button onclick="alert('تم الرفع')">ارفع الملف</button></textarea>
+  <button class="btn" id="run">شوف النتيجة</button>
+  <div class="lbl">النتيجة</div>
+  <iframe id="out"></iframe>
+  <div class="note">جرّب تغيّر <b>#00A99D</b> لأي لون تاني، أو غيّر الكلام اللي بين العنوان.</div>
+</div>
+<script>
+var code=document.getElementById('code'),out=document.getElementById('out');
+function run(){out.srcdoc=code.value;}
+document.getElementById('run').onclick=run;
+run();
+</script>
+</body>
+</html>

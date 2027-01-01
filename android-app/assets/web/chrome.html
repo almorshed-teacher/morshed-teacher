@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فتح في كروم</title>
+<style>
+body{margin:0;font-family:"Tajawal","Cairo",system-ui,sans-serif;background:linear-gradient(180deg,#F8FEFD,#ECFBF9);
+min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;color:#173835}
+.b{background:#fff;border-radius:26px;box-shadow:0 18px 44px rgba(70,20,120,.14);padding:26px 22px;max-width:380px;text-align:center}
+.i{width:74px;height:74px;border-radius:22px;background:#EAFCFA;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.i svg{width:38px;height:38px}
+h1{font-size:17px;margin:0 0 8px;font-weight:900;color:#156860}
+p{font-size:12.5px;color:#6E8A87;line-height:1.9;margin:0 0 16px}
+a{display:block;text-decoration:none;background:linear-gradient(150deg,#41CEC0,#128075);color:#fff;font-weight:900;
+font-size:15px;border-radius:16px;padding:15px;box-shadow:0 12px 26px rgba(84,20,140,.35)}
+</style></head><body>
+<div class="b">
+  <div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#00A99D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.2 8.4h6.4M14 12l3.4 5.6M10 12 6.6 17.6"/></svg></div>
+  <h1>بنجهّز كروم…</h1>
+  <p>لو الصفحة ما فتحتش لوحدها، اضغط الزر تحت.</p>
+  <a id="go" href="#">افتح في كروم</a>
+</div>
+<script>
+(function(){
+  var host=location.host;
+  var target=location.protocol+'//'+host+'/install.html';
+  var intent='intent://'+host+'/install.html#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(target)+';end';
+  var a=document.getElementById('go');
+  a.href=intent;
+  setTimeout(function(){ try{ location.href=intent; }catch(e){} },250);
+})();
+</script>
+</body></html>

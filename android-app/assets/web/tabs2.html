@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>فصولي وجدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#F1F6F5;font-family:"Tajawal","Noto Kufi Arabic",system-ui,sans-serif}
+.hero{background:linear-gradient(135deg,#2FA297,#1B7A71);border-radius:0 0 24px 24px;padding:16px 18px 20px;color:#fff;position:relative}
+.hero .av{position:absolute;left:16px;top:14px;width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;overflow:hidden}
+.hero h1{font-size:20px;font-weight:800;margin-top:18px}
+.hero p{font-size:13px;opacity:.93;margin-top:4px}
+.tabs{display:flex;gap:8px;margin:12px 12px 0}
+.tab{flex:1;background:#fff;border:0;border-radius:14px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 16px rgba(0,0,0,.06);font-family:inherit;font-size:15px;font-weight:800;color:#8AA0A6;cursor:pointer}
+.tab.on{color:#12403B;box-shadow:0 8px 20px rgba(108,47,162,.22)}
+.tab .ch{font-size:13px;color:#9FB3B8}
+.tab.on .ch{color:#2FA297}
+.pane{display:none;padding:12px 12px 24px}
+.pane.on{display:block}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.lbl{font-size:14px;font-weight:800;color:#12403B;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#E9F8F6;color:#24897F;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700}
+.empty{font-size:13px;color:#7A8794}
+.add{display:inline-flex;align-items:center;gap:6px;margin-top:12px;border:1px dashed #C6EAE6;color:#2FA297;font-weight:800;font-size:13px;border-radius:12px;padding:8px 12px;background:#fff}
+iframe{width:100%;height:calc(100vh - 250px);border:0;border-radius:16px;background:transparent}
+</style></head>
+<body>
+<div class="hero">
+  <div class="av">🧑‍🏫</div>
+  <h1 id="hi">مساء الخير</h1>
+  <p id="sub">معلم</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-p="cls">فصولي <span class="ch">⌃</span></button>
+  <button class="tab" data-p="jad">جدولي <span class="ch">⌄</span></button>
+</div>
+
+<div class="pane on" id="p-cls">
+  <div class="card">
+    <div class="lbl">فصولي</div>
+    <div id="chips" class="chips"></div>
+    <div id="empty" class="empty" style="display:none">لسه مختارش فصولك</div>
+    <button class="add" id="addBtn">+ ضيف فصل</button>
+  </div>
+</div>
+
+<div class="pane" id="p-jad">
+  <iframe id="jf" src="gadwali.html?embed=1" loading="lazy"></iframe>
+</div>
+
+<div id="sh" style="display:none;position:fixed;inset:0;background:rgba(20,10,30,.45);z-index:50">
+ <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px 22px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+   <b style="font-size:15px;color:#12403B">ضيف فصل</b>
+   <span id="shx" style="font-size:20px;color:#7C9996;cursor:pointer">✕</span>
+  </div>
+  <label style="font-size:12px;color:#6C8885">المادة</label>
+  <select id="fSub" style="width:100%;margin:6px 0 12px;padding:11px;border-radius:12px;border:1px solid #DAEEEC;font-family:inherit;font-size:14px">
+    <option>عربي</option><option>دين</option><option>رياضيات</option><option>علوم</option><option>دراسات</option><option>إنجليزي</option>
+  </select>
+  <label style="font-size:12px;color:#6C8885">الصف</label>
+  <select id="fGrd" style="width:100%;margin:6px 0 12px;padding:11px;border-radius:12px;border:1px solid #DAEEEC;font-family:inherit;font-size:14px">
+    <option>الرابع</option><option>الخامس</option><option>السادس</option><option>الأول</option><option>الثاني</option><option>الثالث</option>
+  </select>
+  <label style="font-size:12px;color:#6C8885">الفصل</label>
+  <select id="fSec" style="width:100%;margin:6px 0 14px;padding:11px;border-radius:12px;border:1px solid #DAEEEC;font-family:inherit;font-size:14px">
+    <option>1</option><option>2</option><option>3</option><option>4</option>
+  </select>
+  <button id="fOk" style="width:100%;border:0;border-radius:14px;padding:14px;background:#2FA297;color:#fff;font-family:inherit;font-weight:800;font-size:15px">تم</button>
+ </div>
+</div>
+
+<script>
+(function(){
+  var S={};
+  try{S=JSON.parse(localStorage.getItem('mr_set')||'{}')||{};}catch(e){}
+  try{var P=JSON.parse(localStorage.getItem('mr_prof')||'{}')||{};var k=Object.keys(P)[0];if(k){var o=P[k]||{};if(o.n)document.getElementById('hi').textContent='مساء الخير '+o.n;if(o.subject)document.getElementById('sub').textContent='معلم '+o.subject;}}catch(e){}
+  var chips=[];
+  try{chips=JSON.parse(localStorage.getItem('mr_cls')||'[]')||[];}catch(e){}
+  var box=document.getElementById('chips'),em=document.getElementById('empty');
+  if(Array.isArray(chips)&&chips.length){chips.forEach(function(c){var d=document.createElement('span');d.className='chip';d.textContent=(c.s||'')+' '+(c.g||'')+'/'+(c.k||'');box.appendChild(d);});}
+  else{em.style.display='';}
+  var tabs=document.querySelectorAll('.tab');
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('on');x.querySelector('.ch').textContent='⌄';});
+    t.classList.add('on');t.querySelector('.ch').textContent='⌃';
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('on');});
+    document.getElementById('p-'+t.dataset.p).classList.add('on');
+  });});
+  var sh=document.getElementById('sh');
+  document.getElementById('addBtn').addEventListener('click',function(){sh.style.display='block';});
+  document.getElementById('shx').addEventListener('click',function(){sh.style.display='none';});
+  document.getElementById('fOk').addEventListener('click',function(){
+    var arr=[];try{arr=JSON.parse(localStorage.getItem('mr_cls')||'[]')||[];}catch(e){}
+    arr.push({s:document.getElementById('fSub').value,g:document.getElementById('fGrd').value,k:document.getElementById('fSec').value});
+    try{localStorage.setItem('mr_cls',JSON.stringify(arr));}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+
+</body></html>
