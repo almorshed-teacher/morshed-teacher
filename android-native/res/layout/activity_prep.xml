@@ -6,15 +6,19 @@
     android:orientation="vertical"
     android:background="@color/bg">
 
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content">
+
   <LinearLayout
       android:layout_width="match_parent"
-      android:layout_height="112dp"
+      android:layout_height="132dp"
       android:background="@drawable/bg_header_sub"
       android:orientation="vertical"
       android:paddingStart="16dp"
       android:paddingEnd="16dp"
       android:paddingTop="10dp"
-      android:paddingBottom="12dp">
+      android:paddingBottom="76dp">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -78,7 +82,8 @@
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="52dp"
-      android:layout_marginTop="8dp"
+      android:layout_gravity="bottom"
+      android:layout_marginBottom="10dp"
       android:gravity="center"
       android:orientation="horizontal"
       android:paddingStart="16dp"
@@ -122,6 +127,7 @@
         android:textSize="10.5sp"
         android:textStyle="bold" />
   </LinearLayout>
+  </FrameLayout>
 
   <LinearLayout
       android:id="@+id/prepHost"

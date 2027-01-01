@@ -289,6 +289,18 @@ public class Lang {
         m.put("الدرجات والمواظبة", "Grades & attendance");
         m.put("العام الدراسي ٢٠٢٦ / ٢٠٢٧", "School year 2026 / 2027");
         m.put("دعوة صديق", "Invite a friend");
+        m.put("عربي", "Arabic");
+        m.put("إنجليزي", "English");
+        m.put("رياضيات", "Math");
+        m.put("دراسات", "Social studies");
+        m.put("علوم", "Science");
+        m.put("دين", "Religion");
+        m.put("فنية", "Art");
+        m.put("تكنولوجيا", "ICT");
+        m.put("مجالات", "Activities");
+        m.put("موسيقية", "Music");
+        m.put("بدنية", "PE");
+        m.put("توكاتسو", "Tokkatsu");
         M = m;
         return m;
     }

@@ -47,7 +47,7 @@ public class HolidaysActivity extends BaseActivity {
         LinearLayout box = (LinearLayout) findViewById(R.id.listBox);
         for (String[] h : HOL) {
             String meta = h[2].length() > 0 ? h[1] + "  ·  " + h[2] : h[1];
-            Rows.add(this, box, R.drawable.ic_calendar, h[0], meta, false);
+            Rows.add(this, box, R.drawable.ic_cal, h[0], meta, false);
         }
     }
 }
