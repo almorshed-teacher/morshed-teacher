@@ -22,7 +22,7 @@
   <string name="t_rasd">سجلات الرصد</string>
   <string name="t_all">الكل</string>
   <string name="share_app">شارك التطبيق</string>
-  <string name="version_label">نسخة 19</string>
+  <string name="version_label">نسخة 24</string>
 
   <string name="nav_home">الرئيسية</string>
   <string name="nav_visit">زورنا</string>
@@ -123,10 +123,10 @@ https://morshed-teacher.surge.sh</string>
   <string name="login_off">المزامنة مش متظبطة في النسخة دي. التطبيق شغال على الجهاز وحده.</string>
   <string name="login_email">الإيميل</string>
   <string name="login_email_hint">نفس إيميل حساب الموقع</string>
-  <string name="login_pass">الباسورد</string>
-  <string name="login_pass_hint">باسورد حساب الموقع</string>
+  <string name="login_pass">كلمة السر</string>
+  <string name="login_pass_hint">أنشئ كلمة سر خاصة بك</string>
   <string name="login_btn">دخول</string>
-  <string name="signup_btn">إنشاء حساب جديد</string>
+  <string name="signup_btn">إنشاء حساب لأول مرة</string>
   <string name="sync_now">مزامنة الآن</string>
   <string name="logout_btn">تسجيل خروج</string>
   <string name="login_need">اكتب إيميل وباسورد صحيحين</string>
@@ -134,7 +134,7 @@ https://morshed-teacher.surge.sh</string>
   <string name="sync_working">بيزامن…</string>
   <string name="sync_done">اتزامنت البيانات</string>
   <string name="login_phone">رقم الموبايل</string>
-  <string name="login_phone_hint">01xxxxxxxxx</string>
+  <string name="login_phone_hint">أدخل رقم هاتفك</string>
   <string name="schedule_title">جدولك</string>
   <string name="work_days">أيام العمل</string>
   <string name="work_days_5">٥ أيام — الأحد للخميس</string>
@@ -205,4 +205,9 @@ https://morshed-teacher.surge.sh</string>
   <string name="tf_mins">دقايق</string>
   <string name="times_ok">مظبوطة — أول حصة %s</string>
   <string name="times_none">مش مظبوطة</string>
+  <string name="sheet_cert">شهادة تقدير</string>
+  <string name="login_forgot">نسيت كلمة السر</string>
+  <string name="login_hint_example">01xxxxxxxxx</string>
+  <string name="login_brand">مرشد المعلم</string>
+  <string name="login_brand_sub">دخول المعلم</string>
 </resources>

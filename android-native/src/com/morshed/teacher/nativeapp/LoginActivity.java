@@ -17,14 +17,26 @@ public class LoginActivity extends BaseActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_login);
         Ui.fonts(findViewById(android.R.id.content), this);
-        ((TextView) findViewById(R.id.pageTitle)).setText(R.string.account_title);
-        ((TextView) findViewById(R.id.pageSub)).setText(Ui.subLine(this));
-        findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { finish(); }
-        });
-        findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
+        // عين كلمة السر زي ١٢٩٩
+        findViewById(R.id.btnEye).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                startActivity(new Intent(LoginActivity.this, SettingsActivity.class));
+                boolean hidden = pass.getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod;
+                pass.setTransformationMethod(hidden
+                        ? android.text.method.HideReturnsTransformationMethod.getInstance()
+                        : android.text.method.PasswordTransformationMethod.getInstance());
+                ((android.widget.ImageView) findViewById(R.id.eyeIcon))
+                        .setColorFilter(hidden ? 0xFF0F8B82 : 0xFF9BBEBB);
+            }
+        });
+        findViewById(R.id.btnForgot).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://wa.me/201212100188?text="
+                                    + android.net.Uri.encode("نسيت كلمة السر — محتاج مساعدة في حساب مرشد المعلم"))));
+                } catch (Exception e) {
+                    Ui.toast(LoginActivity.this, "مش قادر أفتح واتساب");
+                }
             }
         });
 
@@ -123,6 +135,7 @@ public class LoginActivity extends BaseActivity {
         pass.setVisibility(in ? View.GONE : View.VISIBLE);
         btnSync.setVisibility(in ? View.VISIBLE : View.GONE);
         btnSignOut.setVisibility(in ? View.VISIBLE : View.GONE);
+        status.setVisibility(in ? View.VISIBLE : View.GONE);
         if (in) {
             status.setText("متصل بحساب: " + Sync.email(this).replace("@teachers.morshed.app", "")
                     + "\nالمزامنة بتشتغل لوحدها لما يبقى فيه نت. التطبيق شغال عادي من غير نت.");

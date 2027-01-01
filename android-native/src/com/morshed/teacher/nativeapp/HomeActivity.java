@@ -273,51 +273,72 @@ public class HomeActivity extends BaseActivity {
         return b.toString();
     }
 
-    /** شيت «المزيد» زي ١٢٩٩: ٦ عناصر من تحت */
+    /** شيت «المزيد» زي ١٢٩٩ — جوّه الشاشة عشان شريط التنقل يفضل باين فوقه */
     private void showMoreSheet() {
-        final android.app.Dialog dlg = new android.app.Dialog(this, R.style.SheetTheme);
+        final android.widget.FrameLayout layer = (android.widget.FrameLayout) findViewById(R.id.sheetLayer);
         View v = getLayoutInflater().inflate(R.layout.sheet_more, null);
-        dlg.setContentView(v);
-        android.view.Window win = dlg.getWindow();
-        if (win != null) {
-            win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            win.setGravity(android.view.Gravity.BOTTOM);
-            win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
-        }
+        layer.removeAllViews();
+        layer.addView(v);
+        layer.setVisibility(View.VISIBLE);
+        View scrim = v.findViewById(R.id.sheetScrim);
+        if (scrim != null) scrim.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) { hideSheet(); }
+        });
         android.widget.LinearLayout list = (android.widget.LinearLayout) v.findViewById(R.id.sheetList);
-        sheetRow(dlg, list, R.drawable.ic_award, getString(R.string.cert_title), CertActivity.class);
-        sheetRow(dlg, list, R.drawable.ic_mic, getString(R.string.radio_title), RadioActivity.class);
-        sheetRow(dlg, list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
-        sheetRow(dlg, list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
-        final android.widget.LinearLayout listRef = list;
-        View share = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, listRef, false);
+        sheetRow(list, R.drawable.ic_award, getString(R.string.sheet_cert), CertActivity.class);
+        sheetRow(list, R.drawable.ic_speaker, getString(R.string.radio_title), RadioActivity.class);
+        sheetRow(list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
+        sheetRow(list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
+        View share = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
         ((android.widget.ImageView) share.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_share);
         ((android.widget.TextView) share.findViewById(R.id.sheetLabel)).setText(R.string.invite_title);
         share.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View x) { dlg.dismiss(); shareApp(); }
+            public void onClick(View x) { hideSheet(); shareApp(); }
         });
-        listRef.addView(share);
-        View settings = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, listRef, false);
+        list.addView(share);
+        View settings = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
         ((android.widget.ImageView) settings.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_gear);
         ((android.widget.TextView) settings.findViewById(R.id.sheetLabel)).setText(R.string.settings_title);
         settings.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View x) { dlg.dismiss(); open(SettingsActivity.class); }
+            public void onClick(View x) { hideSheet(); open(SettingsActivity.class); }
         });
-        listRef.addView(settings);
+        list.addView(settings);
         // زيادة على ١٢٩٩: شاشة الحساب والمزامنة (الموقع بيفتحها في صفحة لوحده)
-        sheetRow(dlg, listRef, R.drawable.ic_eye, getString(R.string.account_title), LoginActivity.class);
+        sheetRow(list, R.drawable.ic_eye, getString(R.string.account_title), LoginActivity.class);
+        // آخر صف من غير خط فاصل، والإصدار تحت زي ١٢٩٩
+        if (list.getChildCount() > 0) {
+            View last = list.getChildAt(list.getChildCount() - 1);
+            View dv = last.findViewById(R.id.sheetDiv);
+            if (dv != null) dv.setVisibility(View.GONE);
+        }
+        ((TextView) v.findViewById(R.id.sheetVer)).setText(
+                "الإصدار v" + getString(R.string.version_label).replace("نسخة ", ""));
         Ui.fonts(v, this);
-        dlg.show();
     }
 
-    private void sheetRow(final android.app.Dialog dlg, android.widget.LinearLayout list,
+    @Override
+    public void onBackPressed() {
+        android.widget.FrameLayout layer = (android.widget.FrameLayout) findViewById(R.id.sheetLayer);
+        if (layer != null && layer.getVisibility() == View.VISIBLE) { hideSheet(); return; }
+        super.onBackPressed();
+    }
+
+    private void hideSheet() {
+        android.widget.FrameLayout layer = (android.widget.FrameLayout) findViewById(R.id.sheetLayer);
+        if (layer != null) {
+            layer.removeAllViews();
+            layer.setVisibility(View.GONE);
+        }
+    }
+
+    private void sheetRow(android.widget.LinearLayout list,
                           int icon, String label, final Class<?> target) {
         View row = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
         ((android.widget.ImageView) row.findViewById(R.id.sheetIcon)).setImageResource(icon);
         ((android.widget.TextView) row.findViewById(R.id.sheetLabel)).setText(label);
         row.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                dlg.dismiss();
+                hideSheet();
                 if (target == null) Ui.toast(HomeActivity.this, getString(R.string.soon));
                 else open(target);
             }

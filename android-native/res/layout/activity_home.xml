@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="rtl"
-    android:orientation="vertical"
     android:background="@color/bg">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:orientation="vertical">
 
   <!-- الهيدر -->
   <LinearLayout
@@ -474,10 +478,20 @@
 
   </LinearLayout>
 
+  </LinearLayout>
+
+  <!-- طبقة الشيت (المزيد) — تحت شريط التنقل -->
+  <FrameLayout
+      android:id="@+id/sheetLayer"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone" />
+
   <!-- شريط التنقل -->
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:layout_gravity="bottom"
       android:elevation="8dp"
       android:gravity="center"
       android:paddingBottom="11dp"
@@ -586,4 +600,4 @@
       </LinearLayout>
     </LinearLayout>
   </LinearLayout>
-</LinearLayout>
+</FrameLayout>
