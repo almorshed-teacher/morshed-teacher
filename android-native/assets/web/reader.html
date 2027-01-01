@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>قارئ الكتب</title>
+<style>
+html,body{margin:0;padding:0;height:100%;background:#E9EEF3;overflow:hidden}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#48637A;font-size:14px}
+</style>
+</head>
+<body>
+<div id="boot">بيتفتح…</div>
+<script>
+/* الدوال اللي قارئ pdfv.js بيستخدمها من التطبيق */
+function arN(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function L(a,b){return a;}
+function T(a){return a;}
+function toast(m){}
+</script>
+<script>
+/* لو الـworker اتأخر في المتصفح، بنجرّب مرة تانية على الثريد الرئيسي */
+(function(){
+  var fake=/[?&]fake=1/.test(location.search);
+  if(fake){document.write('<script src="pdfjs/pdf.worker.min.js"><\/script>');}
+})();
+</script>
+<script src="pdfv.js"></script>
+<script>
+(function(){
+  function qs(k,d){var m=new RegExp('[?&]'+k+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):d;}
+  var pdf=qs('pdf','book/books/ar4-t1-student.pdf');
+  var title=qs('title','كتاب الطالب');
+  function start(){
+    var boot=document.getElementById('boot');
+    if(boot)boot.style.display='none';
+    if(window.pvOpen){window.pvOpen(pdf,title);}
+    else if(boot){boot.style.display='flex';boot.textContent='مش قادر أفتح القارئ';}
+  }
+  setTimeout(function(){
+    var any=document.querySelector('#pvpages .pvpg');
+    if(!any && !/[?&]fake=1/.test(location.search)){
+      location.href=location.pathname+location.search+'&fake=1';
+    }
+  },9000);
+  if(document.readyState==='complete'){start();}
+  else{window.addEventListener('load',start);}
+  /* زرار الإغلاق ✕ يقفل الشاشة في التطبيق */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t&&t.id==='pvx'){
+      try{if(window.Android&&Android.close)Android.close();}catch(err){}
+    }
+  },true);
+})();
+</script>
+</body>
+</html>

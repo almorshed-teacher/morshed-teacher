@@ -23,6 +23,7 @@
         android:allowBackup="true"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
         <activity
@@ -45,6 +46,12 @@
 
         <activity
             android:name="com.morshed.teacher.nativeapp.ReaderActivity"
+            android:exported="false"
+            android:label="@string/books_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.ReaderWebActivity"
             android:exported="false"
             android:label="@string/books_title"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />

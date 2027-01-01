@@ -36,10 +36,9 @@ public class BooksActivity extends Activity {
     }
 
     private void openReader(String asset, String title, int pages) {
-        Intent i = new Intent(this, ReaderActivity.class);
-        i.putExtra(ReaderActivity.EXTRA_ASSET, asset);
-        i.putExtra(ReaderActivity.EXTRA_TITLE, title);
-        i.putExtra(ReaderActivity.EXTRA_PAGES, pages);
+        Intent i = new Intent(this, ReaderWebActivity.class);
+        i.putExtra(ReaderWebActivity.EXTRA_ASSET, asset);
+        i.putExtra(ReaderWebActivity.EXTRA_TITLE, title);
         startActivity(i);
     }
 }
