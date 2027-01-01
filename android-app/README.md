@@ -10,12 +10,12 @@ Unzip to /tmp/sdk; build.sh expects /tmp/sdk/android-15 (build-tools), /tmp/sdk/
 Override with BT= AJ= JDK= env vars. Signing key: pass KS= (path to .jks) and KPF= (path to its password file) to reuse the same key between builds; otherwise build.sh generates build/morshed.jks and build/keystore.pass on first run (both git-ignored).
 
 ## Build
-  ./build.sh        -> build/morshed-teacher-alarm.apk (signed, versionCode 3 / versionName 1.2, package com.morshed.teacher)
+  ./build.sh        -> build/morshed-teacher-alarm.apk (signed, versionCode 4 / versionName 1.3, package com.morshed.teacher)
 
 ## What it does
 
 ### 1) Offline first
-- كل ملفات الويب متسخة في `assets/web/` (شجرة الموقع الكاملة ١٢٩٩: ٨٦٠ ملف، ما عدا كتب الوزارة PDF) (index.html, app1076.html, account.html, gadwali.html,
+- كل ملفات الويب متسخة في `assets/web/` (شجرة الموقع ١٢٩٩: ٦٦٠ ملف، ما عدا كتب الوزارة و مجلد anim) (index.html, app1076.html, account.html, gadwali.html,
   morshed-screens-dropin.js, sw.js, manifest2.json, rasd/, fonts/, icons/, vendor/, prep/, pdfjs/, sfx/).
 - الصفحة بتفتح من أصل https ثابت: `https://appassets.androidplatform.net/assets/web/index.html`
   (نفس أسلوب WebViewAssetLoader، بس مكتوب بإيدنا في `MainActivity.serveAsset` عشان المشروع من غير Gradle
@@ -25,6 +25,11 @@ Override with BT= AJ= JDK= env vars. Signing key: pass KS= (path to .jks) and KP
 - مكتبة supabase من CDN اتنسخت محليًا في `assets/web/vendor/supabase.js` واتغيّر السكربت في
   index.html / app1076.html / account.html، عشان الإقلاع ما يعتمدش على النت.
 - لينك «سجلات الرصد» بقى `rasd/rasd.html` المحلي بدل morshed-rasd.surge.sh.
+- مجلد `anim/` (٢٥ ميجا، ٢٠٠ فريم) اتشال من الـAPK — مفيش أي حاجة في الكود بتشير ليه.
+- **كتب الوزارة:** مش جوه الـAPK. أي مسار تحت `books/` مش موجود في assets بيتجاب وقت النت من
+  `https://morshed-teacher.surge.sh/books/...` (MainActivity.serveBook) وبيتخزن في cache التطبيق
+  (`getCacheDir()/books`) عشان يفتح أوفلاين بعد أول قراءة. لو مفيش نت، الصفحة بتعرض صورة فيها رسالة
+  «محتاج اتصال بالنت — لعرض صفحات كتاب الوزارة» بدل صفحة مكسورة.
 - localStorage محفوظ في بيانات التطبيق الخاصة (DomStorage)، وبيفضل بعد قفل التطبيق.
 
 ### 2) أذونات حقيقية عند أول فتح (OnboardingActivity)

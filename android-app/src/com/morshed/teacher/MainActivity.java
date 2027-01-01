@@ -25,8 +25,13 @@ import android.widget.ImageButton;
 import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,6 +43,9 @@ public class MainActivity extends Activity {
      */
     public static final String ASSET_HOST = "appassets.androidplatform.net";
     public static final String HOME = "https://" + ASSET_HOST + "/assets/web/index.html";
+    /** كتب الوزارة مش جوه الـAPK: بتتجاب من الموقع وقت النت وبتتخزن محليًا. */
+    public static final String BOOKS_HOST = "https://morshed-teacher.surge.sh/";
+    public static final String APP_UA = "MorshedTeacherApp/1.3";
 
     private WebView web;
     private ImageButton gear;
@@ -197,27 +205,94 @@ public class MainActivity extends Activity {
         if (path.startsWith("/")) path = path.substring(1);
         if (path.length() == 0) path = "assets/web/index.html";
         if (path.endsWith("/")) path = path + "index.html";
+        // AssetManager بتفتح المسار نسبةً لمجلد assets، فاللينك /assets/web/x.html
+        // يقابله assets/web/x.html جوه الـAPK و"web/x.html" عند الفتح.
+        String assetPath = path.startsWith("assets/") ? path.substring("assets/".length()) : path;
         try {
-            // AssetManager بتفتح المسار نسبةً لمجلد assets، فاللينك /assets/web/x.html
-            // يقابله assets/web/x.html جوه الـAPK و"web/x.html" عند الفتح.
-            String assetPath = path.startsWith("assets/") ? path.substring("assets/".length()) : path;
             InputStream is;
             try {
                 is = getAssets().open(assetPath);
             } catch (IOException e1) {
                 is = getAssets().open(path);   // احتياطي لو المسار مختلف
             }
-            Map<String, String> h = new HashMap<String, String>();
-            h.put("Access-Control-Allow-Origin", "*");
-            h.put("Cache-Control", "no-store");
-            String mime = mimeOf(path);
-            String enc = (mime.startsWith("text/") || mime.indexOf("json") >= 0
-                    || mime.indexOf("javascript") >= 0 || mime.indexOf("svg") >= 0) ? "UTF-8" : null;
-            return new WebResourceResponse(mime, enc, 200, "OK", h, is);
+            return ok(mimeOf(path), is);
         } catch (IOException e) {
+            WebResourceResponse book = serveBook(assetPath, mimeOf(path));
+            if (book != null) return book;
             Map<String, String> h = new HashMap<String, String>();
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", h,
                     new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    private WebResourceResponse ok(String mime, InputStream is) {
+        Map<String, String> h = new HashMap<String, String>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "no-store");
+        String enc = (mime.startsWith("text/") || mime.indexOf("json") >= 0
+                || mime.indexOf("javascript") >= 0 || mime.indexOf("svg") >= 0) ? "UTF-8" : null;
+        return new WebResourceResponse(mime, enc, 200, "OK", h, is);
+    }
+
+    /**
+     * أي مسار تحت books/ (صفحات كتب الوزارة) مش موجود جوه الـAPK:
+     * بنجيبها من الموقع وقت ما يكون فيه نت، وبنخزنها في cache التطبيق عشان تفتح أوفلاين بعد كده.
+     * لو مفيش نت أو الصفحة مش موجودة، بنرجّع صورة فيها رسالة واضحة بدل أيقونة مكسورة.
+     */
+    private WebResourceResponse serveBook(String assetPath, String mime) {
+        if (assetPath == null || !assetPath.startsWith("web/books/")) return null;
+        String rest = assetPath.substring("web/".length());          // books/...
+        String flat = rest.replace('/', '_').replace('?', '_');
+        File cache = new File(new File(getCacheDir(), "books"), flat);
+        if (cache.isFile() && cache.length() > 0) {
+            try { return ok(mime, new FileInputStream(cache)); } catch (Exception e) { }
+        }
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(BOOKS_HOST + rest).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(20000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", APP_UA);
+            if (c.getResponseCode() / 100 != 2) return bookNotice();
+            byte[] data = readAll(c.getInputStream());
+            if (data.length == 0) return bookNotice();
+            try {
+                File dir = cache.getParentFile();
+                if (dir != null && !dir.isDirectory()) dir.mkdirs();
+                FileOutputStream fo = new FileOutputStream(cache);
+                try { fo.write(data); } finally { fo.close(); }
+            } catch (Exception e) { }
+            return ok(mime, new ByteArrayInputStream(data));
+        } catch (Exception e) {
+            return bookNotice();
+        } finally {
+            if (c != null) try { c.disconnect(); } catch (Exception e) { }
+        }
+    }
+
+    private static byte[] readAll(InputStream is) throws IOException {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = is.read(buf)) > 0) bo.write(buf, 0, n);
+        is.close();
+        return bo.toByteArray();
+    }
+
+    /** رسالة واضحة بدل صفحة كتاب مكسورة لما مفيش نت. */
+    private WebResourceResponse bookNotice() {
+        String svg = "<svg xmlns='http://www.w3.org/2000/svg' width='720' height='1000' viewBox='0 0 720 1000'>"
+                + "<rect width='720' height='1000' fill='#F5F6FA'/>"
+                + "<rect x='40' y='40' width='640' height='920' rx='26' fill='#FFFFFF' stroke='#E3E4EE'/>"
+                + "<text x='360' y='430' text-anchor='middle' font-family='sans-serif' font-size='40' fill='#5B3E9B' direction='rtl'>محتاج اتصال بالنت</text>"
+                + "<text x='360' y='495' text-anchor='middle' font-family='sans-serif' font-size='28' fill='#6E6E80' direction='rtl'>لعرض صفحات كتاب الوزارة</text>"
+                + "<text x='360' y='555' text-anchor='middle' font-family='sans-serif' font-size='23' fill='#9B9BAC' direction='rtl'>اتصل بالنت وافتح الصفحة تاني</text>"
+                + "</svg>";
+        try {
+            return ok("image/svg+xml", new ByteArrayInputStream(svg.getBytes("UTF-8")));
+        } catch (Exception e) {
+            return null;
         }
     }
 
