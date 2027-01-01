@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** الشاشة الرئيسية — مطابقة لتصميم ١٢٩٩ */
@@ -34,18 +36,14 @@ public class HomeActivity extends BaseActivity {
             public void onClick(View v) { pickPhoto(); }
         });
 
-        findViewById(R.id.panelAction).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                Prefs.setEditClass(HomeActivity.this, -1);
-                open(PickActivity.class);
-            }
-        });
         findViewById(R.id.tabClasses).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { selectTab(true); showPanel(true); }
         });
         findViewById(R.id.tabSchedule).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { selectTab(false); showPanel(false); }
         });
+
+        selectTab(true);
 
         click(R.id.cardDist, DistActivity.class);
         click(R.id.cardPrep, PrepActivity.class);
@@ -137,53 +135,143 @@ public class HomeActivity extends BaseActivity {
         try { startActivity(new Intent(this, target)); } catch (Exception e) { }
     }
 
-    /** لوحة فصولك/جدولك تحت التبويبات — نفس فكرة ١٢٩٩ (فاضية لحد ما تبقى فيه بيانات) */
+    /** لوحة فصولك/جدولك — بتفتح جوه الرئيسية تحت الهيدر زي ١٢٩٩ */
     private void showPanel(boolean classes) {
         View p = findViewById(R.id.tabPanel);
-        TextView t = (TextView) findViewById(R.id.panelTitle);
-        TextView m = (TextView) findViewById(R.id.panelMeta);
         if (p.getVisibility() == View.VISIBLE && panelIsClasses == classes) {
             p.setVisibility(View.GONE);
             return;
         }
         panelIsClasses = classes;
         p.setVisibility(View.VISIBLE);
+        LinearLayout panel = (LinearLayout) p;
+        panel.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+
+        // زي ١٢٩٩: اللوحة بيضاء بحواف ١٢ وبتاخد عرض الشاشة من غير حشو الكروت
+        int pad = (int) (5 * d);
         if (classes) {
-            String raw = Prefs.classesRaw(this);
-            if (raw.length() == 0) {
-                t.setText(getString(R.string.pick_classes));
-                m.setText(getString(R.string.no_classes_yet));
-            } else {
-                StringBuilder sb = new StringBuilder();
-                String[] lines = raw.split("\n");
-                for (String ln : lines) {
-                    String[] f = ln.split("\\|");
-                    if (f.length < 3) continue;
-                    try {
-                        int st = Integer.parseInt(f[0]), sub = Integer.parseInt(f[1]), gr = Integer.parseInt(f[2]);
-                        if (sb.length() > 0) sb.append("\n");
-                        sb.append(Lang.t(this, Ui.SUBJECTS[Math.max(0, Math.min(Ui.SUBJECTS.length - 1, sub))]))
-                          .append(Lang.on(this) ? " — Grade " : " — الصف ")
-                          .append(Ui.gradeNameFor(this, gr))
-                          .append(Lang.on(this) ? (st == 2 ? " Preparatory" : " Primary")
-                                  : (st == 2 ? " الإعدادي" : " الابتدائي"));
-                    } catch (Exception e) { }
-                }
-                t.setText(R.string.tab_classes);
-                m.setText(sb.length() > 0 ? sb.toString() : getString(R.string.no_classes_yet));
-            }
+            panel.setBackgroundColor(0x00000000);
+            panel.setPadding(0, 0, 0, 0);
         } else {
-            t.setText(R.string.tab_schedule);
-            m.setText(ScheduleActivity.todayText(this));
+            panel.setBackgroundResource(R.drawable.bg_panel_inline);
+            panel.setPadding(pad, pad, pad, pad);
         }
-        p.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                open(classes ? ClassesActivity.class : ScheduleActivity.class);
+        LinearLayout.LayoutParams plp = (LinearLayout.LayoutParams) panel.getLayoutParams();
+        plp.setMarginStart((int) (-6 * d));
+        plp.setMarginEnd((int) (-6 * d));
+        plp.topMargin = (int) (-6 * d);
+        panel.setLayoutParams(plp);
+
+        TextView title = new TextView(this);
+        title.setText(classes ? R.string.tab_classes : R.string.tab_schedule);
+        title.setTextSize(16.5f);
+        title.setTextColor(0xFF123B3F);
+        title.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        panel.addView(title);
+
+        if (classes) {
+            // كارت «فصولك» زي ١٢٩٩: العنوان + العدد + ملخص + زرار تعديل
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackgroundResource(R.drawable.bg_page_card);
+            int cp = (int) (14 * d);
+            card.setPadding(cp, (int) (12 * d), cp, (int) (12 * d));
+            card.setElevation(1 * d);
+            LinearLayout.LayoutParams clpm = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clpm.setMarginStart((int) (8 * d));
+            clpm.setMarginEnd((int) (8 * d));
+            card.setLayoutParams(clpm);
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            TextView lbl = new TextView(this);
+            lbl.setText(R.string.tab_classes);
+            lbl.setTextSize(14);
+            lbl.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            lbl.setTextColor(0xFF0E9E93);
+            row.addView(lbl, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            TextView cnt = new TextView(this);
+            String raw = Prefs.classesRaw(this);
+            int n = 0;
+            for (String ln : raw.split("\n")) {
+                if (ln.split("\\|").length >= 3) n++;
             }
-        });
+            cnt.setText(String.valueOf(n));
+            cnt.setTextSize(14);
+            cnt.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            cnt.setTextColor(0xFF0E9E93);
+            row.addView(cnt);
+            card.addView(row);
+
+            TextView cap = new TextView(this);
+            StringBuilder sb = new StringBuilder();
+            for (String ln : raw.split("\n")) {
+                String[] f = ln.split("\\|");
+                if (f.length < 3) continue;
+                try {
+                    int sub = Integer.parseInt(f[1]), gr = Integer.parseInt(f[2]);
+                    if (sb.length() > 0) sb.append("، ");
+                    sb.append(Lang.t(this, Ui.SUBJECTS[Math.max(0, Math.min(Ui.SUBJECTS.length - 1, sub))]))
+                            .append(' ').append(Ui.gradeNameFor(this, gr));
+                } catch (Exception e) { }
+            }
+            cap.setText(sb.length() == 0 ? getString(R.string.no_classes_yet) : sb.toString());
+            cap.setTextSize(11.5f);
+            cap.setTextColor(0xFF8AA9A5);
+            cap.setPadding(0, (int) (6 * d), 0, (int) (10 * d));
+            card.addView(cap);
+
+            LinearLayout edit = new LinearLayout(this);
+            edit.setOrientation(LinearLayout.HORIZONTAL);
+            edit.setGravity(android.view.Gravity.CENTER);
+            edit.setBackgroundResource(R.drawable.bg_edit_pill);
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams((int) (101 * d), (int) (40 * d));
+            elp.gravity = android.view.Gravity.START;
+            edit.setLayoutParams(elp);
+            ImageView pen = new ImageView(this);
+            pen.setImageResource(R.drawable.ic_pencil);
+            edit.addView(pen, new LinearLayout.LayoutParams((int) (16 * d), (int) (16 * d)));
+            TextView et = new TextView(this);
+            et.setText(R.string.edit);
+            et.setTextSize(13);
+            et.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            et.setTextColor(0xFF1B3480);
+            LinearLayout.LayoutParams etlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            etlp.setMarginStart((int) (7 * d));
+            edit.addView(et, etlp);
+            edit.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    Prefs.setEditClass(HomeActivity.this, -1);
+                    open(PickActivity.class);
+                }
+            });
+            card.addView(edit);
+
+            panel.addView(card);
+        } else {
+            ScheduleActivity.buildInline(this, panel);
+        }
+
+        Ui.fonts(panel, this);
+        refreshLang(panel);
     }
 
     private boolean panelIsClasses = true;
+
+    private String arNum(int n) {
+        if (Lang.on(this)) return String.valueOf(n);
+        String dg = "٠١٢٣٤٥٦٧٨٩";
+        StringBuilder b = new StringBuilder();
+        for (char ch : String.valueOf(n).toCharArray()) {
+            b.append(ch >= '0' && ch <= '9' ? dg.charAt(ch - '0') : ch);
+        }
+        return b.toString();
+    }
 
     /** شيت «المزيد» زي ١٢٩٩: ٦ عناصر من تحت */
     private void showMoreSheet() {
@@ -273,6 +361,11 @@ public class HomeActivity extends BaseActivity {
         super.onResume();
         foreground = true;
         refresh();
+        View pnl = findViewById(R.id.tabPanel);
+        if (pnl != null && pnl.getVisibility() == View.VISIBLE) {
+            pnl.setVisibility(View.GONE);
+            showPanel(panelIsClasses);
+        }
         showPhoto();
         Sync.background(this);
         AlarmScheduler.reschedule(this);
