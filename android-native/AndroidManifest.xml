@@ -46,6 +46,12 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
+            android:name="com.morshed.teacher.nativeapp.LoginActivity"
+            android:exported="false"
+            android:label="@string/account_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
             android:name="com.morshed.teacher.nativeapp.PickActivity"
             android:exported="false"
             android:label="@string/pick_stage_title"

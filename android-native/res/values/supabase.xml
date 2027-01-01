@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- بيتحط وقت البناء (أو من لوحة سوبابيز). فاضي = المزامنة مقفولة والتطبيق شغال محلي. -->
+  <string name="sb_url" translatable="false">https://uiufzbuwqdhmfpjizawl.supabase.co</string>
+  <string name="sb_anon" translatable="false">sb_publishable_6du9X6_wwgZVbXuJs7Lizg_QibLJIJH</string>
+  <string name="sb_table" translatable="false">teacher_data</string>
+</resources>

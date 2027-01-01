@@ -118,4 +118,19 @@ https://morshed-teacher.surge.sh</string>
   <string name="req_phones">للتواصل تليفونيًا</string>
   <string name="req_hint">اضغط على الرقم للاتصال</string>
   <string name="req_send">ابعت الطلب على واتساب</string>
+  <string name="account_title">الحساب والمزامنة</string>
+  <string name="login_local_only">التطبيق شغال على الجهاز وحده. سجّل دخول بنفس إيميل وباسورد الموقع عشان بياناتك تتزامن، ولو مفيش نت كل حاجة بتفضل محفوظة على الجهاز.</string>
+  <string name="login_off">المزامنة مش متظبطة في النسخة دي. التطبيق شغال على الجهاز وحده.</string>
+  <string name="login_email">الإيميل</string>
+  <string name="login_email_hint">نفس إيميل حساب الموقع</string>
+  <string name="login_pass">الباسورد</string>
+  <string name="login_pass_hint">باسورد حساب الموقع</string>
+  <string name="login_btn">دخول</string>
+  <string name="signup_btn">إنشاء حساب جديد</string>
+  <string name="sync_now">مزامنة الآن</string>
+  <string name="logout_btn">تسجيل خروج</string>
+  <string name="login_need">اكتب إيميل وباسورد صحيحين</string>
+  <string name="login_working">بيدخل…</string>
+  <string name="sync_working">بيزامن…</string>
+  <string name="sync_done">اتزامنت البيانات</string>
 </resources>

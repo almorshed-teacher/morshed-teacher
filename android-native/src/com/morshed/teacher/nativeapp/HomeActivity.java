@@ -191,6 +191,7 @@ public class HomeActivity extends Activity {
         sheetRow(dlg, list, R.drawable.ic_mic, getString(R.string.radio_title), RadioActivity.class);
         sheetRow(dlg, list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
         sheetRow(dlg, list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
+        sheetRow(dlg, list, R.drawable.ic_eye, getString(R.string.account_title), LoginActivity.class);
         final android.widget.LinearLayout listRef = list;
         View share = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, listRef, false);
         ((android.widget.ImageView) share.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_share);
@@ -260,6 +261,7 @@ public class HomeActivity extends Activity {
         foreground = true;
         refresh();
         showPhoto();
+        Sync.background(this);
         AlarmScheduler.reschedule(this);
     }
 
