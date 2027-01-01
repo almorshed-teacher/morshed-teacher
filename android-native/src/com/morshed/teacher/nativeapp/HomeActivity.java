@@ -2,6 +2,7 @@ package com.morshed.teacher.nativeapp;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -13,6 +14,7 @@ public class HomeActivity extends Activity {
     private static final String APP_LINK = "https://morshed-teacher.surge.sh";
     private static final String FACEBOOK = "https://www.facebook.com/share/19oBGCj5E9/";
     private static final String WHATSAPP = "https://wa.me/201212100188";
+    private static final int RC_PHOTO = 4201;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -24,6 +26,10 @@ public class HomeActivity extends Activity {
 
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { open(SettingsActivity.class); }
+        });
+
+        findViewById(R.id.btnPhoto).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { pickPhoto(); }
         });
 
         findViewById(R.id.tabClasses).setOnClickListener(new View.OnClickListener() {
@@ -66,6 +72,49 @@ public class HomeActivity extends Activity {
         });
     }
 
+    /** اختيار صورة من الجهاز — الصورة اختيارية، والدايرة نفسها هي الزرار */
+    private void pickPhoto() {
+        try {
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(Intent.createChooser(i, "اختار صورة"), RC_PHOTO);
+        } catch (Exception e) {
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_PICK,
+                        android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI), RC_PHOTO);
+            } catch (Exception e2) {
+                Ui.toast(this, "مش قادر أفتح صور الجهاز");
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == RC_PHOTO && res == RESULT_OK && data != null && data.getData() != null) {
+            boolean ok = Photo.save(this, data.getData());
+            if (ok) { showPhoto(); Ui.toast(this, "اتحفظت"); }
+            else Ui.toast(this, "مش قادر أقرا الصورة دي، جرّب صورة تانية");
+        }
+    }
+
+    private void showPhoto() {
+        try {
+            android.widget.ImageView av = (android.widget.ImageView) findViewById(R.id.avatar);
+            int px = (int) (44 * getResources().getDisplayMetrics().density);
+            Bitmap b = Photo.loadCircle(this, px * 2);
+            if (b != null) {
+                av.setPadding(0, 0, 0, 0);
+                av.setImageBitmap(b);
+            } else {
+                int pad = (int) (7 * getResources().getDisplayMetrics().density);
+                av.setPadding(pad, pad, pad, pad);
+                av.setImageResource(R.drawable.ic_avatar);
+            }
+        } catch (Exception e) { }
+    }
+
     private void click(int id, final Class<?> target) {
         findViewById(id).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -104,6 +153,7 @@ public class HomeActivity extends Activity {
         super.onResume();
         foreground = true;
         refresh();
+        showPhoto();
         AlarmScheduler.reschedule(this);
     }
 
