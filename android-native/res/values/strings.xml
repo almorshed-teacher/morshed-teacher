@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">مرشد المعلم</string>
+  <string name="launcher_name">مرشد المعلم (أصلية)</string>
+  <string name="app_tagline">معلم اللغة العربية</string>
+  <string name="settings_title">الإعدادات</string>
+  <string name="ok">تم</string>
+  <string name="greeting_morning">صباح الخير</string>
+  <string name="greeting_evening">مساء الخير</string>
+  <string name="my_classes">فصولك</string>
+  <string name="my_schedule">جدولك</string>
+  <string name="t_dist">توزيعة المنهج</string>
+  <string name="t_books">كتب الوزارة</string>
+  <string name="t_prep">التحضير</string>
+  <string name="t_perf">الأداءات اليومية</string>
+  <string name="t_assess">التقييم الأسبوعي</string>
+  <string name="t_rasd">سجلات الرصد</string>
+  <string name="soon">الشاشة دي هتتفتح في المرحلة الجاية</string>
+  <string name="banner_title">الرنة مش هتشتغل غير لما تفعّل الأذونات</string>
+  <string name="banner_btn">فعّل الأذونات</string>
+  <string name="s_name">الاسم</string>
+  <string name="s_name_hint">اكتب اسمك زي ما تحب يظهر</string>
+  <string name="s_save">حفظ</string>
+  <string name="s_saved">اتحفظ</string>
+  <string name="s_ring">نغمة الرنة</string>
+  <string name="s_ring_change">تغيير</string>
+  <string name="s_ring_test">جرّب الرنة الآن (١٠ ثواني)</string>
+  <string name="s_ring_test_done">الرنة هتشتغل بعد ١٠ ثواني - سيب التطبيق أو اقفله عشان تشوف إنها بتشتغل</string>
+  <string name="s_perms">الأذونات</string>
+  <string name="s_perm_notif">التنبيهات</string>
+  <string name="s_perm_exact">المنبه الدقيق</string>
+  <string name="s_perm_overlay">الظهور فوق التطبيقات</string>
+  <string name="s_perm_battery">البطارية (من غير توفير طاقة)</string>
+  <string name="s_perm_auto">تشغيل تلقائي (شاومي / أوبو / هواوي)</string>
+  <string name="on">مفعّل</string>
+  <string name="off">مقفول - دوس عليه</string>
+  <string name="alarm_title">مرشد المعلم</string>
+  <string name="back">رجوع</string>
+  <string name="version">الإصدار ١٫٠ - مرحلة أولى</string>
+</resources>
