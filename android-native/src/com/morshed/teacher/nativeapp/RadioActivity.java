@@ -25,6 +25,18 @@ public class RadioActivity extends BaseActivity {
             }
         });
         LinearLayout box = (LinearLayout) findViewById(R.id.listBox);
-        Rows.add(this, box, R.drawable.ic_mic, "لسه فاضية", "هنضيف الإذاعة أول ما نجهزها", false);
+        View card = getLayoutInflater().inflate(R.layout.row_empty_state, box, false);
+        ((TextView) card.findViewById(R.id.emptyTitle)).setText("لسه فاضية");
+        ((TextView) card.findViewById(R.id.emptyMsg)).setText("هنضيف محتواها مع بعض");
+        box.addView(card);
+        Ui.fonts(card, this);
+        TextView foot = new TextView(this);
+        foot.setText("مرشد المعلم");
+        foot.setTextSize(10.5f);
+        foot.setTextColor(0xFF9AB6B3);
+        foot.setGravity(android.view.Gravity.CENTER);
+        foot.setPadding(0, (int) (14 * getResources().getDisplayMetrics().density), 0, 0);
+        box.addView(foot);
+        Ui.fonts(foot, this);
     }
 }

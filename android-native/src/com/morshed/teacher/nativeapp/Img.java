@@ -116,4 +116,20 @@ public class Img {
             try { if (c != null) c.disconnect(); } catch (Exception e) { }
         }
     }
+
+    /** يحمّل الصورة من داخل التطبيق الأول، ولو مش موجودة يجيبها من السيرفر */
+    public static void loadBundled(final ImageView v, final String fileName, final String url) {
+        try {
+            java.io.InputStream in = v.getContext().getAssets().open("screens/" + fileName);
+            final Bitmap bm = BitmapFactory.decodeStream(in);
+            in.close();
+            if (bm != null) {
+                v.post(new Runnable() {
+                    public void run() { v.setImageBitmap(bm); }
+                });
+                return;
+            }
+        } catch (Exception e) { }
+        load(v, url);
+    }
 }

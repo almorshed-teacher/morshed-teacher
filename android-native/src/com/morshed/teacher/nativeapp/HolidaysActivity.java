@@ -46,8 +46,12 @@ public class HolidaysActivity extends BaseActivity {
 
         LinearLayout box = (LinearLayout) findViewById(R.id.listBox);
         for (String[] h : HOL) {
-            String meta = h[2].length() > 0 ? h[1] + "  ·  " + h[2] : h[1];
-            Rows.add(this, box, R.drawable.ic_cal, h[0], meta, false);
+            View row = getLayoutInflater().inflate(R.layout.row_holiday, box, false);
+            ((TextView) row.findViewById(R.id.rowName)).setText(h[0]);
+            ((TextView) row.findViewById(R.id.rowMeta)).setText(h[1]);
+            if (h[2].length() > 0) row.findViewById(R.id.rowPill).setVisibility(View.VISIBLE);
+            box.addView(row);
+            Ui.fonts(row, this);
         }
     }
 }

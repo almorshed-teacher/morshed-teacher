@@ -5,7 +5,9 @@
     android:background="@color/bg"
     android:orientation="vertical">
 
-  <include layout="@layout/part_header_sub" />
+  <include
+      android:id="@+id/headerBox"
+      layout="@layout/part_header_sub" />
 
   <FrameLayout
       android:layout_width="match_parent"

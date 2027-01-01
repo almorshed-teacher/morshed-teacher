@@ -82,7 +82,7 @@ public class AssessActivity extends BaseActivity {
                 }
             });
             box.addView(iv);
-            Img.load(iv, url);
+            Img.loadBundled(iv, list[i], url);
         }
     }
 }

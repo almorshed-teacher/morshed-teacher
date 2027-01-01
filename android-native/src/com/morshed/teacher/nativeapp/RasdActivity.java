@@ -28,6 +28,7 @@ public class RasdActivity extends BaseActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_rasd);
+        findViewById(R.id.headerBox).setVisibility(View.GONE);
         Ui.fonts(findViewById(android.R.id.content), this);
 
         ((TextView) findViewById(R.id.pageTitle)).setText(R.string.rasd_title);
