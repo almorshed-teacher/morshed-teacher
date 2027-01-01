@@ -10,7 +10,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 /** الشاشة الرئيسية — مطابقة لتصميم ١٢٩٩ */
-public class HomeActivity extends Activity {
+public class HomeActivity extends BaseActivity {
     public static boolean foreground = false;
     private static final String APP_LINK = "https://morshed-teacher.surge.sh";
     private static final String FACEBOOK = "https://www.facebook.com/share/19oBGCj5E9/";
@@ -23,7 +23,8 @@ public class HomeActivity extends Activity {
         setContentView(R.layout.activity_home);
         Ui.fonts(findViewById(android.R.id.content), this);
 
-        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDate(this));
+        ((TextView) findViewById(R.id.dateWeek)).setText(Ui.todayWeek(this));
+        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDateOnly(this));
 
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { open(SettingsActivity.class); }
@@ -34,7 +35,10 @@ public class HomeActivity extends Activity {
         });
 
         findViewById(R.id.panelAction).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { open(PickActivity.class); }
+            public void onClick(View v) {
+                Prefs.setEditClass(HomeActivity.this, -1);
+                open(PickActivity.class);
+            }
         });
         findViewById(R.id.tabClasses).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { selectTab(true); showPanel(true); }
@@ -148,8 +152,8 @@ public class HomeActivity extends Activity {
         if (classes) {
             String raw = Prefs.classesRaw(this);
             if (raw.length() == 0) {
-                t.setText("اختر فصولك");
-                m.setText("لسه مختارش فصولك");
+                t.setText(getString(R.string.pick_classes));
+                m.setText(getString(R.string.no_classes_yet));
             } else {
                 StringBuilder sb = new StringBuilder();
                 String[] lines = raw.split("\n");
@@ -159,21 +163,23 @@ public class HomeActivity extends Activity {
                     try {
                         int st = Integer.parseInt(f[0]), sub = Integer.parseInt(f[1]), gr = Integer.parseInt(f[2]);
                         if (sb.length() > 0) sb.append("\n");
-                        sb.append(Ui.SUBJECTS[Math.max(0, Math.min(Ui.SUBJECTS.length - 1, sub))])
-                          .append(" — الصف ").append(Ui.gradeNameFor(gr))
-                          .append(st == 2 ? " الإعدادي" : " الابتدائي");
+                        sb.append(Lang.t(this, Ui.SUBJECTS[Math.max(0, Math.min(Ui.SUBJECTS.length - 1, sub))]))
+                          .append(Lang.on(this) ? " — Grade " : " — الصف ")
+                          .append(Ui.gradeNameFor(this, gr))
+                          .append(Lang.on(this) ? (st == 2 ? " Preparatory" : " Primary")
+                                  : (st == 2 ? " الإعدادي" : " الابتدائي"));
                     } catch (Exception e) { }
                 }
-                t.setText("فصولك");
-                m.setText(sb.length() > 0 ? sb.toString() : "لسه مختارش فصولك");
+                t.setText(R.string.tab_classes);
+                m.setText(sb.length() > 0 ? sb.toString() : getString(R.string.no_classes_yet));
             }
         } else {
-            t.setText("جدولك");
+            t.setText(R.string.tab_schedule);
             m.setText(ScheduleActivity.todayText(this));
         }
         p.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                open(classes ? PickActivity.class : ScheduleActivity.class);
+                open(classes ? ClassesActivity.class : ScheduleActivity.class);
             }
         });
     }
@@ -248,7 +254,6 @@ public class HomeActivity extends Activity {
     private void selectTab(boolean classes) {
         findViewById(R.id.underlineClasses).setVisibility(classes ? View.VISIBLE : View.INVISIBLE);
         findViewById(R.id.underlineSchedule).setVisibility(classes ? View.INVISIBLE : View.VISIBLE);
-        Ui.toast(this, getString(R.string.soon));
     }
 
     private void refresh() {
@@ -257,7 +262,9 @@ public class HomeActivity extends Activity {
         ((TextView) findViewById(R.id.userName)).setText(
                 name.length() == 0 ? getString(R.string.teacher_prefix).trim()
                         : getString(R.string.teacher_prefix) + name);
-        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDate(this));
+        ((TextView) findViewById(R.id.dateWeek)).setText(Ui.todayWeek(this));
+        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDateOnly(this));
+        refreshLang();
     }
 
     @Override

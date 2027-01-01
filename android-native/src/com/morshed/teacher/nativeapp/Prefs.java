@@ -66,6 +66,59 @@ public class Prefs {
         p(c).edit().putString(KEY_CLASSES, next).apply();
     }
 
+    /** عدد أيام العمل: ٥ (الأحد ← الخميس) أو ٦ (السبت ← الخميس) — زي ١٢٩٩ */
+    public static final String KEY_WORKDAYS = "work_days";
+    public static final String KEY_EDIT_CLASS = "edit_class";
+
+    public static int workDays(Context c) {
+        return p(c).getInt(KEY_WORKDAYS, 5) == 6 ? 6 : 5;
+    }
+
+    public static void setWorkDays(Context c, int n) {
+        p(c).edit().putInt(KEY_WORKDAYS, n == 6 ? 6 : 5).apply();
+    }
+
+    /** فصول المعلم كسطور مش فاضية */
+    public static java.util.List<String> classLines(Context c) {
+        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+        String[] parts = classesRaw(c).split("\n");
+        for (String x : parts) if (x != null && x.trim().length() > 0) out.add(x.trim());
+        return out;
+    }
+
+    public static void saveClasses(Context c, java.util.List<String> list) {
+        StringBuilder sb = new StringBuilder();
+        for (String x : list) {
+            if (x == null || x.trim().length() == 0) continue;
+            if (sb.length() > 0) sb.append("\n");
+            sb.append(x.trim());
+        }
+        p(c).edit().putString(KEY_CLASSES, sb.toString()).apply();
+    }
+
+    public static void removeClass(Context c, int index) {
+        java.util.List<String> l = classLines(c);
+        if (index < 0 || index >= l.size()) return;
+        l.remove(index);
+        saveClasses(c, l);
+    }
+
+    public static void replaceClass(Context c, int index, int stage, int sub, int grade) {
+        java.util.List<String> l = classLines(c);
+        if (index < 0 || index >= l.size()) { addClass(c, stage, sub, grade); return; }
+        l.set(index, stage + "|" + sub + "|" + grade);
+        saveClasses(c, l);
+    }
+
+    /** فهرس الفصل اللي بيتعدل دلوقتي، أو -١ */
+    public static int editClass(Context c) {
+        return p(c).getInt(KEY_EDIT_CLASS, -1);
+    }
+
+    public static void setEditClass(Context c, int index) {
+        p(c).edit().putInt(KEY_EDIT_CLASS, index).apply();
+    }
+
     public static String name(Context c) {
         String s = p(c).getString(KEY_NAME, "");
         return s == null ? "" : s.trim();

@@ -11,7 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** طلب الملزمة — نفس بيانات ١٢٩٩، والطلب بيتبعت على واتساب */
-public class RequestActivity extends Activity {
+public class RequestActivity extends BaseActivity {
     /** نفس رقم واتساب التطبيق (الرقم اللي في شاشة الطلب وفي «راسلنا») */
     private static final String WA = "201212100188";
     private static final String PHONE1 = "01153678291";
@@ -34,14 +34,31 @@ public class RequestActivity extends Activity {
         });
 
         LinearLayout info = (LinearLayout) findViewById(R.id.reqInfo);
-        infoRow(info, "المادة", Ui.subjectName(this));
-        infoRow(info, "الصف", "الصف " + Ui.gradeName(this) + " " + Ui.stageName(this));
-        infoRow(info, "الترم", "الترم " + Ui.termName(this));
+        infoRow(info, getString(R.string.label_subject), Ui.subjectName(this));
+        infoRow(info, getString(R.string.label_grade), (Lang.on(this) ? "Grade " : "الصف ") + Ui.gradeName(this) + " " + Ui.stageName(this));
+        infoRow(info, getString(R.string.label_term), (Lang.on(this) ? "Term " : "الترم ") + Ui.termName(this));
 
         LinearLayout ch = (LinearLayout) findViewById(R.id.reqChannels);
-        View wa = Rows.add(this, ch, R.drawable.ic_nav_chat, "واتساب", "ابعت الطلب على واتساب", true);
+        View wa = Rows.add(this, ch, R.drawable.ic_nav_chat, getString(R.string.ch_wa),
+                getString(R.string.req_send), true);
+        tint(wa, 0xFF25D366);
         wa.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { sendWhatsapp(); }
+        });
+
+        // زي ١٢٩٩ بالظبط: القنوات دي بتقول «هيتم الربط» — مفيش لينك مخترع
+        View tg = Rows.add(this, ch, R.drawable.ic_telegram, getString(R.string.ch_tg),
+                getString(R.string.tg_will_link), true);
+        tint(tg, 0xFF229ED9);
+        tg.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(RequestActivity.this, getString(R.string.tg_will_link)); }
+        });
+
+        View ms = Rows.add(this, ch, R.drawable.ic_messenger, getString(R.string.ch_ms),
+                getString(R.string.ms_will_link), true);
+        tint(ms, 0xFF0084FF);
+        ms.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(RequestActivity.this, getString(R.string.ms_will_link)); }
         });
 
         LinearLayout ph = (LinearLayout) findViewById(R.id.reqPhones);
@@ -51,6 +68,12 @@ public class RequestActivity extends Activity {
         findViewById(R.id.reqSend).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { sendWhatsapp(); }
         });
+    }
+
+    private void tint(View row, int color) {
+        try {
+            ((android.widget.ImageView) row.findViewById(R.id.rowIcon)).setColorFilter(color);
+        } catch (Exception e) { }
     }
 
     private void infoRow(LinearLayout box, String k, String v) {
@@ -76,11 +99,16 @@ public class RequestActivity extends Activity {
         try {
             name = ((EditText) findViewById(R.id.reqName)).getText().toString().trim();
         } catch (Exception e) { }
-        String msg = "طلب ملزمة المرشد\n"
-                + "الاسم: " + (name.length() > 0 ? name : "—") + "\n"
-                + "المادة: " + Ui.subjectName(this) + "\n"
-                + "الصف: " + Ui.gradeName(this) + " " + Ui.stageName(this) + "\n"
-                + "الترم: " + Ui.termName(this);
+        String msg = Lang.on(this)
+                ? "Morshed booklet request\nName: " + (name.length() > 0 ? name : "—")
+                  + "\nSubject: " + Ui.subjectName(this)
+                  + "\nGrade: " + Ui.gradeName(this) + " " + Ui.stageName(this)
+                  + "\nTerm: " + Ui.termName(this)
+                : "طلب ملزمة المرشد\n"
+                  + "الاسم: " + (name.length() > 0 ? name : "—") + "\n"
+                  + "المادة: " + Ui.subjectName(this) + "\n"
+                  + "الصف: " + Ui.gradeName(this) + " " + Ui.stageName(this) + "\n"
+                  + "الترم: " + Ui.termName(this);
         try {
             Intent i = new Intent(Intent.ACTION_VIEW,
                     Uri.parse("https://wa.me/" + WA + "?text=" + Uri.encode(msg)));

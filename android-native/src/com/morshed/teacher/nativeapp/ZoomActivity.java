@@ -11,7 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 /** تكبير صورة: زوم بالإصبع وسحب، والضغطة الخفيفة بترجع */
-public class ZoomActivity extends Activity {
+public class ZoomActivity extends BaseActivity {
     public static final String EXTRA_URL = "url";
 
     private float scale = 1f;

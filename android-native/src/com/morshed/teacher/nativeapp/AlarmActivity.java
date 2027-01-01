@@ -16,7 +16,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 
-public class AlarmActivity extends Activity {
+public class AlarmActivity extends BaseActivity {
     private MediaPlayer mp;
     private Vibrator vib;
     private final Handler h = new Handler();

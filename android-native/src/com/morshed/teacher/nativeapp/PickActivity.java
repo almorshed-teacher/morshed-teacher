@@ -7,7 +7,7 @@ import android.view.View;
 import android.widget.TextView;
 
 /** اختيار المرحلة — زي ١٢٩٩ */
-public class PickActivity extends Activity {
+public class PickActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -23,6 +23,7 @@ public class PickActivity extends Activity {
                 startActivity(new Intent(PickActivity.this, SettingsActivity.class));
             }
         });
+        Prefs.setEditClass(this, -1);
         findViewById(R.id.stagePrimary).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { go(1); }
         });

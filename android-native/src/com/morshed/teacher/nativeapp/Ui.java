@@ -9,26 +9,45 @@ import android.widget.Toast;
 
 import java.util.Calendar;
 
-/** خط التطبيق، الأرقام العربية، التاريخ والتحية */
+/** خط التطبيق، الأرقام العربية، التاريخ والتحية، وأسماء المواد والصفوف حسب اللغة */
 public class Ui {
-    private static Typeface reg;
-    private static Typeface bold;
+    private static Typeface light, reg, bold;
     private static final String TAG_SCALED = "mr_fs";
 
-    public static Typeface typeface(Context c, boolean b) {
+    /** أوزان ١٢٩٩ الحقيقية: ٣٠٠ (Light) · ٥٠٠ (Medium) · ٧٠٠ (Bold) */
+    public static final int W_LIGHT = 300;
+    public static final int W_MED = 500;
+    public static final int W_BOLD = 700;
+
+    public static Typeface typeface(Context c, int weight) {
         try {
-            if (b) {
+            if (weight >= 600) {
                 if (bold == null) bold = Typeface.createFromAsset(c.getAssets(), "fonts/tajawal_700.ttf");
                 return bold;
+            }
+            if (weight <= 400) {
+                if (light == null) light = Typeface.createFromAsset(c.getAssets(), "fonts/tajawal_300.ttf");
+                return light;
             }
             if (reg == null) reg = Typeface.createFromAsset(c.getAssets(), "fonts/tajawal_500.ttf");
             return reg;
         } catch (Exception e) {
-            return b ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+            return weight >= 600 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
         }
     }
 
-    /** يمرّ على كل النصوص في الشاشة: خط التطبيق + حجم الخط المختار من الإعدادات */
+    public static Typeface typeface(Context c, boolean b) {
+        return typeface(c, b ? W_BOLD : W_MED);
+    }
+
+    /** وزن خط لعنصر معيّن (٦٠٠ و٨٠٠ بيرجعوا ٧٠٠ زي ١٢٩٩ بالظبط) */
+    public static void weight(TextView t, int w) {
+        if (t == null) return;
+        t.setTag(R.id.mr_weight, Integer.valueOf(w));
+        t.setTypeface(typeface(t.getContext(), w));
+    }
+
+    /** يمرّ على كل النصوص في الشاشة: خط التطبيق + وزنه + حجم الخط المختار */
     public static void fonts(View v, Context c) {
         float scale = Prefs.fontScale(c);
         apply(v, c, scale);
@@ -37,9 +56,14 @@ public class Ui {
     private static void apply(View v, Context c, float scale) {
         if (v instanceof TextView) {
             TextView t = (TextView) v;
-            Typeface tf = t.getTypeface();
-            boolean b = tf != null && tf.isBold();
-            t.setTypeface(typeface(c, b));
+            Object w = t.getTag(R.id.mr_weight);
+            int weight;
+            if (w instanceof Integer) weight = ((Integer) w).intValue();
+            else {
+                Typeface tf = t.getTypeface();
+                weight = (tf != null && tf.isBold()) ? W_BOLD : W_MED;
+            }
+            t.setTypeface(typeface(c, weight));
             if (scale != 1f && !TAG_SCALED.equals(t.getTag())) {
                 t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * scale);
                 t.setTag(TAG_SCALED);
@@ -49,6 +73,12 @@ public class Ui {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) apply(g.getChildAt(i), c, scale);
         }
+    }
+
+    /** أرقام عربية-هندية في العربي، وأرقام إنجليزية في الإنجليزي */
+    public static String num(Context c, String s) {
+        if (Lang.on(c)) return s;
+        return ar(s);
     }
 
     public static String ar(String s) {
@@ -61,8 +91,8 @@ public class Ui {
         return sb.toString();
     }
 
-    public static String pct(float scale) {
-        return ar(String.valueOf(Math.round(scale * 100))) + "٪";
+    public static String pct(Context c, float scale) {
+        return num(c, String.valueOf(Math.round(scale * 100))) + "٪";
     }
 
     public static String greeting(Context c) {
@@ -70,7 +100,7 @@ public class Ui {
         return h >= 0 && h < 12 ? c.getString(R.string.greeting_morning) : c.getString(R.string.greeting_evening);
     }
 
-    /** الجمعة ١ يناير ٢٠٢٧ */
+    /** الجمعة ١ يناير ٢٠٢٧ — Friday 1 January 2027 */
     public static String todayDate(Context c) {
         Calendar cal = Calendar.getInstance();
         String[] days = { "الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت" };
@@ -80,11 +110,36 @@ public class Ui {
         if (dow < 0 || dow > 6) dow = 0;
         int m = cal.get(Calendar.MONTH);
         if (m < 0 || m > 11) m = 0;
-        return days[dow] + " " + ar("" + cal.get(Calendar.DAY_OF_MONTH)) + " "
-                + months[m] + " " + ar("" + cal.get(Calendar.YEAR));
+        String d = String.valueOf(cal.get(Calendar.DAY_OF_MONTH));
+        String y = String.valueOf(cal.get(Calendar.YEAR));
+        if (Lang.on(c)) {
+            return Lang.tr(days[dow]) + " " + d + " " + Lang.tr(months[m]) + " " + y;
+        }
+        return days[dow] + " " + ar(d) + " " + months[m] + " " + ar(y);
     }
 
-    /** اللغة العربية · الصف الرابع الابتدائي · الترم الأول */
+    /** يوم الأسبوع لوحده — «الجمعة» */
+    public static String todayWeek(Context c) {
+        Calendar cal = Calendar.getInstance();
+        String[] days = { "الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت" };
+        int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
+        if (dow < 0 || dow > 6) dow = 0;
+        return Lang.t(c, days[dow]);
+    }
+
+    /** التاريخ لوحده — «١ يناير ٢٠٢٧» */
+    public static String todayDateOnly(Context c) {
+        Calendar cal = Calendar.getInstance();
+        String[] months = { "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر" };
+        int m = cal.get(Calendar.MONTH);
+        if (m < 0 || m > 11) m = 0;
+        String d = String.valueOf(cal.get(Calendar.DAY_OF_MONTH));
+        String y = String.valueOf(cal.get(Calendar.YEAR));
+        if (Lang.on(c)) return d + " " + Lang.tr(months[m]) + " " + y;
+        return ar(d) + " " + months[m] + " " + ar(y);
+    }
+
     public static final String[] SUBJECTS = {
             "اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "الدراسات الاجتماعية", "العلوم",
             "التربية الدينية الإسلامية", "التربية الفنية", "تكنولوجيا الاتصال والمعلومات", "مجالات",
@@ -94,37 +149,40 @@ public class Ui {
 
     public static String subjectName(Context c) {
         int s = Prefs.subject(c);
-        return s >= 0 && s < SUBJECTS.length ? SUBJECTS[s] : SUBJECTS[0];
+        return Lang.t(c, s >= 0 && s < SUBJECTS.length ? SUBJECTS[s] : SUBJECTS[0]);
     }
 
     public static String stageName(Context c) {
-        return Prefs.stage(c) == 2 ? "الإعدادية" : "الابتدائية";
+        return Lang.t(c, Prefs.stage(c) == 2 ? "الإعدادية" : "الابتدائية");
     }
 
     public static String gradeName(Context c) {
-        int g = Prefs.grade(c);
-        return g >= 1 && g <= 6 ? GRADES[g] : GRADES[4];
+        return gradeNameFor(c, Prefs.grade(c));
     }
 
-    public static String gradeNameFor(int g) {
-        return g >= 1 && g <= 6 ? GRADES[g] : GRADES[4];
+    public static String gradeNameFor(Context c, int g) {
+        return Lang.t(c, g >= 1 && g <= 6 ? GRADES[g] : GRADES[4]);
     }
 
     public static String gradeNum(Context c) {
         int g = Prefs.grade(c);
-        return g >= 1 && g <= 6 ? ARNUM[g] : ARNUM[4];
+        return num(c, g >= 1 && g <= 6 ? ARNUM[g] : ARNUM[4]);
     }
 
     public static String termName(Context c) {
-        return Prefs.term(c) == 2 ? "الثاني" : "الأول";
+        return Lang.t(c, Prefs.term(c) == 2 ? "الثاني" : "الأول");
     }
 
     /** «اللغة العربية · الصف الرابع الابتدائي · الترم الأول» */
     public static String subLine(Context c) {
+        if (Lang.on(c)) {
+            return subjectName(c) + " · Grade " + gradeName(c) + " " + stageName(c) + " · Term " + termName(c);
+        }
         return subjectName(c) + " · الصف " + gradeName(c) + " " + stageName(c) + " · الترم " + termName(c);
     }
 
     public static void toast(Context c, String s) {
-        try { Toast.makeText(c, s, Toast.LENGTH_SHORT).show(); } catch (Exception e) { }
+        try { Toast.makeText(c, Lang.on(c) ? Lang.digits(Lang.tr(s)) : s, Toast.LENGTH_SHORT).show(); }
+        catch (Exception e) { }
     }
 }

@@ -26,11 +26,11 @@
       android:id="@+id/splashName"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:layout_marginTop="22dp"
+      android:layout_marginTop="40dp"
       android:text="@string/app_name"
       android:textColor="@color/white"
-      android:textSize="27sp"
-      android:textStyle="bold" />
+      android:textSize="40sp"
+      android:textStyle="normal" />
 
   <TextView
       android:id="@+id/splashTag"

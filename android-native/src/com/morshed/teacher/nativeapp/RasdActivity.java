@@ -16,7 +16,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /** سجلات الرصد — أداة الرصد بتفتح جوّه التطبيق، ومعاها حالة «مفيش نت» واضحة */
-public class RasdActivity extends Activity {
+public class RasdActivity extends BaseActivity {
     private static final String URL = "https://morshed-rasd.surge.sh/rasd.html";
 
     private WebView web;

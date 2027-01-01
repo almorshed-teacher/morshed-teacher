@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** الأداءات اليومية */
-public class PerfActivity extends Activity {
+public class PerfActivity extends BaseActivity {
     private static final String[] PLAIN = { "perf-w1-p1.jpg", "perf-w1-p2.jpg", "perf-w1-p3.jpg" };
     private static final String[] SOLVED = { "perf-w1-solved-p1.jpg", "perf-w1-solved-p2.jpg", "perf-w1-solved-p3.jpg" };
     private boolean solved = false;

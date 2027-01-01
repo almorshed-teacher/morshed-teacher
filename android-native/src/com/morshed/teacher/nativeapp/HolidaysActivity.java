@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** الإجازات والعطلات الرسمية — نفس قايمة ١٢٩٩ للعام الدراسي ٢٠٢٦ / ٢٠٢٧ */
-public class HolidaysActivity extends Activity {
+public class HolidaysActivity extends BaseActivity {
     private static final String[][] HOL = {
             {"عيد الميلاد المجيد", "٧ يناير · الخميس", ""},
             {"ثورة ٢٥ يناير وعيد الشرطة", "٢٥ يناير · الاثنين", ""},

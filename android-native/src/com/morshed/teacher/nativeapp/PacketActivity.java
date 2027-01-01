@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** ملزمة المرشد — نفس بطاقة ١٢٩٩، والطلب بيتم على واتساب */
-public class PacketActivity extends Activity {
+public class PacketActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);

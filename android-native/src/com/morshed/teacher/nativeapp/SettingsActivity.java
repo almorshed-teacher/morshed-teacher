@@ -9,7 +9,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 /** ضبط — إعدادات التطبيق */
-public class SettingsActivity extends Activity {
+public class SettingsActivity extends BaseActivity {
     private static final int RC_NOTIF = 4102;
 
     @Override
@@ -30,8 +30,7 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.rowLang).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Prefs.setLangOn(SettingsActivity.this, !Prefs.langOn(SettingsActivity.this));
-                refresh();
-                Ui.toast(SettingsActivity.this, getString(R.string.soon));
+                recreate();
             }
         });
         findViewById(R.id.rowRead).setOnClickListener(new View.OnClickListener() {
@@ -98,7 +97,7 @@ public class SettingsActivity extends Activity {
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 Prefs.setFontStep(SettingsActivity.this, p);
-                ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(Prefs.fontScale(SettingsActivity.this)));
+                ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(SettingsActivity.this, Prefs.fontScale(SettingsActivity.this)));
             }
             public void onStartTrackingTouch(SeekBar s) { }
             public void onStopTrackingTouch(SeekBar s) { }
@@ -171,7 +170,7 @@ public class SettingsActivity extends Activity {
         mark(R.id.swRead, Prefs.readMode(this));
         mark(R.id.swSounds, Prefs.soundsMuted(this));
         mark(R.id.swNotif, Perms.notifGranted(this));
-        ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(Prefs.fontScale(this)));
+        ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(this, Prefs.fontScale(this)));
     }
 
     @Override

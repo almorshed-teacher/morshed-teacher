@@ -8,7 +8,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 /** الحساب والمزامنة — نفس حساب الموقع (إيميل + باسورد)، والتطبيق شغال عادي من غير حساب */
-public class LoginActivity extends Activity {
+public class LoginActivity extends BaseActivity {
     private EditText email, pass;
     private TextView status, btnSignIn, btnSignUp, btnSync, btnSignOut;
 

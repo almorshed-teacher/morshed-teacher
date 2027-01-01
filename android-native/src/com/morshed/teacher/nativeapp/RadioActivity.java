@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** الإذاعة المدرسية — قسم اللغة العربية (المحتوى لسه زي ١٢٩٩: فاضي) */
-public class RadioActivity extends Activity {
+public class RadioActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);

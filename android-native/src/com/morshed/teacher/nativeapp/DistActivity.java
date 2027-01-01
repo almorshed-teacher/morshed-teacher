@@ -7,7 +7,7 @@ import android.view.View;
 import android.widget.TextView;
 
 /** توزيعة المنهج */
-public class DistActivity extends Activity {
+public class DistActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);

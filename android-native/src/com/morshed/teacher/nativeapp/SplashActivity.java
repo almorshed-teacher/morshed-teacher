@@ -7,7 +7,7 @@ import android.os.Handler;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
-public class SplashActivity extends Activity {
+public class SplashActivity extends BaseActivity {
     private final Handler h = new Handler();
     private final Runnable go = new Runnable() {
         public void run() {

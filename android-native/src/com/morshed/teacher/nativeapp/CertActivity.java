@@ -16,7 +16,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /** شهادة التقدير — نفس صفحة ١٢٩٩ (shahada.html) جوّه التطبيق، محتاجة نت */
-public class CertActivity extends Activity {
+public class CertActivity extends BaseActivity {
     private static final String URL = "https://morshed-teacher.surge.sh/shahada.html?embed=1";
 
     private WebView web;

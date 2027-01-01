@@ -22,7 +22,7 @@
   <string name="t_rasd">سجلات الرصد</string>
   <string name="t_all">الكل</string>
   <string name="share_app">شارك التطبيق</string>
-  <string name="version_label">نسخة ١٫٠</string>
+  <string name="version_label">نسخة ١٥</string>
 
   <string name="nav_home">الرئيسية</string>
   <string name="nav_visit">زورنا</string>
@@ -136,4 +136,33 @@ https://morshed-teacher.surge.sh</string>
   <string name="login_phone">رقم الموبايل</string>
   <string name="login_phone_hint">01xxxxxxxxx</string>
   <string name="schedule_title">جدولك</string>
+  <string name="work_days">أيام العمل</string>
+  <string name="work_days_5">٥ أيام — الأحد للخميس</string>
+  <string name="work_days_6">٦ أيام — السبت للخميس</string>
+  <string name="empty_period">فاضي</string>
+  <string name="clear_period">مسح الحصة</string>
+  <string name="no_lessons_today">مفيش حصص النهاردة</string>
+  <string name="classes_title">فصولك</string>
+  <string name="add_class">ضيف فصل</string>
+  <string name="edit">تعديل</string>
+  <string name="delete">حذف</string>
+  <string name="select_class">اختيار الفصل</string>
+  <string name="no_classes">مفيش فصول محفوظة</string>
+  <string name="add_first">ضيف فصولك الأول</string>
+  <string name="class_selected">اتختار الفصل</string>
+  <string name="class_deleted">اتحذف الفصل</string>
+  <string name="edit_class">تعديل الفصل</string>
+  <string name="tg_will_link">هيتم ربط «تليجرام» في النسخة النهائية</string>
+  <string name="ms_will_link">هيتم ربط «ماسنجر» في النسخة النهائية</string>
+  <string name="label_subject">المادة</string>
+  <string name="label_grade">الصف</string>
+  <string name="label_term">الترم</string>
+  <string name="label_name">الاسم</string>
+  <string name="delete_class_ask">هتحذف الفصل ده من فصولك؟</string>
+  <string name="cancel">إلغاء</string>
+  <string name="pick_classes">اختر فصولك</string>
+  <string name="no_classes_yet">لسه مختارش فصولك</string>
+  <string name="ch_wa">واتساب</string>
+  <string name="ch_tg">تليجرام</string>
+  <string name="ch_ms">ماسنجر</string>
 </resources>

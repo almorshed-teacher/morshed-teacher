@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** التقييم الأسبوعي */
-public class AssessActivity extends Activity {
+public class AssessActivity extends BaseActivity {
     private static final String[] PLAIN = { "assess-w1-p1.jpg", "assess-w1-p2.jpg" };
     private static final String[] SOLVED = { "solved-w1-p1.jpg", "solved-w1-p2.jpg" };
     private boolean solved = false;

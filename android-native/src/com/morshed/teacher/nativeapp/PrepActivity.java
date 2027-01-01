@@ -7,14 +7,15 @@ import android.view.View;
 import android.widget.TextView;
 
 /** التحضير اليومي — نفس تبويبات ١٢٩٩ (المحتوى بيتحمّل من السيرفر ولسه مش موصول) */
-public class PrepActivity extends Activity {
+public class PrepActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_prep);
         Ui.fonts(findViewById(android.R.id.content), this);
         ((TextView) findViewById(R.id.pageTitle)).setText(R.string.prep_tab_day);
-        ((TextView) findViewById(R.id.pageSub)).setVisibility(View.GONE);
+        View sub = findViewById(R.id.pageSub);
+        if (sub != null) sub.setVisibility(View.GONE);
         ((TextView) findViewById(R.id.weekLabel)).setText(R.string.week_one);
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {

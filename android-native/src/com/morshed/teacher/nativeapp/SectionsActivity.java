@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** «الكل» — أقسام المادة زي شاشة ١٢٩٩ */
-public class SectionsActivity extends Activity {
+public class SectionsActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);

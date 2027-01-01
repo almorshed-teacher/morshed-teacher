@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** اختيار المادة — زي ١٢٩٩ */
-public class SubjectsActivity extends Activity {
+public class SubjectsActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
