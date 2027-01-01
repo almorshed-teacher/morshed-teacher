@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+  <include layout="@layout/part_header_sub" />
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="24dp">
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="@string/req_name_label"
+          android:textColor="@color/ink"
+          android:textSize="13sp"
+          android:textStyle="bold" />
+
+      <EditText
+          android:id="@+id/reqName"
+          android:layout_width="match_parent"
+          android:layout_height="52dp"
+          android:layout_marginTop="8dp"
+          android:background="@drawable/bg_field"
+          android:hint="@string/req_name_hint"
+          android:inputType="textPersonName"
+          android:paddingStart="14dp"
+          android:paddingEnd="14dp"
+          android:textColor="@color/ink"
+          android:textColorHint="@color/inkMeta"
+          android:textSize="13sp" />
+
+      <LinearLayout
+          android:id="@+id/reqInfo"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="14dp"
+          android:background="@drawable/bg_card_mint"
+          android:orientation="vertical"
+          android:paddingStart="14dp"
+          android:paddingEnd="14dp"
+          android:paddingTop="6dp"
+          android:paddingBottom="6dp" />
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="18dp"
+          android:text="@string/req_channels"
+          android:textColor="@color/ink"
+          android:textSize="15sp"
+          android:textStyle="bold" />
+
+      <LinearLayout
+          android:id="@+id/reqChannels"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="10dp"
+          android:orientation="vertical" />
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="18dp"
+          android:text="@string/req_phones"
+          android:textColor="@color/ink"
+          android:textSize="15sp"
+          android:textStyle="bold" />
+
+      <LinearLayout
+          android:id="@+id/reqPhones"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="10dp"
+          android:orientation="vertical" />
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:gravity="center"
+          android:text="@string/req_hint"
+          android:textColor="@color/inkMeta"
+          android:textSize="11.5sp" />
+
+      <TextView
+          android:id="@+id/reqSend"
+          android:layout_width="match_parent"
+          android:layout_height="52dp"
+          android:layout_marginTop="16dp"
+          android:background="@drawable/bg_rbtn_on"
+          android:gravity="center"
+          android:text="@string/req_send"
+          android:textColor="#FFFFFF"
+          android:textSize="14sp"
+          android:textStyle="bold" />
+    </LinearLayout>
+  </ScrollView>
+</LinearLayout>

@@ -34,7 +34,7 @@ public class HomeActivity extends Activity {
         });
 
         findViewById(R.id.panelAction).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(HomeActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) { open(PickActivity.class); }
         });
         findViewById(R.id.tabClasses).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { selectTab(true); showPanel(true); }
@@ -146,8 +146,27 @@ public class HomeActivity extends Activity {
         panelIsClasses = classes;
         p.setVisibility(View.VISIBLE);
         if (classes) {
-            t.setText("اختر فصولك");
-            m.setText("لسه مختارش فصولك");
+            String raw = Prefs.classesRaw(this);
+            if (raw.length() == 0) {
+                t.setText("اختر فصولك");
+                m.setText("لسه مختارش فصولك");
+            } else {
+                StringBuilder sb = new StringBuilder();
+                String[] lines = raw.split("\n");
+                for (String ln : lines) {
+                    String[] f = ln.split("\\|");
+                    if (f.length < 3) continue;
+                    try {
+                        int st = Integer.parseInt(f[0]), sub = Integer.parseInt(f[1]), gr = Integer.parseInt(f[2]);
+                        if (sb.length() > 0) sb.append("\n");
+                        sb.append(Ui.SUBJECTS[Math.max(0, Math.min(Ui.SUBJECTS.length - 1, sub))])
+                          .append(" — الصف ").append(Ui.gradeNameFor(gr))
+                          .append(st == 2 ? " الإعدادي" : " الابتدائي");
+                    } catch (Exception e) { }
+                }
+                t.setText("فصولك");
+                m.setText(sb.length() > 0 ? sb.toString() : "لسه مختارش فصولك");
+            }
         } else {
             t.setText("جدولك");
             m.setText("مفيش جدول محفوظ لحد ما تضيفه");
@@ -171,7 +190,7 @@ public class HomeActivity extends Activity {
         sheetRow(dlg, list, R.drawable.ic_award, getString(R.string.cert_title), CertActivity.class);
         sheetRow(dlg, list, R.drawable.ic_mic, getString(R.string.radio_title), RadioActivity.class);
         sheetRow(dlg, list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
-        sheetRow(dlg, list, R.drawable.ic_book, getString(R.string.packet_title), null);
+        sheetRow(dlg, list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
         final android.widget.LinearLayout listRef = list;
         View share = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, listRef, false);
         ((android.widget.ImageView) share.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_share);

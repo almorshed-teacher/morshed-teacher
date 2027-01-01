@@ -46,6 +46,36 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
+            android:name="com.morshed.teacher.nativeapp.PickActivity"
+            android:exported="false"
+            android:label="@string/pick_stage_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.SubjectsActivity"
+            android:exported="false"
+            android:label="@string/pick_subject_sub"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.GradesActivity"
+            android:exported="false"
+            android:label="@string/pick_tap"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.PacketActivity"
+            android:exported="false"
+            android:label="@string/packet_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.RequestActivity"
+            android:exported="false"
+            android:label="@string/req_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
             android:name="com.morshed.teacher.nativeapp.HolidaysActivity"
             android:exported="false"
             android:label="@string/holidays_title"

@@ -85,8 +85,43 @@ public class Ui {
     }
 
     /** اللغة العربية · الصف الرابع الابتدائي · الترم الأول */
+    public static final String[] SUBJECTS = {
+            "اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "الدراسات الاجتماعية", "العلوم",
+            "التربية الدينية الإسلامية", "التربية الفنية", "تكنولوجيا الاتصال والمعلومات", "مجالات",
+            "التربية الموسيقية", "التربية البدنية والصحية", "أنشطة التوكاتسو"};
+    private static final String[] GRADES = {"", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"};
+    private static final String[] ARNUM = {"", "١", "٢", "٣", "٤", "٥", "٦"};
+
+    public static String subjectName(Context c) {
+        int s = Prefs.subject(c);
+        return s >= 0 && s < SUBJECTS.length ? SUBJECTS[s] : SUBJECTS[0];
+    }
+
+    public static String stageName(Context c) {
+        return Prefs.stage(c) == 2 ? "الإعدادية" : "الابتدائية";
+    }
+
+    public static String gradeName(Context c) {
+        int g = Prefs.grade(c);
+        return g >= 1 && g <= 6 ? GRADES[g] : GRADES[4];
+    }
+
+    public static String gradeNameFor(int g) {
+        return g >= 1 && g <= 6 ? GRADES[g] : GRADES[4];
+    }
+
+    public static String gradeNum(Context c) {
+        int g = Prefs.grade(c);
+        return g >= 1 && g <= 6 ? ARNUM[g] : ARNUM[4];
+    }
+
+    public static String termName(Context c) {
+        return Prefs.term(c) == 2 ? "الثاني" : "الأول";
+    }
+
+    /** «اللغة العربية · الصف الرابع الابتدائي · الترم الأول» */
     public static String subLine(Context c) {
-        return "اللغة العربية · الصف الرابع الابتدائي · الترم الأول";
+        return subjectName(c) + " · الصف " + gradeName(c) + " " + stageName(c) + " · الترم " + termName(c);
     }
 
     public static void toast(Context c, String s) {

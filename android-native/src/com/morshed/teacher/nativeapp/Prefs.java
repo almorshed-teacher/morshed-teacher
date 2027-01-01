@@ -17,6 +17,12 @@ public class Prefs {
     public static final String KEY_READ = "read_mode";
     public static final String KEY_LANG = "lang_on";
 
+    public static final String KEY_STAGE = "stage";
+    public static final String KEY_SUB = "subject";
+    public static final String KEY_GRADE = "grade";
+    public static final String KEY_TERM = "term";
+    public static final String KEY_CLASSES = "classes";
+
     public static SharedPreferences p(Context c) {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
@@ -27,6 +33,37 @@ public class Prefs {
 
     public static void setOnboarded(Context c) {
         p(c).edit().putBoolean(KEY_ONBOARDED, true).apply();
+    }
+
+    public static int stage(Context c) { return p(c).getInt(KEY_STAGE, 1); }
+
+    public static void setStage(Context c, int v) { p(c).edit().putInt(KEY_STAGE, v).apply(); }
+
+    public static int subject(Context c) { return p(c).getInt(KEY_SUB, 0); }
+
+    public static void setSubject(Context c, int v) { p(c).edit().putInt(KEY_SUB, v).apply(); }
+
+    public static int grade(Context c) { return p(c).getInt(KEY_GRADE, 4); }
+
+    public static void setGrade(Context c, int v) { p(c).edit().putInt(KEY_GRADE, v).apply(); }
+
+    public static int term(Context c) { return p(c).getInt(KEY_TERM, 1); }
+
+    public static void setTerm(Context c, int v) { p(c).edit().putInt(KEY_TERM, v).apply(); }
+
+    /** فصول المعلم: كل فصل «مرحلة|مادة|صف» في سطر */
+    public static String classesRaw(Context c) {
+        String s = p(c).getString(KEY_CLASSES, "");
+        return s == null ? "" : s;
+    }
+
+    public static void addClass(Context c, int stage, int sub, int grade) {
+        String line = stage + "|" + sub + "|" + grade;
+        String cur = classesRaw(c);
+        String[] parts = cur.split("\n");
+        for (String x : parts) if (x.trim().equals(line)) return;
+        String next = cur.length() == 0 ? line : cur + "\n" + line;
+        p(c).edit().putString(KEY_CLASSES, next).apply();
     }
 
     public static String name(Context c) {

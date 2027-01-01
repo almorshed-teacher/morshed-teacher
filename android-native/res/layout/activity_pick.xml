@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+  <include layout="@layout/part_header_sub" />
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="22dp">
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/stagePrimary"
+            android:layout_width="0dp"
+            android:layout_height="150dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card_mint"
+            android:gravity="center"
+            android:orientation="vertical">
+
+          <ImageView
+              android:layout_width="46dp"
+              android:layout_height="46dp"
+              android:src="@drawable/ic_book_green"
+              android:contentDescription="@null" />
+
+          <TextView
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="10dp"
+              android:text="@string/stage_primary"
+              android:textColor="@color/inkName"
+              android:textSize="15sp"
+              android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/stagePrep"
+            android:layout_width="0dp"
+            android:layout_height="150dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card_mint"
+            android:gravity="center"
+            android:orientation="vertical">
+
+          <ImageView
+              android:layout_width="46dp"
+              android:layout_height="46dp"
+              android:src="@drawable/ic_classes"
+              android:contentDescription="@null" />
+
+          <TextView
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="10dp"
+              android:text="@string/stage_prep"
+              android:textColor="@color/inkName"
+              android:textSize="15sp"
+              android:textStyle="bold" />
+        </LinearLayout>
+      </LinearLayout>
+
+      <TextView
+          android:id="@+id/inviteBtn"
+          android:layout_width="match_parent"
+          android:layout_height="52dp"
+          android:layout_marginTop="16dp"
+          android:background="@drawable/bg_rbtn_on"
+          android:gravity="center"
+          android:text="@string/invite_title"
+          android:textColor="#FFFFFF"
+          android:textSize="14sp"
+          android:textStyle="bold" />
+    </LinearLayout>
+  </ScrollView>
+</LinearLayout>
