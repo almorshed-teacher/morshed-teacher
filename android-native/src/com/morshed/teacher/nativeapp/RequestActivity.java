@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -39,25 +41,14 @@ public class RequestActivity extends BaseActivity {
         infoRow(info, getString(R.string.label_term), (Lang.on(this) ? "Term " : "الترم ") + Ui.termName(this));
 
         LinearLayout ch = (LinearLayout) findViewById(R.id.reqChannels);
-        View wa = Rows.add(this, ch, R.drawable.ic_nav_chat, getString(R.string.ch_wa),
-                getString(R.string.req_send), true);
-        tint(wa, 0xFF25D366);
-        wa.setOnClickListener(new View.OnClickListener() {
+        channelRow(ch, R.drawable.bg_sq_wa, R.drawable.ic_wa, getString(R.string.ch_wa), new View.OnClickListener() {
             public void onClick(View v) { sendWhatsapp(); }
         });
-
         // زي ١٢٩٩ بالظبط: القنوات دي بتقول «هيتم الربط» — مفيش لينك مخترع
-        View tg = Rows.add(this, ch, R.drawable.ic_telegram, getString(R.string.ch_tg),
-                getString(R.string.tg_will_link), true);
-        tint(tg, 0xFF229ED9);
-        tg.setOnClickListener(new View.OnClickListener() {
+        channelRow(ch, R.drawable.bg_sq_tg, R.drawable.ic_tg, getString(R.string.ch_tg), new View.OnClickListener() {
             public void onClick(View v) { Ui.toast(RequestActivity.this, getString(R.string.tg_will_link)); }
         });
-
-        View ms = Rows.add(this, ch, R.drawable.ic_messenger, getString(R.string.ch_ms),
-                getString(R.string.ms_will_link), true);
-        tint(ms, 0xFF0084FF);
-        ms.setOnClickListener(new View.OnClickListener() {
+        channelRow(ch, R.drawable.bg_sq_ms, R.drawable.ic_ms, getString(R.string.ch_ms), new View.OnClickListener() {
             public void onClick(View v) { Ui.toast(RequestActivity.this, getString(R.string.ms_will_link)); }
         });
 
@@ -68,6 +59,48 @@ public class RequestActivity extends BaseActivity {
         findViewById(R.id.reqSend).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { sendWhatsapp(); }
         });
+    }
+
+    /** صف قناة زي .ct في ١٢٩٩: مربع ٤٦ بلون القناة + الأيقونة البيضا + الاسم + سهم */
+    private void channelRow(LinearLayout box, int sqBg, int icon, String label, View.OnClickListener l) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_ct);
+        row.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.bottomMargin = (int) (12 * d);
+        row.setLayoutParams(rlp);
+
+        FrameLayout sq = new FrameLayout(this);
+        sq.setBackgroundResource(sqBg);
+        sq.setLayoutParams(new LinearLayout.LayoutParams((int) (46 * d), (int) (46 * d)));
+        ImageView ic = new ImageView(this);
+        ic.setImageResource(icon);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams((int) (26 * d), (int) (26 * d));
+        ilp.gravity = android.view.Gravity.CENTER;
+        sq.addView(ic, ilp);
+        row.addView(sq);
+
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setTextSize(15.5f);
+        tv.setTextColor(0xFF0E2E36);
+        tv.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart((int) (12 * d));
+        row.addView(tv, tlp);
+
+        ImageView go = new ImageView(this);
+        go.setImageResource(R.drawable.ic_chev_left);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams((int) (18 * d), (int) (18 * d));
+        row.addView(go, glp);
+
+        row.setOnClickListener(l);
+        box.addView(row);
     }
 
     private void tint(View row, int color) {

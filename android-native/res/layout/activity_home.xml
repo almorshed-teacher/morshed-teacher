@@ -176,8 +176,8 @@
           android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="17dp"
-            android:layout_height="17dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:src="@drawable/ic_classes"
             android:contentDescription="@string/tab_classes" />
 
@@ -223,8 +223,8 @@
           android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="17dp"
-            android:layout_height="17dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:src="@drawable/ic_grid"
             android:contentDescription="@string/tab_schedule" />
 
@@ -452,8 +452,8 @@
             android:background="@drawable/bg_share_circle">
 
           <ImageView
-              android:layout_width="20dp"
-              android:layout_height="20dp"
+              android:layout_width="23dp"
+              android:layout_height="23dp"
               android:layout_gravity="center"
               android:src="@drawable/ic_share"
               android:contentDescription="@string/share_app" />
