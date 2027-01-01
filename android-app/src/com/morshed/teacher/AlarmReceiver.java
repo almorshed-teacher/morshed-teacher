@@ -14,6 +14,7 @@ import android.os.PowerManager;
 
 public class AlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "mr_alarm";
+    public static final String CHANNEL_BASE = "mr_alarm_";
     public static final int NOTIF_ID = 7200;
 
     @Override
@@ -55,18 +56,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
+            String chan = CHANNEL;
             if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel(CHANNEL, "رنة الحصص", NotificationManager.IMPORTANCE_HIGH);
-                ch.setDescription("تنبيه بداية الحصة");
-                ch.enableVibration(true);
-                ch.setVibrationPattern(new long[]{ 300, 150, 300, 150, 300 });
-                ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell),
-                        new AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ALARM)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                .build());
-                ch.setBypassDnd(false);
-                nm.createNotificationChannel(ch);
+                chan = channelFor(c, nm);
             }
             int pf = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 23) pf |= PendingIntent.FLAG_IMMUTABLE;
@@ -74,7 +66,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             String title = "الحصة " + AlarmScheduler.periodName(period)
                     + (end > period ? " + " + AlarmScheduler.periodName(end) : "");
             Notification.Builder b;
-            if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(c, CHANNEL);
+            if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(c, chan);
             else b = new Notification.Builder(c);
             b.setSmallIcon(R.drawable.ic_bell)
                     .setContentTitle(title)
@@ -87,10 +79,63 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .setFullScreenIntent(full, true)
                     .setVisibility(Notification.VISIBILITY_PUBLIC);
             if (Build.VERSION.SDK_INT < 26) {
-                b.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell));
+                b.setSound(Prefs.soundUri(c));
                 b.setVibrate(new long[]{ 300, 150, 300, 150, 300 });
             }
             nm.notify(NOTIF_ID, b.build());
+        } catch (Exception e) { }
+    }
+
+    /** قناة إشعارات بنغمة الرنة المختارة؛ النغمة بتتغير مع تغيير القناة */
+    public static String channelFor(Context c, NotificationManager nm) {
+        String id = CHANNEL_BASE + Prefs.ringtoneKey(c);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = nm.getNotificationChannel(id);
+                if (ch == null) {
+                    ch = new NotificationChannel(id, "رنة الحصص", NotificationManager.IMPORTANCE_HIGH);
+                    ch.setDescription("تنبيه بداية الحصة");
+                    ch.enableVibration(true);
+                    ch.setVibrationPattern(new long[]{ 300, 150, 300, 150, 300 });
+                    Uri snd = Prefs.soundUri(c);
+                    try {
+                        ch.setSound(snd, new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build());
+                    } catch (Exception e) {
+                        ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell),
+                                new AudioAttributes.Builder()
+                                        .setUsage(AudioAttributes.USAGE_ALARM)
+                                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                        .build());
+                    }
+                    ch.setBypassDnd(false);
+                    nm.createNotificationChannel(ch);
+                    // امسح القنوات القديمة اللي بنغمة تانية
+                    try {
+                        for (NotificationChannel old : nm.getNotificationChannels()) {
+                            if (old.getId().startsWith(CHANNEL_BASE) && !old.getId().equals(id)) {
+                                nm.deleteNotificationChannel(old.getId());
+                            }
+                        }
+                    } catch (Exception e) { }
+                }
+            }
+        } catch (Exception e) { }
+        return id;
+    }
+
+    /** بعد تغيير النغمة من الإعدادات: امسح كل قنوات الرنة عشان تتبني تاني بالنغمة الجديدة */
+    public static void resetChannel(Context c) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null || Build.VERSION.SDK_INT < 26) return;
+            for (NotificationChannel old : nm.getNotificationChannels()) {
+                if (old.getId().startsWith(CHANNEL_BASE) || old.getId().equals(CHANNEL)) {
+                    nm.deleteNotificationChannel(old.getId());
+                }
+            }
         } catch (Exception e) { }
     }
 }

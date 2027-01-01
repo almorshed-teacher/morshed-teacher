@@ -1,4 +1,4 @@
-# مرشد المعلم — غلاف أندرويد (WebView + رنة حصص)
+# مرشد المعلم — تطبيق أندرويد (أوفلاين + أذونات حقيقية + رنة الحصص)
 
 Built 1 Jan 2027 without Gradle: aapt2 + javac + d8 + zipalign + apksigner.
 
@@ -7,29 +7,63 @@ Built 1 Jan 2027 without Gradle: aapt2 + javac + d8 + zipalign + apksigner.
 - build-tools 35: https://dl.google.com/android/repository/build-tools_r35_linux.zip
 - platform 35 (android.jar): https://dl.google.com/android/repository/platform-35_r02.zip
 Unzip to /tmp/sdk; build.sh expects /tmp/sdk/android-15 (build-tools), /tmp/sdk/android-35/android.jar, /tmp/sdk/jdk-17*.
+Override with BT= AJ= JDK= env vars.
 
 ## Build
-  ./build.sh        -> build/morshed-teacher-alarm.apk (signed)
+  ./build.sh        -> build/morshed-teacher-alarm.apk (signed, versionCode 2, package com.morshed.teacher)
 
 ## What it does
-- WebView on https://morshed-teacher.surge.sh ; assets/inject.js mirrors
-  gadwali_bell_v1 / gadwali_times_v1 / gadwali_v1 into native prefs via MrNative.sync()
-- AlarmScheduler: exact alarms for the next 8 lesson starts (Sun-Thu only, merged
-  consecutive periods ring once, same rules as the web app's #mrAlarm), re-armed on
-  boot, on app open, after each ring, and daily 00:05
-- AlarmReceiver -> full-screen native AlarmActivity (SYSTEM_ALERT_WINDOW) + high
-  importance notification with fullScreenIntent as fallback; rings the same
-  bell tone (res/raw/bell.wav = 880/1180 Hz beeps) and vibrates
-- SetupActivity: overlay / notifications / exact alarms / battery / MIUI autostart
-  + "جرّب الرنة الآن (١٠ ثواني)"
-- Skips the native screen when MainActivity is in front (the web app's own #mrAlarm
-  already covers that case)
 
-## Open before shipping
-- package com.morshed.teacher, versionCode 1 — confirm the Dec-29 APK's package so an
-  update replaces it instead of installing a second icon
-- localStorage does NOT carry over from Chrome/PWA: the schedule must be re-entered
-  once inside this app (bell on + times + lessons)
-- untested on a device; only static checks done (signature, DEX annotations, manifest)
-- Android 13+: sideloaded app needs Settings > Apps > مرشد المعلم > ⋮ > Allow
-  restricted settings before "display over other apps" can be granted
+### 1) Offline first
+- كل ملفات الويب متسخة في `assets/web/` (index.html, app1076.html, account.html, gadwali.html,
+  morshed-screens-dropin.js, sw.js, manifest2.json, rasd/, fonts/, icons/, vendor/, prep/, pdfjs/, sfx/).
+- الصفحة بتفتح من أصل https ثابت: `https://appassets.androidplatform.net/assets/web/index.html`
+  (نفس أسلوب WebViewAssetLoader، بس مكتوب بإيدنا في `MainActivity.serveAsset` عشان المشروع من غير Gradle
+  ومايحتاجش مكتبة androidx). الأصل الثابت ده هو اللي بيخلي localStorage و service worker يشتغلوا.
+- `MainActivity` كمان بيسجّل `ServiceWorkerClient` (أندرويد ٧+) لأن طلبات الـ service worker
+  مبتعديش على `shouldInterceptRequest` العادي.
+- مكتبة supabase من CDN اتنسخت محليًا في `assets/web/vendor/supabase.js` واتغيّر السكربت في
+  index.html / app1076.html / account.html، عشان الإقلاع ما يعتمدش على النت.
+- لينك «سجلات الرصد» بقى `rasd/rasd.html` المحلي بدل morshed-rasd.surge.sh.
+- localStorage محفوظ في بيانات التطبيق الخاصة (DomStorage)، وبيفضل بعد قفل التطبيق.
+
+### 2) أذونات حقيقية عند أول فتح (OnboardingActivity)
+بالترتيب، كل واحد بنافذة أندرويد الرسمية وشرح قصير، و«تخطي» متاح في كل خطوة:
+1. POST_NOTIFICATIONS (أندرويد ١٣+) — نافذة الإذن الرسمية.
+2. SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM — شاشة نظام المنبهات الدقيقة.
+3. REQUEST_IGNORE_BATTERY_OPTIMIZATIONS — نافذة «بدون قيود».
+4. SYSTEM_ALERT_WINDOW — شاشة «الظهور فوق التطبيقات».
+الرفض مايمنعش الاستخدام؛ اللي يرفض حاجة بيقدر يفعّلها بعدين من الإعدادات
+(زرار الجرس فوق، أو زر الرجوع → «الإعدادات: الأذونات ونغمة الرنة»).
+
+### 3) نغمة الرنة من نغمات الموبايل
+- `RingtoneManager.ACTION_RINGTONE_PICKER` (TYPE_ALARM) من شاشة الإعدادات.
+- الاختيار بيتحفظ في prefs (`Prefs.ringtoneUri`) وبتشغّل في شاشة الرنة والإشعار.
+- قناة الإشعارات بتتبني بنفس النغمة، ولما النغمة تتغير القناة القديمة بتتمسح وواحدة جديدة بتتعمل.
+- لو مفيش اختيار أو الملف اتقفل: بيرجع لجرس التطبيق المدمج `res/raw/bell.wav`.
+
+### 4) الاسم والأيقونة وشاشة البداية
+- الاسم «مرشد المعلم»، أيقونة تكيّفية (adaptive) من نفس شعار التطبيق.
+- `SplashActivity`: شعار + الاسم + «معلم اللغة العربية» + مؤشر تحميل، وبعدها الأذونات أو التطبيق.
+- أندرويد ١٢+ بيستخدم نفس ألوان البراند في شاشة البداية النظامية (values-v31).
+
+### 5) رنة الحصص (زي الأول)
+- `AlarmScheduler`: منبهات دقيقة لأقرب ٨ بدايات حصص (الأحد–الخميس، الحصص المتتالية بنفس المادة بتدمج)،
+  بتتعاد بعد كل رنة، بعد إعادة التشغيل، وعند فتح التطبيق، وكل يوم ٠٠:٠٥.
+- `AlarmReceiver` → `AlarmActivity` (شاشة كاملة) + إشعار أهمية عالية بـ fullScreenIntent كاحتياطي.
+- `assets/inject.js` بينسخ gadwali_bell_v1 / gadwali_times_v1 / gadwali_v1 من localStorage لـ prefs الأصلية.
+
+### 6) حاجات صغيرة
+- اختيار صورة/ملف من الموبايل شغال (`onShowFileChooser`) — صورة البروفايل، صور الشات، إثبات الدفع.
+- `window.open` (زي سجلات الرصد) بيفتح جوه التطبيق؛ اللينكات الخارجية (واتساب/تليفون) بتفتح بره.
+
+## Known limits (not done here)
+- كتب الوزارة (books/*.pdf) لسه على السيرفر: ٣ كتب ≈ ٣٥.٦ ميجا (14.9 + 6.7 + 14.0).
+  مش مدموجة جوه الـAPK عشان الحجم؛ محتاجة نت أول مرة.
+- أول دخول محتاج نت مرة واحدة (حساب Supabase). بعد كده الجلسة محفوظة ويفتح أوفلاين.
+  فيه في الكود `index.html?guest=1` بيفتح التطبيق من غير حساب (وضع ضيف) لو احتجناه.
+- إشعارات الويب (Web Push) مش متاحة في WebView؛ إشعارات الحصص الأصلية هي اللي شغالة.
+- مش متجرب على جهاز حقيقي؛ الفحص اللي اتعمل: بناء ناجح + توقيع + فحص المانيفست والـassets بالـaapt2،
+  وفتح صفحات الويب من غير نت في متصفح معزول.
+- أندرويد ١٣+: التطبيق المنزّل خارج المتجر محتاج Settings > Apps > مرشد المعلم > ⋮ > Allow restricted settings
+  قبل ما «الظهور فوق التطبيقات» يشتغل.

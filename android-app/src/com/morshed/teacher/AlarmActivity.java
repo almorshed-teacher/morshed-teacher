@@ -103,11 +103,24 @@ public class AlarmActivity extends Activity {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
-            mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.bell));
+            mp.setDataSource(this, Prefs.soundUri(this));
             mp.setLooping(true);
             mp.prepare();
             mp.start();
-        } catch (Exception e) { mp = null; }
+        } catch (Exception e) {
+            try {
+                if (mp != null) { mp.release(); }
+                mp = new MediaPlayer();
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+                mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.bell));
+                mp.setLooping(true);
+                mp.prepare();
+                mp.start();
+            } catch (Exception e2) { mp = null; }
+        }
     }
 
     private void vibrate() {

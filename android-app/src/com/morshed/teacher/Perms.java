@@ -6,12 +6,15 @@ import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 
 public class Perms {
+    public static final String POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS";
+
     public static boolean overlay(Context c) {
         if (Build.VERSION.SDK_INT < 23) return true;
         try { return Settings.canDrawOverlays(c); } catch (Exception e) { return false; }
@@ -41,8 +44,26 @@ public class Perms {
         return true;
     }
 
+    /** التنبيهات: على أندرويد ١٣+ الإذن نفسه، وقبله حالة تشغيل التنبيهات */
+    public static boolean notifGranted(Context c) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                return c.checkSelfPermission(POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            } catch (Exception e) { return notif(c); }
+        }
+        return notif(c);
+    }
+
+    /** نافذة أندرويد الرسمية لطلب إذن التنبيهات (أندرويد ١٣+) */
+    public static void requestNotif(Activity a, int rc) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33) a.requestPermissions(new String[]{ POST_NOTIFICATIONS }, rc);
+            else openNotif(a);
+        } catch (Exception e) { }
+    }
+
     public static boolean critical(Context c) {
-        return overlay(c) && exact(c) && battery(c);
+        return overlay(c) && exact(c) && battery(c) && notifGranted(c);
     }
 
     public static void openOverlay(Activity a) {
