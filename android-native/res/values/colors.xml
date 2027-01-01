@@ -1,20 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="teal">#12B7AA</color>
+  <color name="tealMid">#00A99D</color>
   <color name="tealDeep">#00877E</color>
-  <color name="tealDark">#0E7F76</color>
-  <color name="tealInk">#0F8B82</color>
-  <color name="splashStart">#2FBFB1</color>
-  <color name="splashEnd">#1E9286</color>
-  <color name="bg">#F2F5F7</color>
-  <color name="card">#FFFFFF</color>
-  <color name="ink">#14262E</color>
-  <color name="ink2">#5B6B73</color>
+  <color name="tealInk">#22A89B</color>
+  <color name="tealDark">#1B7068</color>
+  <color name="ink">#0E2E36</color>
+  <color name="inkName">#123B3F</color>
+  <color name="inkMeta">#3F6E72</color>
   <color name="white">#FFFFFF</color>
+  <color name="white85">#D9FFFFFF</color>
   <color name="white80">#CCFFFFFF</color>
-  <color name="white14">#24FFFFFF</color>
+  <color name="white22">#38FFFFFF</color>
+  <color name="white18">#2EFFFFFF</color>
+  <color name="cardMint">#E1F4F0</color>
+  <color name="amber">#F4B522</color>
+  <color name="pillGrey">#EDEDED</color>
+  <color name="icGrey">#D9D9D9</color>
+  <color name="switchOff">#CFE3E2</color>
+  <color name="foot">#AF99B1</color>
+  <color name="bg">#FFFFFF</color>
   <color name="alarmStart">#0E5F58</color>
   <color name="alarmEnd">#04211E</color>
-  <color name="gold">#F5C542</color>
+  <color name="splashStart">#2FBFB1</color>
+  <color name="splashEnd">#1E9286</color>
   <color name="iconBg">#0E7F76</color>
 </resources>

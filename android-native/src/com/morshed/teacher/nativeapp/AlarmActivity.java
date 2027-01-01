@@ -69,7 +69,7 @@ public class AlarmActivity extends Activity {
             public void onClick(View v) { dismiss(); }
         });
 
-        playSound();
+        if (!Prefs.soundsMuted(this)) playSound();
         vibrate();
 
         h.postDelayed(stopSound, 60000L);

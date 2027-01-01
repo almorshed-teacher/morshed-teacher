@@ -2,15 +2,14 @@ package com.morshed.teacher.nativeapp;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.media.RingtoneManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
+/** ضبط — إعدادات التطبيق */
 public class SettingsActivity extends Activity {
-    private static final int RC_RING = 4101;
     private static final int RC_NOTIF = 4102;
 
     @Override
@@ -18,89 +17,94 @@ public class SettingsActivity extends Activity {
         super.onCreate(b);
         setContentView(R.layout.activity_settings);
         Ui.fonts(findViewById(android.R.id.content), this);
-
-        final EditText input = (EditText) findViewById(R.id.nameInput);
-        input.setText(Prefs.name(this));
+        ((TextView) findViewById(R.id.pageTitle)).setText(R.string.settings_title);
+        ((TextView) findViewById(R.id.pageSub)).setText(R.string.settings_sub);
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
+        findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { }
+        });
 
-        findViewById(R.id.btnSaveName).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.rowLang).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Prefs.setName(SettingsActivity.this, input.getText().toString());
-                Ui.toast(SettingsActivity.this, getString(R.string.s_saved));
+                Prefs.setLangOn(SettingsActivity.this, !Prefs.langOn(SettingsActivity.this));
+                refresh();
+                Ui.toast(SettingsActivity.this, getString(R.string.soon));
             }
         });
-
-        findViewById(R.id.btnRingPick).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { pickRingtone(); }
-        });
-
-        findViewById(R.id.btnRingTest).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.rowRead).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                AlarmScheduler.testSoon(SettingsActivity.this, 10);
-                Ui.toast(SettingsActivity.this, getString(R.string.s_ring_test_done));
+                Prefs.setReadMode(SettingsActivity.this, !Prefs.readMode(SettingsActivity.this));
+                refresh();
             }
         });
-
+        findViewById(R.id.rowSounds).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Prefs.setSoundsMuted(SettingsActivity.this, !Prefs.soundsMuted(SettingsActivity.this));
+                AlarmScheduler.reschedule(SettingsActivity.this);
+                refresh();
+            }
+        });
         findViewById(R.id.rowNotif).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Perms.requestNotif(SettingsActivity.this, RC_NOTIF); }
+            public void onClick(View v) {
+                if (Perms.notifGranted(SettingsActivity.this)) Perms.openNotif(SettingsActivity.this);
+                else Perms.requestNotif(SettingsActivity.this, RC_NOTIF);
+            }
         });
-        findViewById(R.id.rowExact).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Perms.openExact(SettingsActivity.this); }
+        findViewById(R.id.rowUpdate).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
         });
-        findViewById(R.id.rowOverlay).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Perms.openOverlay(SettingsActivity.this); }
+        findViewById(R.id.rowAbout).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.version_label)); }
         });
-        findViewById(R.id.rowBattery).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Perms.openBattery(SettingsActivity.this); }
+        findViewById(R.id.rowSupport).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
         });
-        findViewById(R.id.rowAuto).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Perms.openAuto(SettingsActivity.this); }
+        findViewById(R.id.rowPass).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
         });
-    }
+        findViewById(R.id.rowLogout).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
+        });
 
-    private void pickRingtone() {
-        try {
-            Intent i = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
-            i.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM);
-            i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
-            i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
-            i.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.s_ring));
-            String cur = Prefs.ringtoneString(this);
-            if (cur.length() > 0) i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(cur));
-            startActivityForResult(i, RC_RING);
-        } catch (Exception e) {
-            Ui.toast(this, "مش قادر أفتح نغمات الموبايل");
-        }
+        SeekBar seek = (SeekBar) findViewById(R.id.fontSeek);
+        seek.setProgress(Prefs.fontStep(this));
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                Prefs.setFontStep(SettingsActivity.this, p);
+                ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(Prefs.fontScale(SettingsActivity.this)));
+            }
+            public void onStartTrackingTouch(SeekBar s) { }
+            public void onStopTrackingTouch(SeekBar s) { }
+        });
     }
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req == RC_RING && res == RESULT_OK && data != null) {
-            Uri u = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-            Prefs.setRingtone(this, u == null ? "" : u.toString());
-            AlarmReceiver.resetChannel(this);
-            AlarmScheduler.reschedule(this);
-            refresh();
+        refresh();
+    }
+
+    private void mark(int id, boolean on) {
+        FrameLayout f = (FrameLayout) findViewById(id);
+        f.setBackgroundResource(on ? R.drawable.bg_switch_on : R.drawable.bg_switch_off);
+        View knob = f.getChildAt(0);
+        if (knob != null) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) knob.getLayoutParams();
+            lp.gravity = on ? android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.END
+                    : android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START;
+            knob.setLayoutParams(lp);
         }
     }
 
-    private void mark(int id, boolean ok) {
-        TextView tv = (TextView) findViewById(id);
-        tv.setText(ok ? getString(R.string.on) : getString(R.string.off));
-        tv.setBackgroundResource(ok ? R.drawable.bg_chip_ok : R.drawable.bg_chip_off);
-        tv.setTextColor(ok ? 0xFF0F8B82 : 0xFF7A5A05);
-    }
-
     private void refresh() {
-        ((TextView) findViewById(R.id.ringName)).setText(Prefs.ringtoneLabel(this));
-        mark(R.id.stNotif, Perms.notifGranted(this));
-        mark(R.id.stExact, Perms.exact(this));
-        mark(R.id.stOverlay, Perms.overlay(this));
-        mark(R.id.stBattery, Perms.battery(this));
+        mark(R.id.swLang, Prefs.langOn(this));
+        mark(R.id.swRead, Prefs.readMode(this));
+        mark(R.id.swSounds, Prefs.soundsMuted(this));
+        mark(R.id.swNotif, Perms.notifGranted(this));
+        ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(Prefs.fontScale(this)));
     }
 
     @Override

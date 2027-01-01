@@ -1,17 +1,18 @@
 package com.morshed.teacher.nativeapp;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
+/** الشاشة الرئيسية — مطابقة لتصميم ١٢٩٩ */
 public class HomeActivity extends Activity {
     public static boolean foreground = false;
+    private static final String APP_LINK = "https://morshed-teacher.surge.sh";
+    private static final String FACEBOOK = "https://www.facebook.com/share/19oBGCj5E9/";
+    private static final String WHATSAPP = "https://wa.me/201212100188";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -19,66 +20,83 @@ public class HomeActivity extends Activity {
         setContentView(R.layout.activity_home);
         Ui.fonts(findViewById(android.R.id.content), this);
 
-        ((TextView) findViewById(R.id.greeting)).setText(Ui.greeting(this));
-        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayLine());
+        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDate(this));
 
-        View.OnClickListener toSettings = new View.OnClickListener() {
-            public void onClick(View v) { openSettings(); }
-        };
-        findViewById(R.id.btnSettings).setOnClickListener(toSettings);
-        findViewById(R.id.bannerBtn).setOnClickListener(toSettings);
+        findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { open(SettingsActivity.class); }
+        });
 
-        View.OnClickListener soon = new View.OnClickListener() {
+        findViewById(R.id.tabClasses).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { selectTab(true); }
+        });
+        findViewById(R.id.tabSchedule).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { selectTab(false); }
+        });
+
+        click(R.id.cardDist, DistActivity.class);
+        click(R.id.cardBooks, BooksActivity.class);
+        click(R.id.cardPrep, null);
+        click(R.id.cardPerf, null);
+        click(R.id.cardAssess, null);
+        click(R.id.cardRasd, null);
+        click(R.id.cardAll, null);
+
+        findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, "تطبيق مرشد المعلم: " + APP_LINK);
+                    startActivity(Intent.createChooser(i, getString(R.string.share_app)));
+                } catch (Exception e) { Ui.toast(HomeActivity.this, getString(R.string.soon)); }
+            }
+        });
+
+        findViewById(R.id.navHome).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { }
+        });
+        findViewById(R.id.navVisit).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { openUrl(FACEBOOK); }
+        });
+        findViewById(R.id.navContact).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { openUrl(WHATSAPP); }
+        });
+        findViewById(R.id.navMore).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { Ui.toast(HomeActivity.this, getString(R.string.soon)); }
-        };
-        int[] tiles = { R.id.btnClasses, R.id.btnSchedule, R.id.cardDist, R.id.cardBooks,
-                R.id.cardPrep, R.id.cardPerf, R.id.cardAssess, R.id.cardRasd };
-        for (int i = 0; i < tiles.length; i++) findViewById(tiles[i]).setOnClickListener(soon);
+        });
     }
 
-    private void openSettings() {
-        try { startActivity(new Intent(this, SettingsActivity.class)); } catch (Exception e) { }
+    private void click(int id, final Class<?> target) {
+        findViewById(id).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (target == null) { Ui.toast(HomeActivity.this, getString(R.string.soon)); return; }
+                open(target);
+            }
+        });
+    }
+
+    private void open(Class<?> target) {
+        try { startActivity(new Intent(this, target)); } catch (Exception e) { }
+    }
+
+    private void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception e) { Ui.toast(this, getString(R.string.soon)); }
+    }
+
+    private void selectTab(boolean classes) {
+        findViewById(R.id.underlineClasses).setVisibility(classes ? View.VISIBLE : View.INVISIBLE);
+        findViewById(R.id.underlineSchedule).setVisibility(classes ? View.INVISIBLE : View.VISIBLE);
+        Ui.toast(this, getString(R.string.soon));
     }
 
     private void refresh() {
         String name = Prefs.name(this);
-        TextView tv = (TextView) findViewById(R.id.userName);
-        tv.setText(name.length() == 0 ? "أستاذ" : "أستاذ - " + name);
         ((TextView) findViewById(R.id.greeting)).setText(Ui.greeting(this));
-        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayLine());
-        findViewById(R.id.banner).setVisibility(Perms.critical(this) ? View.GONE : View.VISIBLE);
-    }
-
-    /** أول مرة: يسأل الاسم عشان يظهر في الهيدر */
-    private void askNameIfEmpty() {
-        if (Prefs.name(this).length() > 0) return;
-        if (Prefs.p(this).getBoolean("asked_name", false)) return;
-        Prefs.p(this).edit().putBoolean("asked_name", true).apply();
-        try {
-            final EditText et = new EditText(this);
-            et.setSingleLine(true);
-            et.setTextDirection(View.TEXT_DIRECTION_RTL);
-            et.setHint(R.string.s_name_hint);
-            et.setTextSize(16f);
-            et.setTypeface(Ui.typeface(this, false));
-            LinearLayout box = new LinearLayout(this);
-            int p = (int) (18 * getResources().getDisplayMetrics().density);
-            box.setPadding(p, p / 2, p, 0);
-            box.addView(et, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            new AlertDialog.Builder(this)
-                    .setTitle("اسمك إيه؟")
-                    .setMessage("هيظهر في هيدر التطبيق وفي الإعدادات")
-                    .setView(box)
-                    .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface d, int w) {
-                            Prefs.setName(HomeActivity.this, et.getText().toString());
-                            refresh();
-                        }
-                    })
-                    .setNegativeButton("بعدين", null)
-                    .show();
-        } catch (Exception e) { }
+        ((TextView) findViewById(R.id.userName)).setText(
+                name.length() == 0 ? getString(R.string.teacher_prefix).trim()
+                        : getString(R.string.teacher_prefix) + name);
+        ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDate(this));
     }
 
     @Override
@@ -86,7 +104,6 @@ public class HomeActivity extends Activity {
         super.onResume();
         foreground = true;
         refresh();
-        askNameIfEmpty();
         AlarmScheduler.reschedule(this);
     }
 

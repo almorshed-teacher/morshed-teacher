@@ -11,17 +11,32 @@
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:orientation="vertical"
-      android:background="@drawable/bg_header"
-      android:paddingStart="18dp"
-      android:paddingEnd="18dp"
-      android:paddingTop="12dp"
-      android:paddingBottom="18dp">
+      android:background="@drawable/bg_header_home"
+      android:paddingStart="16dp"
+      android:paddingEnd="16dp"
+      android:paddingTop="10dp"
+      android:paddingBottom="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="36dp"
+        android:layoutDirection="ltr"
         android:orientation="horizontal"
         android:gravity="center_vertical">
+
+      <FrameLayout
+          android:id="@+id/btnSettings"
+          android:layout_width="34dp"
+          android:layout_height="34dp"
+          android:background="@drawable/bg_circle_soft2">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_gear"
+            android:contentDescription="@string/settings_title" />
+      </FrameLayout>
 
       <View
           android:layout_width="0dp"
@@ -29,38 +44,69 @@
           android:layout_weight="1" />
 
       <FrameLayout
-          android:id="@+id/btnSettings"
-          android:layout_width="40dp"
-          android:layout_height="40dp"
-          android:background="@drawable/bg_round_semi">
+          android:layout_width="44dp"
+          android:layout_height="44dp">
 
         <ImageView
-            android:layout_width="21dp"
-            android:layout_height="21dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_gear"
-            android:contentDescription="@string/settings_title" />
+            android:id="@+id/avatar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_avatar"
+            android:padding="7dp"
+            android:src="@drawable/ic_avatar"
+            android:contentDescription="@string/app_name" />
+
+        <FrameLayout
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="top|start"
+            android:background="@drawable/bg_knob">
+
+          <ImageView
+              android:layout_width="10dp"
+              android:layout_height="10dp"
+              android:layout_gravity="center"
+              android:src="@drawable/ic_plus"
+              android:contentDescription="@string/app_name" />
+        </FrameLayout>
       </FrameLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/greeting"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/greeting_evening"
-        android:textColor="@color/white80"
-        android:textSize="14sp" />
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/userName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="أستاذ"
-        android:textColor="@color/white"
-        android:textSize="21sp"
-        android:textStyle="bold" />
+      <TextView
+          android:id="@+id/greeting"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/greeting_evening"
+          android:textColor="@color/white"
+          android:textSize="21sp"
+          android:textStyle="bold" />
+
+      <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="6dp"
+          android:layout_marginEnd="6dp"
+          android:text="@string/slash"
+          android:textColor="@color/white"
+          android:textSize="15sp"
+          android:textStyle="bold" />
+
+      <TextView
+          android:id="@+id/userName"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="أستاذ"
+          android:textColor="@color/white"
+          android:textSize="14sp"
+          android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/dateText"
@@ -68,57 +114,117 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text=""
-        android:textColor="@color/white80"
-        android:textSize="12sp" />
+        android:textColor="@color/white85"
+        android:textSize="12.5sp" />
   </LinearLayout>
 
-  <!-- تنبيه الأذونات -->
+  <!-- فصولك / جدولك -->
   <LinearLayout
-      android:id="@+id/banner"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginStart="14dp"
-      android:layout_marginEnd="14dp"
-      android:layout_marginTop="12dp"
-      android:background="@drawable/bg_banner"
-      android:orientation="horizontal"
-      android:gravity="center_vertical"
-      android:paddingStart="14dp"
-      android:paddingEnd="10dp"
-      android:paddingTop="10dp"
-      android:paddingBottom="10dp"
-      android:visibility="gone">
+      android:layout_marginTop="10dp"
+      android:gravity="center"
+      android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/bannerText"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:text="@string/banner_title"
-        android:textColor="#7A5A05"
-        android:textSize="12.5sp" />
-
-    <TextView
-        android:id="@+id/bannerBtn"
+    <LinearLayout
+        android:id="@+id/tabClasses"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/bg_chip_off"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="7dp"
-        android:paddingBottom="7dp"
-        android:text="@string/banner_btn"
-        android:textColor="#7A5A05"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:layout_height="41dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
+
+      <LinearLayout
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:gravity="center_vertical"
+          android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="17dp"
+            android:layout_height="17dp"
+            android:src="@drawable/ic_classes"
+            android:contentDescription="@string/tab_classes" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:text="@string/tab_classes"
+            android:textColor="@color/tealInk"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="3dp"
+            android:src="@drawable/ic_chev_down"
+            android:contentDescription="@string/tab_classes" />
+      </LinearLayout>
+
+      <View
+          android:id="@+id/underlineClasses"
+          android:layout_width="56dp"
+          android:layout_height="2.5dp"
+          android:layout_marginTop="6dp"
+          android:background="@color/amber" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tabSchedule"
+        android:layout_width="wrap_content"
+        android:layout_height="41dp"
+        android:layout_marginStart="26dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
+
+      <LinearLayout
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:gravity="center_vertical"
+          android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="17dp"
+            android:layout_height="17dp"
+            android:src="@drawable/ic_grid"
+            android:contentDescription="@string/tab_schedule" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:text="@string/tab_schedule"
+            android:textColor="@color/tealInk"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="3dp"
+            android:src="@drawable/ic_chev_down"
+            android:contentDescription="@string/tab_schedule" />
+      </LinearLayout>
+
+      <View
+          android:id="@+id/underlineSchedule"
+          android:layout_width="56dp"
+          android:layout_height="2.5dp"
+          android:layout_marginTop="6dp"
+          android:background="@color/amber"
+          android:visibility="invisible" />
+    </LinearLayout>
   </LinearLayout>
 
   <ScrollView
       android:layout_width="match_parent"
       android:layout_height="0dp"
       android:layout_weight="1"
-      android:fillViewport="true"
       android:scrollbars="none">
 
     <LinearLayout
@@ -127,183 +233,255 @@
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="18dp">
+        android:paddingTop="20dp">
 
-      <!-- فصولك / جدولك -->
       <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/btnClasses"
-            android:layout_width="0dp"
-            android:layout_height="78dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card_teal"
-            android:elevation="3dp"
-            android:gravity="center"
-            android:orientation="vertical">
+        <LinearLayout android:id="@+id/cardDist" style="@style/NhTile">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_dist" android:contentDescription="@string/t_dist" />
+          <TextView style="@style/NhLabel" android:text="@string/t_dist" />
+        </LinearLayout>
 
-          <ImageView
-              android:layout_width="24dp"
-              android:layout_height="24dp"
-              android:src="@drawable/ic_classes"
-              android:contentDescription="@string/my_classes" />
+        <LinearLayout android:id="@+id/cardBooks" style="@style/NhTile" android:layout_marginStart="12dp">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_books" android:contentDescription="@string/t_books" />
+          <TextView style="@style/NhLabel" android:text="@string/t_books" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/cardPrep" style="@style/NhTile" android:layout_marginStart="12dp">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_prep" android:contentDescription="@string/t_prep" />
+          <TextView style="@style/NhLabel" android:text="@string/t_prep" />
+        </LinearLayout>
+      </LinearLayout>
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:orientation="horizontal">
+
+        <LinearLayout android:id="@+id/cardPerf" style="@style/NhTile">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_perf" android:contentDescription="@string/t_perf" />
+          <TextView style="@style/NhLabel" android:text="@string/t_perf" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/cardAssess" style="@style/NhTile" android:layout_marginStart="12dp">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_assess" android:contentDescription="@string/t_assess" />
+          <TextView style="@style/NhLabel" android:text="@string/t_assess" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/cardRasd" style="@style/NhTile" android:layout_marginStart="12dp">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_rasd" android:contentDescription="@string/t_rasd" />
+          <TextView style="@style/NhLabel" android:text="@string/t_rasd" />
+        </LinearLayout>
+      </LinearLayout>
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cardAll"
+            android:layout_width="0dp"
+            android:layout_height="55dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
 
           <TextView
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
-              android:layout_marginTop="6dp"
-              android:text="@string/my_classes"
-              android:textColor="@color/white"
-              android:textSize="15sp"
+              android:text="@string/t_all"
+              android:textColor="@color/tealDeep"
+              android:textSize="13sp"
               android:textStyle="bold" />
+
+          <ImageView
+              android:layout_width="15dp"
+              android:layout_height="15dp"
+              android:layout_marginStart="4dp"
+              android:src="@drawable/ic_chev_left"
+              android:contentDescription="@string/t_all" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/btnSchedule"
+        <View
             android:layout_width="0dp"
-            android:layout_height="78dp"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card"
-            android:elevation="3dp"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
-          <ImageView
-              android:layout_width="24dp"
-              android:layout_height="24dp"
-              android:src="@drawable/ic_calendar"
-              android:contentDescription="@string/my_schedule" />
-
-          <TextView
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:layout_marginTop="6dp"
-              android:text="@string/my_schedule"
-              android:textColor="@color/tealInk"
-              android:textSize="15sp"
-              android:textStyle="bold" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
         </LinearLayout>
       </LinearLayout>
 
-      <!-- الكروت الستة -->
-      <LinearLayout
-          android:layout_width="match_parent"
+      <TextView
+          android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:layout_marginTop="12dp"
-          android:orientation="horizontal">
-
-        <LinearLayout
-            android:id="@+id/cardDist"
-            style="@style/Tile">
-
-          <ImageView
-              android:layout_width="56dp"
-              android:layout_height="56dp"
-              android:src="@drawable/tb_dist"
-              android:contentDescription="@string/t_dist" />
-
-          <TextView
-              style="@style/TileLabel"
-              android:text="@string/t_dist" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cardBooks"
-            style="@style/Tile"
-            android:layout_marginStart="12dp">
-
-          <ImageView
-              android:layout_width="56dp"
-              android:layout_height="56dp"
-              android:src="@drawable/tb_books"
-              android:contentDescription="@string/t_books" />
-
-          <TextView
-              style="@style/TileLabel"
-              android:text="@string/t_books" />
-        </LinearLayout>
-      </LinearLayout>
+          android:layout_marginTop="60dp"
+          android:layout_gravity="end"
+          android:text="@string/version_label"
+          android:textColor="#C6CED1"
+          android:textSize="11sp" />
 
       <LinearLayout
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="12dp"
+          android:id="@+id/btnShare"
+          android:layout_width="wrap_content"
+          android:layout_height="66dp"
+          android:layout_gravity="end"
+          android:layoutDirection="ltr"
+          android:layout_marginTop="6dp"
+          android:gravity="center_vertical"
           android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/cardPrep"
-            style="@style/Tile">
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_share_circle">
 
           <ImageView
-              android:layout_width="56dp"
-              android:layout_height="56dp"
-              android:src="@drawable/tb_prep"
-              android:contentDescription="@string/t_prep" />
+              android:layout_width="20dp"
+              android:layout_height="20dp"
+              android:layout_gravity="center"
+              android:src="@drawable/ic_share"
+              android:contentDescription="@string/share_app" />
+        </FrameLayout>
 
-          <TextView
-              style="@style/TileLabel"
-              android:text="@string/t_prep" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cardPerf"
-            style="@style/Tile"
-            android:layout_marginStart="12dp">
-
-          <ImageView
-              android:layout_width="56dp"
-              android:layout_height="56dp"
-              android:src="@drawable/tb_perf"
-              android:contentDescription="@string/t_perf" />
-
-          <TextView
-              style="@style/TileLabel"
-              android:text="@string/t_perf" />
-        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="@string/share_app"
+            android:textColor="@color/tealDeep"
+            android:textSize="14sp"
+            android:textStyle="bold" />
       </LinearLayout>
 
-      <LinearLayout
+      <Space
           android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="12dp"
-          android:orientation="horizontal">
-
-        <LinearLayout
-            android:id="@+id/cardAssess"
-            style="@style/Tile">
-
-          <ImageView
-              android:layout_width="56dp"
-              android:layout_height="56dp"
-              android:src="@drawable/tb_assess"
-              android:contentDescription="@string/t_assess" />
-
-          <TextView
-              style="@style/TileLabel"
-              android:text="@string/t_assess" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cardRasd"
-            style="@style/Tile"
-            android:layout_marginStart="12dp">
-
-          <ImageView
-              android:layout_width="56dp"
-              android:layout_height="56dp"
-              android:src="@drawable/tb_rasd"
-              android:contentDescription="@string/t_rasd" />
-
-          <TextView
-              style="@style/TileLabel"
-              android:text="@string/t_rasd" />
-        </LinearLayout>
-      </LinearLayout>
+          android:layout_height="14dp" />
     </LinearLayout>
   </ScrollView>
+
+  <!-- شريط التنقل -->
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center"
+      android:paddingBottom="8dp"
+      android:paddingTop="2dp">
+
+    <LinearLayout
+        android:layout_width="374dp"
+        android:layout_height="49dp"
+        android:background="@drawable/bg_tabbar"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+      <LinearLayout
+          android:id="@+id/navHome"
+          android:layout_width="0dp"
+          android:layout_height="39dp"
+          android:layout_weight="1"
+          android:background="@drawable/bg_tab_active"
+          android:gravity="center"
+          android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_nav_home"
+            android:contentDescription="@string/nav_home" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_home"
+            android:textColor="@color/tealDeep"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+      </LinearLayout>
+
+      <LinearLayout
+          android:id="@+id/navVisit"
+          android:layout_width="0dp"
+          android:layout_height="47dp"
+          android:layout_weight="1"
+          android:gravity="center"
+          android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_nav_people"
+            android:contentDescription="@string/nav_visit" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_visit"
+            android:textColor="@color/ink"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+      </LinearLayout>
+
+      <LinearLayout
+          android:id="@+id/navContact"
+          android:layout_width="0dp"
+          android:layout_height="47dp"
+          android:layout_weight="1"
+          android:gravity="center"
+          android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_nav_chat"
+            android:contentDescription="@string/nav_contact" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_contact"
+            android:textColor="@color/ink"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+      </LinearLayout>
+
+      <LinearLayout
+          android:id="@+id/navMore"
+          android:layout_width="0dp"
+          android:layout_height="47dp"
+          android:layout_weight="1"
+          android:gravity="center"
+          android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_nav_more"
+            android:contentDescription="@string/nav_more" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_more"
+            android:textColor="@color/ink"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
 </LinearLayout>

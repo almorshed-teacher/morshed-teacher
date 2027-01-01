@@ -3,38 +3,66 @@
   <string name="app_name">مرشد المعلم</string>
   <string name="launcher_name">مرشد المعلم (أصلية)</string>
   <string name="app_tagline">معلم اللغة العربية</string>
-  <string name="settings_title">الإعدادات</string>
   <string name="ok">تم</string>
+  <string name="back">رجوع</string>
+
   <string name="greeting_morning">صباح الخير</string>
   <string name="greeting_evening">مساء الخير</string>
-  <string name="my_classes">فصولك</string>
-  <string name="my_schedule">جدولك</string>
+  <string name="slash">/</string>
+  <string name="teacher_prefix">أستاذ - </string>
+
+  <string name="tab_classes">فصولك</string>
+  <string name="tab_schedule">جدولك</string>
+
   <string name="t_dist">توزيعة المنهج</string>
   <string name="t_books">كتب الوزارة</string>
   <string name="t_prep">التحضير</string>
   <string name="t_perf">الأداءات اليومية</string>
   <string name="t_assess">التقييم الأسبوعي</string>
   <string name="t_rasd">سجلات الرصد</string>
-  <string name="soon">الشاشة دي هتتفتح في المرحلة الجاية</string>
-  <string name="banner_title">الرنة مش هتشتغل غير لما تفعّل الأذونات</string>
-  <string name="banner_btn">فعّل الأذونات</string>
+  <string name="t_all">الكل</string>
+  <string name="share_app">شارك التطبيق</string>
+  <string name="version_label">نسخة ١٫٠</string>
+
+  <string name="nav_home">الرئيسية</string>
+  <string name="nav_visit">زورنا</string>
+  <string name="nav_contact">راسلنا</string>
+  <string name="nav_more">المزيد</string>
+
+  <string name="settings_title">ضبط</string>
+  <string name="settings_sub">إعدادات التطبيق</string>
+  <string name="s_lang">تغيير اللغة</string>
+  <string name="s_read">وضع القراءة</string>
+  <string name="s_font">حجم الخط</string>
+  <string name="s_sounds">قفل الأصوات</string>
+  <string name="s_notif">الإشعارات</string>
+  <string name="s_update">تحديث التطبيق</string>
+  <string name="s_about">حول التطبيق</string>
+  <string name="s_support">الدعم الفني والمقترحات</string>
+  <string name="s_pass">تغيير كلمة السر</string>
+  <string name="s_logout">تسجيل الخروج</string>
+
+  <string name="dist_title">توزيعة المنهج</string>
+  <string name="books_title">كتب الوزارة</string>
+  <string name="dist_sub_1">اللغة العربية · الصف الرابع الابتدائي · الترم الأول</string>
+  <string name="sec_ministry">توزيعة الوزارة</string>
+  <string name="pill_ministry">الرسمية</string>
+  <string name="sec_morshed">توزيعة المرشد</string>
+  <string name="pill_morshed">خطة المرشد</string>
+  <string name="dist_card_1">توزيعة وزارة اللغة العربية — الترم الأول</string>
+  <string name="dist_card_2">توزيعة المرشد — الترم الأول</string>
+  <string name="will_appear">ستظهر بمجرد إضافتها</string>
+  <string name="foot">مرشد المعلم</string>
+
+  <string name="book_student_t1">كتاب الطالب — الترم الأول</string>
+  <string name="book_perf_t1">كتاب الأداءات والتقييمات — الترم الأول</string>
+  <string name="book_student_t1_meta">٢٠٢٦/٢٠٢٧ · ١٥٤ صفحة · قارئ داخلي</string>
+  <string name="book_perf_t1_meta">٢٠٢٦/٢٠٢٧ · ٧٤ صفحة · قارئ داخلي</string>
+
+  <string name="soon">هتتفتح في المرحلة الجاية</string>
+  <string name="reader_soon">القارئ هيتضاف في المرحلة الجاية</string>
+
   <string name="s_name">الاسم</string>
-  <string name="s_name_hint">اكتب اسمك زي ما تحب يظهر</string>
-  <string name="s_save">حفظ</string>
-  <string name="s_saved">اتحفظ</string>
   <string name="s_ring">نغمة الرنة</string>
-  <string name="s_ring_change">تغيير</string>
-  <string name="s_ring_test">جرّب الرنة الآن (١٠ ثواني)</string>
-  <string name="s_ring_test_done">الرنة هتشتغل بعد ١٠ ثواني - سيب التطبيق أو اقفله عشان تشوف إنها بتشتغل</string>
-  <string name="s_perms">الأذونات</string>
-  <string name="s_perm_notif">التنبيهات</string>
-  <string name="s_perm_exact">المنبه الدقيق</string>
-  <string name="s_perm_overlay">الظهور فوق التطبيقات</string>
-  <string name="s_perm_battery">البطارية (من غير توفير طاقة)</string>
-  <string name="s_perm_auto">تشغيل تلقائي (شاومي / أوبو / هواوي)</string>
-  <string name="on">مفعّل</string>
-  <string name="off">مقفول - دوس عليه</string>
   <string name="alarm_title">مرشد المعلم</string>
-  <string name="back">رجوع</string>
-  <string name="version">الإصدار ١٫٠ - مرحلة أولى</string>
 </resources>

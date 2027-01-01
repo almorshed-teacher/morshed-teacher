@@ -12,6 +12,10 @@ public class Prefs {
     public static final String KEY_ONBOARDED = "onboarded_v1";
     public static final String KEY_RINGTONE = "ringtone_uri";
     public static final String KEY_NAME = "teacher_name";
+    public static final String KEY_FONT = "font_step";
+    public static final String KEY_SOUNDS = "sounds_muted";
+    public static final String KEY_READ = "read_mode";
+    public static final String KEY_LANG = "lang_on";
 
     public static SharedPreferences p(Context c) {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
@@ -32,6 +36,45 @@ public class Prefs {
 
     public static void setName(Context c, String name) {
         p(c).edit().putString(KEY_NAME, name == null ? "" : name.trim()).apply();
+    }
+
+    /** ٠ .. ٥٠ خطوة، الافتراضي ١٠ = ١٠٠٪ */
+    public static int fontStep(Context c) {
+        return p(c).getInt(KEY_FONT, 10);
+    }
+
+    public static void setFontStep(Context c, int step) {
+        if (step < 0) step = 0;
+        if (step > 50) step = 50;
+        p(c).edit().putInt(KEY_FONT, step).apply();
+    }
+
+    public static float fontScale(Context c) {
+        return 0.9f + fontStep(c) * 0.01f;
+    }
+
+    public static boolean soundsMuted(Context c) {
+        return p(c).getBoolean(KEY_SOUNDS, false);
+    }
+
+    public static void setSoundsMuted(Context c, boolean v) {
+        p(c).edit().putBoolean(KEY_SOUNDS, v).apply();
+    }
+
+    public static boolean readMode(Context c) {
+        return p(c).getBoolean(KEY_READ, false);
+    }
+
+    public static void setReadMode(Context c, boolean v) {
+        p(c).edit().putBoolean(KEY_READ, v).apply();
+    }
+
+    public static boolean langOn(Context c) {
+        return p(c).getBoolean(KEY_LANG, false);
+    }
+
+    public static void setLangOn(Context c, boolean v) {
+        p(c).edit().putBoolean(KEY_LANG, v).apply();
     }
 
     public static String ringtoneString(Context c) {

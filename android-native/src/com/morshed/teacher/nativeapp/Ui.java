@@ -13,6 +13,7 @@ import java.util.Calendar;
 public class Ui {
     private static Typeface reg;
     private static Typeface bold;
+    private static final String TAG_SCALED = "mr_fs";
 
     public static Typeface typeface(Context c, boolean b) {
         try {
@@ -27,17 +28,26 @@ public class Ui {
         }
     }
 
-    /** يمرّ على كل النصوص في الشاشة ويحوّلها لخط التطبيق */
+    /** يمرّ على كل النصوص في الشاشة: خط التطبيق + حجم الخط المختار من الإعدادات */
     public static void fonts(View v, Context c) {
+        float scale = Prefs.fontScale(c);
+        apply(v, c, scale);
+    }
+
+    private static void apply(View v, Context c, float scale) {
         if (v instanceof TextView) {
             TextView t = (TextView) v;
             Typeface tf = t.getTypeface();
             boolean b = tf != null && tf.isBold();
             t.setTypeface(typeface(c, b));
+            if (scale != 1f && !TAG_SCALED.equals(t.getTag())) {
+                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * scale);
+                t.setTag(TAG_SCALED);
+            }
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) fonts(g.getChildAt(i), c);
+            for (int i = 0; i < g.getChildCount(); i++) apply(g.getChildAt(i), c, scale);
         }
     }
 
@@ -51,34 +61,32 @@ public class Ui {
         return sb.toString();
     }
 
+    public static String pct(float scale) {
+        return ar(String.valueOf(Math.round(scale * 100))) + "٪";
+    }
+
     public static String greeting(Context c) {
         int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         return h >= 0 && h < 12 ? c.getString(R.string.greeting_morning) : c.getString(R.string.greeting_evening);
     }
 
-    public static String timeText() {
-        Calendar c = Calendar.getInstance();
-        int hh = c.get(Calendar.HOUR_OF_DAY);
-        int mm = c.get(Calendar.MINUTE);
-        int h12 = hh % 12;
-        if (h12 == 0) h12 = 12;
-        String ap = hh < 12 ? "ص" : "م";
-        return ar("" + h12) + ":" + ar(mm < 10 ? "0" + mm : "" + mm) + " " + ap;
-    }
-
-    /** الجمعة ١ يناير ٢٠٢٧ · ٩:٤٤ م */
-    public static String todayLine() {
-        Calendar c = Calendar.getInstance();
+    /** الجمعة ١ يناير ٢٠٢٧ */
+    public static String todayDate(Context c) {
+        Calendar cal = Calendar.getInstance();
         String[] days = { "الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت" };
         String[] months = { "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
                 "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر" };
-        int dow = c.get(Calendar.DAY_OF_WEEK) - 1;
+        int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
         if (dow < 0 || dow > 6) dow = 0;
-        int m = c.get(Calendar.MONTH);
+        int m = cal.get(Calendar.MONTH);
         if (m < 0 || m > 11) m = 0;
-        String line = days[dow] + " " + ar("" + c.get(Calendar.DAY_OF_MONTH)) + " "
-                + months[m] + " " + ar("" + c.get(Calendar.YEAR));
-        return line + " · " + timeText();
+        return days[dow] + " " + ar("" + cal.get(Calendar.DAY_OF_MONTH)) + " "
+                + months[m] + " " + ar("" + cal.get(Calendar.YEAR));
+    }
+
+    /** اللغة العربية · الصف الرابع الابتدائي · الترم الأول */
+    public static String subLine(Context c) {
+        return "اللغة العربية · الصف الرابع الابتدائي · الترم الأول";
     }
 
     public static void toast(Context c, String s) {
