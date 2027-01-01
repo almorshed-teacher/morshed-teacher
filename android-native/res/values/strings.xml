@@ -135,4 +135,5 @@ https://morshed-teacher.surge.sh</string>
   <string name="sync_done">اتزامنت البيانات</string>
   <string name="login_phone">رقم الموبايل</string>
   <string name="login_phone_hint">01xxxxxxxxx</string>
+  <string name="schedule_title">جدولك</string>
 </resources>

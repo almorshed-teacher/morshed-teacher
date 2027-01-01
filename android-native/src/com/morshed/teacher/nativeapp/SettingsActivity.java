@@ -54,19 +54,43 @@ public class SettingsActivity extends Activity {
             }
         });
         findViewById(R.id.rowUpdate).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) { openSite(); }
         });
         findViewById(R.id.rowAbout).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.version_label)); }
+            public void onClick(View v) {
+                new android.app.AlertDialog.Builder(SettingsActivity.this)
+                        .setTitle(R.string.app_name)
+                        .setMessage("مرشد المعلم — نسخة أندرويد أصلية\n"
+                                + "النسخة ١٫٠\n\n"
+                                + "توزيعة المنهج، التحضير، الأداءات اليومية، التقييم الأسبوعي، سجلات الرصد، "
+                                + "ملزمة المرشد، الإذاعة المدرسية، الإجازات الرسمية.\n\n"
+                                + "الموقع: morshed-teacher.surge.sh")
+                        .setPositiveButton("تمام", null)
+                        .show();
+            }
         });
         findViewById(R.id.rowSupport).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://wa.me/201212100188")));
+                } catch (Exception e) {
+                    Ui.toast(SettingsActivity.this, "مش قادر أفتح واتساب");
+                }
+            }
         });
         findViewById(R.id.rowPass).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) { changePassword(); }
         });
         findViewById(R.id.rowLogout).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(SettingsActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) {
+                if (!Sync.signedIn(SettingsActivity.this)) {
+                    Ui.toast(SettingsActivity.this, "مفيش حساب مسجل دخول");
+                    return;
+                }
+                Sync.signOut(SettingsActivity.this);
+                Ui.toast(SettingsActivity.this, "اتسجلت خروج");
+            }
         });
 
         SeekBar seek = (SeekBar) findViewById(R.id.fontSeek);
@@ -85,6 +109,49 @@ public class SettingsActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         refresh();
+    }
+
+    private void openSite() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://morshed-teacher.surge.sh")));
+        } catch (Exception e) {
+            Ui.toast(this, "مش قادر أفتح الموقع");
+        }
+    }
+
+    /** تغيير باسورد الحساب — بيتم على السيرفر وبيشتغل بعد كده على الموقع والتطبيق */
+    private void changePassword() {
+        if (!Sync.signedIn(this)) {
+            Ui.toast(this, "سجّل دخول الأول من «الحساب والمزامنة»");
+            return;
+        }
+        final android.widget.EditText in = new android.widget.EditText(this);
+        in.setHint("الباسورد الجديد (٦ حروف على الأقل)");
+        in.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        in.setPadding(pad, pad, pad, pad);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("تغيير الباسورد")
+                .setView(in)
+                .setPositiveButton("تغيير", new android.content.DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        final String pw = in.getText().toString();
+                        if (pw.length() < 6) { Ui.toast(SettingsActivity.this, "الباسورد لازم ٦ حروف على الأقل"); return; }
+                        new Thread(new Runnable() {
+                            public void run() {
+                                final String err = Sync.changePassword(SettingsActivity.this, pw);
+                                runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        Ui.toast(SettingsActivity.this, err == null ? "اتغير الباسورد" : err);
+                                    }
+                                });
+                            }
+                        }).start();
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
     }
 
     private void mark(int id, boolean on) {

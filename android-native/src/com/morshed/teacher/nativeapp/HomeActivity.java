@@ -169,8 +169,13 @@ public class HomeActivity extends Activity {
             }
         } else {
             t.setText("جدولك");
-            m.setText("مفيش جدول محفوظ لحد ما تضيفه");
+            m.setText(ScheduleActivity.todayText(this));
         }
+        p.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                open(classes ? PickActivity.class : ScheduleActivity.class);
+            }
+        });
     }
 
     private boolean panelIsClasses = true;

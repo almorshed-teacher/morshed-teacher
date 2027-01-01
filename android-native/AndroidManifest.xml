@@ -46,6 +46,12 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
+            android:name="com.morshed.teacher.nativeapp.ScheduleActivity"
+            android:exported="false"
+            android:label="@string/schedule_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
             android:name="com.morshed.teacher.nativeapp.LoginActivity"
             android:exported="false"
             android:label="@string/account_title"

@@ -97,6 +97,22 @@ public class Sync {
         }
     }
 
+    /** تغيير باسورد الحساب (بيأثر على الموقع والتطبيق) */
+    public static String changePassword(Context c, String newPass) {
+        if (!signedIn(c)) return "مفيش حساب";
+        try {
+            JSONObject body = new JSONObject();
+            body.put("password", newPass);
+            JSONObject r = put(c, "/auth/v1/user", body, token(c));
+            if (r == null) return "مش قادر أوصل للسيرفر";
+            if (r.has("error") || r.optString("error_description", "").length() > 0)
+                return arabicError(r.optString("error_description", r.optString("msg", "مش قادر أغير الباسورد")));
+            return null;
+        } catch (Exception e) {
+            return "مش قادر أغير الباسورد";
+        }
+    }
+
     public static void signOut(Context c) {
         p(c).edit().remove(P_ACCESS).remove(P_REFRESH).remove(P_UID).apply();
     }
@@ -199,6 +215,33 @@ public class Sync {
             if (upsert) {
                 con.setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal");
             }
+            OutputStream os = con.getOutputStream();
+            os.write(body.toString().getBytes("UTF-8"));
+            os.flush();
+            os.close();
+            int code = con.getResponseCode();
+            InputStream is = code >= 400 ? con.getErrorStream() : con.getInputStream();
+            String text = read(is);
+            JSONObject out = parseObject(text);
+            if (out == null) out = new JSONObject();
+            if (code >= 400) out.put("error", code);
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static JSONObject put(Context c, String path, JSONObject body, String bearer) {
+        try {
+            URL u = new URL(url(c) + path);
+            HttpURLConnection con = (HttpURLConnection) u.openConnection();
+            con.setRequestMethod("PUT");
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(20000);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            con.setRequestProperty("apikey", anon(c));
+            con.setRequestProperty("Authorization", "Bearer " + (bearer == null || bearer.length() == 0 ? anon(c) : bearer));
             OutputStream os = con.getOutputStream();
             os.write(body.toString().getBytes("UTF-8"));
             os.flush();

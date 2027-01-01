@@ -25,11 +25,48 @@ public class PrepActivity extends Activity {
                 startActivity(new Intent(PrepActivity.this, SettingsActivity.class));
             }
         });
-        View.OnClickListener tab = new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(PrepActivity.this, getString(R.string.soon)); }
-        };
-        findViewById(R.id.tabPrepDay).setOnClickListener(tab);
-        findViewById(R.id.tabPrepNotebook).setOnClickListener(tab);
-        findViewById(R.id.tabPrepCover).setOnClickListener(tab);
+        findViewById(R.id.tabPrepDay).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { select(0); }
+        });
+        findViewById(R.id.tabPrepNotebook).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { select(1); }
+        });
+        findViewById(R.id.tabPrepCover).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { select(2); }
+        });
+        select(0);
+    }
+
+    /** التبويبات بتشتغل: كل تبويب بيعرض محتواه (زي ١٢٩٩ — المحتوى لسه فاضي) */
+    private void select(int which) {
+        findViewById(R.id.tabPrepDay).setBackgroundResource(
+                which == 0 ? R.drawable.bg_tab_on : R.drawable.bg_tab_off);
+        findViewById(R.id.tabPrepNotebook).setBackgroundResource(
+                which == 1 ? R.drawable.bg_tab_on : R.drawable.bg_tab_off);
+        findViewById(R.id.tabPrepCover).setBackgroundResource(
+                which == 2 ? R.drawable.bg_tab_on : R.drawable.bg_tab_off);
+        ((TextView) findViewById(R.id.tabPrepDay)).setTextColor(which == 0 ? 0xFFFFFFFF : 0xFF3F6E72);
+        ((TextView) findViewById(R.id.tabPrepNotebook)).setTextColor(which == 1 ? 0xFFFFFFFF : 0xFF3F6E72);
+        ((TextView) findViewById(R.id.tabPrepCover)).setTextColor(which == 2 ? 0xFFFFFFFF : 0xFF3F6E72);
+
+        android.widget.LinearLayout host = (android.widget.LinearLayout) findViewById(R.id.prepHost);
+        host.removeAllViews();
+        String t, m;
+        int icon;
+        if (which == 0) {
+            t = "مفيش تحضير لليوم ده";
+            m = "هنضيفه أول ما نجهزه";
+            icon = R.drawable.tb_prep;
+        } else if (which == 1) {
+            t = "نماذج كشكول التحضير للطباعة";
+            m = "هنضيفها أول ما نجهزها";
+            icon = R.drawable.tb_prep;
+        } else {
+            t = "نماذج أغلفة دفتر التحضير";
+            m = "هنضيفها أول ما نجهزها";
+            icon = R.drawable.tb_prep;
+        }
+        Rows.add(this, host, icon, t, m, false);
+        Ui.fonts(host, this);
     }
 }

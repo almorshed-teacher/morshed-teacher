@@ -32,9 +32,11 @@ public class SectionsActivity extends Activity {
         row(box, R.drawable.tb_assess, "التقييم الأسبوعي", "تقييم الأسبوع وحلوله", AssessActivity.class);
         row(box, R.drawable.tb_rasd, "سجلات الرصد", "الدرجات والمواظبة", RasdActivity.class);
 
-        View packet = Rows.add(this, box, R.drawable.ic_book, "ملزمة المرشد", "ملزمة الترم — PDF", true);
+        View packet = Rows.add(this, box, R.drawable.ic_book, "ملزمة المرشد", "ملزمة الترم — طلب على واتساب", true);
         packet.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(SectionsActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) {
+                startActivity(new Intent(SectionsActivity.this, PacketActivity.class));
+            }
         });
         View radio = Rows.add(this, box, R.drawable.ic_mic, "الإذاعة المدرسية", "قسم اللغة العربية", true);
         radio.setOnClickListener(new View.OnClickListener() {
