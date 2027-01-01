@@ -23,10 +23,23 @@ public class BooksActivity extends Activity {
                 startActivity(new Intent(BooksActivity.this, SettingsActivity.class));
             }
         });
-        View.OnClickListener reader = new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(BooksActivity.this, getString(R.string.reader_soon)); }
-        };
-        findViewById(R.id.book1).setOnClickListener(reader);
-        findViewById(R.id.book2).setOnClickListener(reader);
+        findViewById(R.id.book1).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                openReader("ar4t1", getString(R.string.book_student_title), 154);
+            }
+        });
+        findViewById(R.id.book2).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                openReader("ar4t1a", getString(R.string.book_assmt_title), 74);
+            }
+        });
+    }
+
+    private void openReader(String dir, String title, int pages) {
+        Intent i = new Intent(this, ReaderActivity.class);
+        i.putExtra(ReaderActivity.EXTRA_DIR, dir);
+        i.putExtra(ReaderActivity.EXTRA_TITLE, title);
+        i.putExtra(ReaderActivity.EXTRA_PAGES, pages);
+        startActivity(i);
     }
 }

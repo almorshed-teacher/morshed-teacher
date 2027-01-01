@@ -44,6 +44,12 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
+            android:name="com.morshed.teacher.nativeapp.ReaderActivity"
+            android:exported="false"
+            android:label="@string/books_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
             android:name="com.morshed.teacher.nativeapp.PrepActivity"
             android:exported="false"
             android:label="@string/prep_tab_day"

@@ -79,4 +79,10 @@
   <string name="perf_sub">الأداء الصفي والمنزلي اليومي\nاللغة العربية · الصف الثاني الابتدائي · الترم الأول</string>
   <string name="assess_sub">اللغة العربية · الصف الثاني الابتدائي · الترم الأول</string>
   <string name="load_failed">مش قادرين نحمّل الصور. اتأكد من النت وجرّب تاني</string>
+  <string name="prev">السابق</string>
+  <string name="next">التالي</string>
+  <string name="loading">بيتحمّل…</string>
+  <string name="page_of">صفحة %1$s من %2$s</string>
+  <string name="book_student_title">كتاب الطالب — الترم الأول ٢٠٢٦/٢٠٢٧</string>
+  <string name="book_assmt_title">الأداءات والتقييمات — الترم الأول ٢٠٢٦/٢٠٢٧</string>
 </resources>
