@@ -12,14 +12,15 @@
       android:layout_height="wrap_content"
       android:orientation="vertical"
       android:background="@drawable/bg_header_home"
+      android:minHeight="159dp"
       android:paddingStart="16dp"
       android:paddingEnd="16dp"
-      android:paddingTop="10dp"
+      android:paddingTop="20dp"
       android:paddingBottom="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="36dp"
+        android:layout_height="44dp"
         android:layoutDirection="ltr"
         android:orientation="horizontal"
         android:gravity="center_vertical">
@@ -62,7 +63,7 @@
         <FrameLayout
             android:layout_width="13dp"
             android:layout_height="13dp"
-            android:layout_gravity="top|start"
+            android:layout_gravity="top|end"
             android:background="@drawable/bg_knob">
 
           <ImageView
@@ -124,6 +125,7 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="end"
         android:layout_marginTop="4dp"
         android:orientation="horizontal">
 
@@ -153,11 +155,14 @@
       android:layout_height="wrap_content"
       android:layout_marginTop="10dp"
       android:gravity="center"
-      android:orientation="horizontal">
+      android:orientation="horizontal"
+      android:paddingStart="38dp"
+      android:paddingEnd="38dp">
 
     <LinearLayout
         android:id="@+id/tabClasses"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
+        android:layout_weight="1"
         android:layout_height="41dp"
         android:gravity="center"
         android:orientation="vertical"
@@ -195,7 +200,7 @@
 
       <View
           android:id="@+id/underlineClasses"
-          android:layout_width="56dp"
+          android:layout_width="46dp"
           android:layout_height="2.5dp"
           android:layout_marginTop="6dp"
           android:background="@color/amber" />
@@ -203,9 +208,9 @@
 
     <LinearLayout
         android:id="@+id/tabSchedule"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="41dp"
-        android:layout_marginStart="26dp"
+        android:layout_weight="1"
         android:gravity="center"
         android:orientation="vertical"
         android:paddingStart="14dp"
@@ -242,11 +247,10 @@
 
       <View
           android:id="@+id/underlineSchedule"
-          android:layout_width="56dp"
+          android:layout_width="46dp"
           android:layout_height="2.5dp"
           android:layout_marginTop="6dp"
-          android:background="@color/amber"
-          android:visibility="invisible" />
+          android:background="@color/amber" />
     </LinearLayout>
   </LinearLayout>
 
@@ -262,7 +266,7 @@
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:paddingTop="20dp">
+        android:paddingTop="14dp">
 
       <LinearLayout
           android:id="@+id/tabPanel"
@@ -316,6 +320,11 @@
             android:textSize="11.5sp" />
       </LinearLayout>
 
+      <!-- خانة «جدولي» الفاضية في ١٢٩٩ (myslot) — بتخلي المربعات في نفس مكانها -->
+      <Space
+          android:layout_width="match_parent"
+          android:layout_height="114dp" />
+
       <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
@@ -326,14 +335,14 @@
           <TextView style="@style/NhLabel" android:text="@string/t_dist" />
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/cardBooks" style="@style/NhTile" android:layout_marginStart="12dp">
-          <ImageView style="@style/NhIcon" android:src="@drawable/tb_books" android:contentDescription="@string/t_books" />
-          <TextView style="@style/NhLabel" android:text="@string/t_books" />
-        </LinearLayout>
-
         <LinearLayout android:id="@+id/cardPrep" style="@style/NhTile" android:layout_marginStart="12dp">
           <ImageView style="@style/NhIcon" android:src="@drawable/tb_prep" android:contentDescription="@string/t_prep" />
           <TextView style="@style/NhLabel" android:text="@string/t_prep" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/cardPerf" style="@style/NhTile" android:layout_marginStart="12dp">
+          <ImageView style="@style/NhIcon" android:src="@drawable/tb_perf" android:contentDescription="@string/t_perf" />
+          <TextView style="@style/NhLabel" android:text="@string/t_perf" />
         </LinearLayout>
       </LinearLayout>
 
@@ -342,11 +351,6 @@
           android:layout_height="wrap_content"
           android:layout_marginTop="12dp"
           android:orientation="horizontal">
-
-        <LinearLayout android:id="@+id/cardPerf" style="@style/NhTile">
-          <ImageView style="@style/NhIcon" android:src="@drawable/tb_perf" android:contentDescription="@string/t_perf" />
-          <TextView style="@style/NhLabel" android:text="@string/t_perf" />
-        </LinearLayout>
 
         <LinearLayout android:id="@+id/cardAssess" style="@style/NhTile" android:layout_marginStart="12dp">
           <ImageView style="@style/NhIcon" android:src="@drawable/tb_assess" android:contentDescription="@string/t_assess" />
@@ -375,7 +379,7 @@
             android:layout_width="0dp"
             android:layout_height="55dp"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_vertical|start"
             android:orientation="horizontal">
 
           <TextView
@@ -406,10 +410,26 @@
         </LinearLayout>
       </LinearLayout>
 
+      <Space
+          android:layout_width="match_parent"
+          android:layout_height="14dp" />
+    </LinearLayout>
+  </ScrollView>
+
+
+  <!-- رقم النسخة + شارك التطبيق — ثابتين تحت زي ١٢٩٩ -->
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:paddingStart="14dp"
+      android:paddingEnd="14dp"
+      android:paddingBottom="2dp">
+
       <TextView
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:layout_marginTop="60dp"
+          android:layout_marginTop="4dp"
           android:layout_gravity="end"
           android:text="@string/version_label"
           android:textColor="#9AB6B3"
@@ -449,11 +469,7 @@
             android:textStyle="bold" />
       </LinearLayout>
 
-      <Space
-          android:layout_width="match_parent"
-          android:layout_height="14dp" />
-    </LinearLayout>
-  </ScrollView>
+  </LinearLayout>
 
   <!-- شريط التنقل -->
   <LinearLayout
@@ -499,7 +515,7 @@
       <LinearLayout
           android:id="@+id/navVisit"
           android:layout_width="0dp"
-          android:layout_height="34dp"
+          android:layout_height="42dp"
           android:layout_weight="1"
           android:gravity="center"
           android:orientation="vertical">
@@ -514,7 +530,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/nav_visit"
-            android:textColor="@color/ink"
+            android:textColor="#16282C"
             android:textSize="10.5sp"
             android:textStyle="bold" />
       </LinearLayout>
@@ -522,7 +538,7 @@
       <LinearLayout
           android:id="@+id/navContact"
           android:layout_width="0dp"
-          android:layout_height="34dp"
+          android:layout_height="42dp"
           android:layout_weight="1"
           android:gravity="center"
           android:orientation="vertical">
@@ -537,7 +553,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/nav_contact"
-            android:textColor="@color/ink"
+            android:textColor="#16282C"
             android:textSize="10.5sp"
             android:textStyle="bold" />
       </LinearLayout>
@@ -545,7 +561,7 @@
       <LinearLayout
           android:id="@+id/navMore"
           android:layout_width="0dp"
-          android:layout_height="34dp"
+          android:layout_height="42dp"
           android:layout_weight="1"
           android:gravity="center"
           android:orientation="vertical">
@@ -560,7 +576,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/nav_more"
-            android:textColor="@color/ink"
+            android:textColor="#16282C"
             android:textSize="10.5sp"
             android:textStyle="bold" />
       </LinearLayout>

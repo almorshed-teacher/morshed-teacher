@@ -229,7 +229,7 @@ public class Lang {
         m.put("مفيش نت", "No internet");
         m.put("ملزمة الترم — طلب على واتساب", "Term booklet — request on WhatsApp");
         m.put("ملزمة المرشد", "Morshed booklet");
-        m.put("نسخة ١٥", "Version 15");
+        m.put("نسخة 15", "Version 15");
         m.put("نغمة الرنة", "Ringtone");
         m.put("نفس إيميل حساب الموقع", "Same phone as your website account");
         m.put("نماذج أغلفة دفتر التحضير", "Printable prep-cover templates");

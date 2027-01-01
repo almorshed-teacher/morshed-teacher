@@ -52,7 +52,6 @@ public class HomeActivity extends BaseActivity {
         click(R.id.cardPerf, PerfActivity.class);
         click(R.id.cardAssess, AssessActivity.class);
         click(R.id.cardRasd, RasdActivity.class);
-        findViewById(R.id.cardBooks).setVisibility(View.GONE);
         findViewById(R.id.cardAll).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(HomeActivity.this, SectionsActivity.class)); }
         });
@@ -252,9 +251,10 @@ public class HomeActivity extends BaseActivity {
         catch (Exception e) { Ui.toast(this, getString(R.string.soon)); }
     }
 
+    /** ١٢٩٩ بيسيب الشرطة الصفرا تحت التبويبين الاتنين — التبديل بس بيفتح اللوحة */
     private void selectTab(boolean classes) {
-        findViewById(R.id.underlineClasses).setVisibility(classes ? View.VISIBLE : View.INVISIBLE);
-        findViewById(R.id.underlineSchedule).setVisibility(classes ? View.INVISIBLE : View.VISIBLE);
+        findViewById(R.id.underlineClasses).setVisibility(View.VISIBLE);
+        findViewById(R.id.underlineSchedule).setVisibility(View.VISIBLE);
     }
 
     private void refresh() {
