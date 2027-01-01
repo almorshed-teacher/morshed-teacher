@@ -94,4 +94,15 @@
   <string name="retry">حاول تاني</string>
   <string name="book_offline_title">مفيش نت</string>
   <string name="book_offline_msg">كتب الوزارة بتفتح من الموقع، فمحتاجة إنترنت. وصّل النت وجرّب تاني.</string>
+  <string name="holidays_title">الإجازات والعطلات الرسمية</string>
+  <string name="sections_title">أقسام المادة</string>
+  <string name="radio_title">الإذاعة المدرسية</string>
+  <string name="cert_title">شهادة التقدير</string>
+  <string name="cert_offline_msg">شهادة التقدير بتفتح من الموقع، فمحتاجة إنترنت. وصّل النت وجرّب تاني.</string>
+  <string name="more_title">المزيد</string>
+  <string name="more_sub">كل أدوات المعلم المشتركة</string>
+  <string name="packet_title">ملزمة المرشد</string>
+  <string name="invite_title">شارك التطبيق</string>
+  <string name="invite_text">جرّب تطبيق «مرشد المعلم» — تحضير الدروس وملازم اللغة العربية:
+https://morshed-teacher.surge.sh</string>
 </resources>

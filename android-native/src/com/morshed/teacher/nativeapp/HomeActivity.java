@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 /** الشاشة الرئيسية — مطابقة لتصميم ١٢٩٩ */
@@ -32,11 +33,14 @@ public class HomeActivity extends Activity {
             public void onClick(View v) { pickPhoto(); }
         });
 
+        findViewById(R.id.panelAction).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Ui.toast(HomeActivity.this, getString(R.string.soon)); }
+        });
         findViewById(R.id.tabClasses).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { selectTab(true); }
+            public void onClick(View v) { selectTab(true); showPanel(true); }
         });
         findViewById(R.id.tabSchedule).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { selectTab(false); }
+            public void onClick(View v) { selectTab(false); showPanel(false); }
         });
 
         click(R.id.cardDist, DistActivity.class);
@@ -45,7 +49,9 @@ public class HomeActivity extends Activity {
         click(R.id.cardAssess, AssessActivity.class);
         click(R.id.cardRasd, RasdActivity.class);
         findViewById(R.id.cardBooks).setVisibility(View.GONE);
-        click(R.id.cardAll, null);
+        findViewById(R.id.cardAll).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(HomeActivity.this, SectionsActivity.class)); }
+        });
 
         findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -68,7 +74,7 @@ public class HomeActivity extends Activity {
             public void onClick(View v) { openUrl(WHATSAPP); }
         });
         findViewById(R.id.navMore).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Ui.toast(HomeActivity.this, getString(R.string.soon)); }
+            public void onClick(View v) { showMoreSheet(); }
         });
     }
 
@@ -126,6 +132,87 @@ public class HomeActivity extends Activity {
 
     private void open(Class<?> target) {
         try { startActivity(new Intent(this, target)); } catch (Exception e) { }
+    }
+
+    /** لوحة فصولك/جدولك تحت التبويبات — نفس فكرة ١٢٩٩ (فاضية لحد ما تبقى فيه بيانات) */
+    private void showPanel(boolean classes) {
+        View p = findViewById(R.id.tabPanel);
+        TextView t = (TextView) findViewById(R.id.panelTitle);
+        TextView m = (TextView) findViewById(R.id.panelMeta);
+        if (p.getVisibility() == View.VISIBLE && panelIsClasses == classes) {
+            p.setVisibility(View.GONE);
+            return;
+        }
+        panelIsClasses = classes;
+        p.setVisibility(View.VISIBLE);
+        if (classes) {
+            t.setText("اختر فصولك");
+            m.setText("لسه مختارش فصولك");
+        } else {
+            t.setText("جدولك");
+            m.setText("مفيش جدول محفوظ لحد ما تضيفه");
+        }
+    }
+
+    private boolean panelIsClasses = true;
+
+    /** شيت «المزيد» زي ١٢٩٩: ٦ عناصر من تحت */
+    private void showMoreSheet() {
+        final android.app.Dialog dlg = new android.app.Dialog(this, R.style.SheetTheme);
+        View v = getLayoutInflater().inflate(R.layout.sheet_more, null);
+        dlg.setContentView(v);
+        android.view.Window win = dlg.getWindow();
+        if (win != null) {
+            win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            win.setGravity(android.view.Gravity.BOTTOM);
+            win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+        }
+        android.widget.LinearLayout list = (android.widget.LinearLayout) v.findViewById(R.id.sheetList);
+        sheetRow(dlg, list, R.drawable.ic_award, getString(R.string.cert_title), CertActivity.class);
+        sheetRow(dlg, list, R.drawable.ic_mic, getString(R.string.radio_title), RadioActivity.class);
+        sheetRow(dlg, list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
+        sheetRow(dlg, list, R.drawable.ic_book, getString(R.string.packet_title), null);
+        final android.widget.LinearLayout listRef = list;
+        View share = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, listRef, false);
+        ((android.widget.ImageView) share.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_share);
+        ((android.widget.TextView) share.findViewById(R.id.sheetLabel)).setText(R.string.invite_title);
+        share.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) { dlg.dismiss(); shareApp(); }
+        });
+        listRef.addView(share);
+        View settings = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, listRef, false);
+        ((android.widget.ImageView) settings.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_gear);
+        ((android.widget.TextView) settings.findViewById(R.id.sheetLabel)).setText(R.string.settings_title);
+        settings.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) { dlg.dismiss(); open(SettingsActivity.class); }
+        });
+        listRef.addView(settings);
+        Ui.fonts(v, this);
+        dlg.show();
+    }
+
+    private void sheetRow(final android.app.Dialog dlg, android.widget.LinearLayout list,
+                          int icon, String label, final Class<?> target) {
+        View row = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
+        ((android.widget.ImageView) row.findViewById(R.id.sheetIcon)).setImageResource(icon);
+        ((android.widget.TextView) row.findViewById(R.id.sheetLabel)).setText(label);
+        row.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                dlg.dismiss();
+                if (target == null) Ui.toast(HomeActivity.this, getString(R.string.soon));
+                else open(target);
+            }
+        });
+        list.addView(row);
+    }
+
+    private void shareApp() {
+        try {
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("text/plain");
+            i.putExtra(Intent.EXTRA_TEXT, getString(R.string.invite_text));
+            startActivity(Intent.createChooser(i, getString(R.string.invite_title)));
+        } catch (Exception e) { }
     }
 
     private void openUrl(String url) {

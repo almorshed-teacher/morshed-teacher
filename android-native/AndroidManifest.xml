@@ -46,6 +46,30 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
+            android:name="com.morshed.teacher.nativeapp.HolidaysActivity"
+            android:exported="false"
+            android:label="@string/holidays_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.SectionsActivity"
+            android:exported="false"
+            android:label="@string/sections_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.RadioActivity"
+            android:exported="false"
+            android:label="@string/radio_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.CertActivity"
+            android:exported="false"
+            android:label="@string/cert_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
             android:name="com.morshed.teacher.nativeapp.RasdActivity"
             android:exported="false"
             android:label="@string/rasd_title"
