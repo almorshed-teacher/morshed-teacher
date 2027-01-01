@@ -46,21 +46,9 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
-            android:name="com.morshed.teacher.nativeapp.ReaderActivity"
-            android:exported="false"
-            android:label="@string/books_title"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
-
-        <activity
             android:name="com.morshed.teacher.nativeapp.RasdActivity"
             android:exported="false"
             android:label="@string/rasd_title"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
-
-        <activity
-            android:name="com.morshed.teacher.nativeapp.ReaderWebActivity"
-            android:exported="false"
-            android:label="@string/books_title"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
@@ -91,12 +79,6 @@
             android:name="com.morshed.teacher.nativeapp.DistActivity"
             android:exported="false"
             android:label="@string/dist_title"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
-
-        <activity
-            android:name="com.morshed.teacher.nativeapp.BooksActivity"
-            android:exported="false"
-            android:label="@string/books_title"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity

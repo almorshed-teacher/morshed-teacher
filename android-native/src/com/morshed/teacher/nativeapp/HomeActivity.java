@@ -40,11 +40,11 @@ public class HomeActivity extends Activity {
         });
 
         click(R.id.cardDist, DistActivity.class);
-        click(R.id.cardBooks, BooksActivity.class);
         click(R.id.cardPrep, PrepActivity.class);
         click(R.id.cardPerf, PerfActivity.class);
         click(R.id.cardAssess, AssessActivity.class);
         click(R.id.cardRasd, RasdActivity.class);
+        findViewById(R.id.cardBooks).setVisibility(View.GONE);
         click(R.id.cardAll, null);
 
         findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {
