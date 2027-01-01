@@ -47,9 +47,9 @@
 
       <View
           android:id="@+id/underArabic"
-          android:layout_width="60dp"
-          android:layout_height="2.5dp"
-          android:layout_marginTop="4dp"
+          android:layout_width="match_parent"
+          android:layout_height="3dp"
+          android:layout_marginTop="5dp"
           android:background="@color/amber" />
     </LinearLayout>
 
@@ -89,9 +89,9 @@
 
       <View
           android:id="@+id/underReligion"
-          android:layout_width="60dp"
-          android:layout_height="2.5dp"
-          android:layout_marginTop="4dp"
+          android:layout_width="match_parent"
+          android:layout_height="3dp"
+          android:layout_marginTop="5dp"
           android:background="@color/amber"
           android:visibility="invisible" />
     </LinearLayout>
@@ -102,7 +102,7 @@
       android:layout_height="wrap_content"
       android:orientation="horizontal"
       android:paddingStart="13dp"
-      android:paddingEnd="13dp">
+      android:paddingEnd="58dp">
 
     <View
         android:layout_width="0dp"

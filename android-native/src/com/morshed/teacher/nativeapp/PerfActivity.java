@@ -37,6 +37,7 @@ public class PerfActivity extends BaseActivity {
         findViewById(R.id.subjReligion).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { pickSubject(false); }
         });
+        ((TextView) findViewById(R.id.btnSolve)).getPaint().setUnderlineText(true);
         findViewById(R.id.btnSolve).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 solved = !solved;
