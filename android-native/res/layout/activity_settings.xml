@@ -131,7 +131,7 @@
       <!-- تحديث التطبيق -->
       <LinearLayout android:id="@+id/rowUpdate" style="@style/SetRow">
         <FrameLayout style="@style/SetIcon">
-          <ImageView style="@style/IconInside" android:src="@drawable/ic_update" android:contentDescription="@string/s_update" />
+          <ImageView style="@style/IconInside" android:src="@drawable/ic_help_refresh" android:contentDescription="@string/s_update" />
         </FrameLayout>
         <TextView style="@style/SetLabel" android:text="@string/s_update" />
         <FrameLayout style="@style/SetGo">
@@ -153,7 +153,7 @@
       <!-- الدعم -->
       <LinearLayout android:id="@+id/rowSupport" style="@style/SetRow">
         <FrameLayout style="@style/SetIcon">
-          <ImageView style="@style/IconInside" android:src="@drawable/ic_help" android:contentDescription="@string/s_support" />
+          <ImageView style="@style/IconInside" android:src="@drawable/ic_help_refresh" android:contentDescription="@string/s_support" />
         </FrameLayout>
         <TextView style="@style/SetLabel" android:text="@string/s_support" />
         <FrameLayout style="@style/SetGo">

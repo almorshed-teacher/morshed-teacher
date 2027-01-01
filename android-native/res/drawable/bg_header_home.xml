@@ -7,11 +7,9 @@
       <corners android:bottomLeftRadius="30dp" android:bottomRightRadius="30dp"/>
     </shape>
   </item>
-  <item>
+  <item android:gravity="top|left" android:left="-40dp" android:top="-90dp" android:width="220dp" android:height="220dp">
     <shape android:shape="oval">
-      <gradient android:type="radial" android:gradientRadius="120dp"
-          android:centerX="0.18" android:centerY="0.05"
-          android:startColor="#40FFFFFF" android:endColor="#00FFFFFF"/>
+      <solid android:color="#24FFFFFF"/>
     </shape>
   </item>
 </layer-list>
