@@ -165,4 +165,13 @@ https://morshed-teacher.surge.sh</string>
   <string name="ch_wa">واتساب</string>
   <string name="ch_tg">تليجرام</string>
   <string name="ch_ms">ماسنجر</string>
+  <string name="term_first">الترم الأول</string>
+  <string name="term_second">الترم الثاني</string>
+  <string name="sec_sections">أقسام المادة</string>
+  <string name="sec_dist_meta">توزيعة الوزارة وتوزيعة المرشد</string>
+  <string name="sec_prep_meta">التحضير اليومي ونماذج الدفتر</string>
+  <string name="sec_perf_meta">أداءات الأسبوع وحلولها</string>
+  <string name="sec_assess_meta">تقييم الأسبوع وحلوله</string>
+  <string name="sec_rasd_meta">الدرجات والمواظبة</string>
+  <string name="year_2627">العام الدراسي ٢٠٢٦ / ٢٠٢٧</string>
 </resources>

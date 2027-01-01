@@ -279,6 +279,15 @@ public class Lang {
         m.put("إلغاء", "Cancel");
         m.put("اختر فصولك", "Pick your classes");
         m.put("لسه مختارش فصولك", "No classes yet");
+        m.put("الترم الأول", "Term 1");
+        m.put("الترم الثاني", "Term 2");
+        m.put("أقسام المادة", "Subject sections");
+        m.put("توزيعة الوزارة وتوزيعة المرشد", "Ministry plan and Morshed plan");
+        m.put("التحضير اليومي ونماذج الدفتر", "Daily preparation and notebook templates");
+        m.put("أداءات الأسبوع وحلولها", "The week's performance and its solutions");
+        m.put("تقييم الأسبوع وحلوله", "The week's test and its solutions");
+        m.put("الدرجات والمواظبة", "Grades & attendance");
+        m.put("العام الدراسي ٢٠٢٦ / ٢٠٢٧", "School year 2026 / 2027");
         M = m;
         return m;
     }
