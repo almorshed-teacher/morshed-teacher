@@ -37,15 +37,37 @@ public class Sync {
 
     public static String email(Context c) { return Prefs.p(c).getString(P_EMAIL, ""); }
 
+    /** نفس طريقة الموقع: رقم الموبايل → <20xxxxxxxxx>@teachers.morshed.app */
+    public static String emailFor(String phone) {
+        String d = normNum(phone);
+        if (d.startsWith("0")) d = "20" + d.substring(1);
+        return d + "@teachers.morshed.app";
+    }
+
+    public static String normNum(String v) {
+        if (v == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (char ch : v.toCharArray()) {
+            if (ch >= '\u0660' && ch <= '\u0669') sb.append((char) ('0' + (ch - '\u0660')));
+            else if (ch >= '\u06F0' && ch <= '\u06F9') sb.append((char) ('0' + (ch - '\u06F0')));
+            else if (ch >= '0' && ch <= '9') sb.append(ch);
+        }
+        return sb.toString();
+    }
+
     private static SharedPreferences p(Context c) { return Prefs.p(c); }
 
     // ---------- الحساب ----------
 
-    public static String signUp(Context c, String email, String password) {
+    public static String signUp(Context c, String phone, String name, String password) {
         try {
             JSONObject body = new JSONObject();
-            body.put("email", email);
+            body.put("email", emailFor(phone));
             body.put("password", password);
+            JSONObject meta = new JSONObject();
+            meta.put("phone", normNum(phone));
+            meta.put("full_name", name);
+            body.put("data", meta);
             JSONObject r = post(c, "/auth/v1/signup", body, null, false);
             if (r == null) return "مش قادر أوصل للسيرفر. جرّب لما النت يرجع.";
             if (r.has("error") || r.has("msg")) return arabicError(r.optString("msg", r.optString("error_description", "مش قادر أعمل الحساب")));
@@ -56,10 +78,10 @@ public class Sync {
         }
     }
 
-    public static String signIn(Context c, String email, String password) {
+    public static String signIn(Context c, String phone, String password) {
         try {
             JSONObject body = new JSONObject();
-            body.put("email", email);
+            body.put("email", emailFor(phone));
             body.put("password", password);
             JSONObject r = post(c, "/auth/v1/token?grant_type=password", body, null, false);
             if (r == null) return "مش قادر أوصل للسيرفر. جرّب لما النت يرجع.";
@@ -68,7 +90,7 @@ public class Sync {
             }
             if (!r.has("access_token")) return arabicError(r.optString("msg", "بيانات الدخول غلط"));
             storeSession(c, r);
-            p(c).edit().putString(P_EMAIL, email).apply();
+            p(c).edit().putString(P_EMAIL, emailFor(phone)).apply();
             return null;
         } catch (Exception e) {
             return "حصلت مشكلة في الدخول";

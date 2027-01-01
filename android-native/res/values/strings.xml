@@ -133,4 +133,6 @@ https://morshed-teacher.surge.sh</string>
   <string name="login_working">بيدخل…</string>
   <string name="sync_working">بيزامن…</string>
   <string name="sync_done">اتزامنت البيانات</string>
+  <string name="login_phone">رقم الموبايل</string>
+  <string name="login_phone_hint">01xxxxxxxxx</string>
 </resources>
