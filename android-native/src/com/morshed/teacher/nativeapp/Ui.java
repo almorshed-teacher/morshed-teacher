@@ -22,18 +22,36 @@ public class Ui {
     public static Typeface typeface(Context c, int weight) {
         try {
             if (weight >= 600) {
-                if (bold == null) bold = Typeface.createFromAsset(c.getAssets(), "fonts/tajawal_700.ttf");
+                if (bold == null) bold = load(c, "fonts/tajawal_700.ttf");
                 return bold;
             }
             if (weight <= 400) {
-                if (light == null) light = Typeface.createFromAsset(c.getAssets(), "fonts/tajawal_300.ttf");
+                if (light == null) light = load(c, "fonts/tajawal_300.ttf");
                 return light;
             }
-            if (reg == null) reg = Typeface.createFromAsset(c.getAssets(), "fonts/tajawal_500.ttf");
+            if (reg == null) reg = load(c, "fonts/tajawal_500.ttf");
             return reg;
         } catch (Exception e) {
             return weight >= 600 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
         }
+    }
+
+    /**
+     * خط ١٢٩٩ (Tajawal) مع خط النظام كاحتياطي — ملفات ١٢٩٩ فيها الحروف العربية بس،
+     * فأي حرف لاتيني أو رقم إنجليزي لازم يتاخد من خط النظام زي ما المتصفح بيعمل بالظبط.
+     */
+    private static Typeface load(Context c, String path) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.graphics.fonts.Font f =
+                        new android.graphics.fonts.Font.Builder(c.getAssets(), path).build();
+                android.graphics.fonts.FontFamily fam =
+                        new android.graphics.fonts.FontFamily.Builder(f).build();
+                return new Typeface.CustomFallbackBuilder(fam)
+                        .setSystemFallback("sans-serif").build();
+            }
+        } catch (Throwable ignored) { }
+        return Typeface.createFromAsset(c.getAssets(), path);
     }
 
     public static Typeface typeface(Context c, boolean b) {

@@ -229,7 +229,7 @@ public class Lang {
         m.put("مفيش نت", "No internet");
         m.put("ملزمة الترم — طلب على واتساب", "Term booklet — request on WhatsApp");
         m.put("ملزمة المرشد", "Morshed booklet");
-        m.put("نسخة 17", "Version 17");
+        m.put("نسخة 18", "Version 18");
         m.put("نغمة الرنة", "Ringtone");
         m.put("نفس إيميل حساب الموقع", "Same phone as your website account");
         m.put("نماذج أغلفة دفتر التحضير", "Printable prep-cover templates");
@@ -237,6 +237,17 @@ public class Lang {
         m.put("نماذج لغلاف التحضير للطباعة", "Printable prep-cover templates");
         m.put("نماذج لكشكول التحضير للطباعة", "Printable prep-notebook templates");
         m.put("نوفمبر", "November");
+        m.put("الجدول", "Table");
+        m.put("عرض الجدول", "View table");
+        m.put("تفريغ الخانات دفعة واحدة", "Clear all cells");
+        m.put("حفظ", "Save");
+        m.put("اعتبارًا من", "Effective from");
+        m.put("النسخ السابقة", "Previous versions");
+        m.put("مفعّل", "On");
+        m.put("متوقف", "Off");
+        m.put("مش مخطوطة", "Not set");
+        m.put("مفيش نسخ سابقة لسه", "No previous versions yet");
+        m.put(" (الأحدث)", " (latest)");
         m.put("هتتفتح في المرحلة الجاية", "Coming in the next stage");
         m.put("هنضيف الإذاعة أول ما نجهزها", "We will add it as soon as it is ready");
         m.put("هنضيفه أول ما نجهزه", "We will add it as soon as it is ready");
