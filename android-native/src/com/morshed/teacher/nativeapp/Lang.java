@@ -229,7 +229,7 @@ public class Lang {
         m.put("مفيش نت", "No internet");
         m.put("ملزمة الترم — طلب على واتساب", "Term booklet — request on WhatsApp");
         m.put("ملزمة المرشد", "Morshed booklet");
-        m.put("نسخة 18", "Version 18");
+        m.put("نسخة 19", "Version 19");
         m.put("نغمة الرنة", "Ringtone");
         m.put("نفس إيميل حساب الموقع", "Same phone as your website account");
         m.put("نماذج أغلفة دفتر التحضير", "Printable prep-cover templates");
@@ -237,6 +237,17 @@ public class Lang {
         m.put("نماذج لغلاف التحضير للطباعة", "Printable prep-cover templates");
         m.put("نماذج لكشكول التحضير للطباعة", "Printable prep-notebook templates");
         m.put("نوفمبر", "November");
+        m.put("توقيت الحصص", "Lesson times");
+        m.put("٣ أرقام بس، والباقي يتحسب لوحده.", "Three numbers only, the rest is calculated.");
+        m.put("بداية اليوم", "Day start");
+        m.put("مدة الحصة", "Lesson length");
+        m.put("استراحة قصيرة بين الحصص", "Short break between lessons");
+        m.put("الفسحة الكبيرة بعد الحصة التالتة", "Long break after the third lesson");
+        m.put("كمّل الحصص السبع", "Fill all seven lessons");
+        m.put("استخدم الافتراضي الجاهز", "Use the ready default");
+        m.put("دقيقة", "min");
+        m.put("دقايق", "mins");
+        m.put("مش مخطوطة", "Not set");
         m.put("الجدول", "Table");
         m.put("عرض الجدول", "View table");
         m.put("تفريغ الخانات دفعة واحدة", "Clear all cells");

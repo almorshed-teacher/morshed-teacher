@@ -121,7 +121,10 @@ public class ScheduleActivity extends BaseActivity {
 
         host.addView(grid(a, host, d));
 
-        if (editMode) host.addView(savebar(a, host, d));
+        if (editMode) {
+            host.addView(savebar(a, host, d));
+            host.addView(timesCard(a, host, d));
+        }
         else {
             host.addView(underrow(a, host, d));
             host.addView(togglerow(a, host, d));
@@ -190,15 +193,33 @@ public class ScheduleActivity extends BaseActivity {
                 int sub = lessonOf(a, dayAr, p);
                 boolean filled = sub >= 0 && sub < Ui.SUBJECTS.length;
                 int bg = (day % 2 == 1) ? R.drawable.bg_td_alt : R.drawable.bg_td;
-                TextView cell = td(a, filled ? Lang.t(a, Ui.SUBJECTS[sub]) : "—",
-                        filled ? 10.5f : 12, filled ? 0xFF103330 : 0xFFA9A9A9, bg, d);
-                cell.setLayoutParams(new LinearLayout.LayoutParams(0, dh, 1f));
+                android.widget.FrameLayout box = new android.widget.FrameLayout(a);
+                box.setBackgroundResource(bg);
+                box.setLayoutParams(new LinearLayout.LayoutParams(0, dh, 1f));
+                if (filled) {
+                    TextView tv = td(a, Lang.t(a, Ui.SUBJECTS[sub]), 10.5f, 0xFF103330, 0, d);
+                    tv.setBackgroundColor(0x00000000);
+                    android.widget.FrameLayout.LayoutParams tlp =
+                            new android.widget.FrameLayout.LayoutParams(
+                                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
+                    tlp.gravity = Gravity.CENTER;
+                    box.addView(tv, tlp);
+                } else {
+                    View dash = new View(a);
+                    dash.setBackgroundColor(0xFFC9C9C9);
+                    android.widget.FrameLayout.LayoutParams dlp =
+                            new android.widget.FrameLayout.LayoutParams(
+                                    (int) (14 * d), Math.max(1, (int) (1.5 * d)));
+                    dlp.gravity = Gravity.CENTER;
+                    box.addView(dash, dlp);
+                }
                 if (editMode) {
-                    cell.setOnClickListener(new View.OnClickListener() {
+                    box.setOnClickListener(new View.OnClickListener() {
                         public void onClick(View v) { pickCell(a, dayAr, pp, host); }
                     });
                 }
-                row.addView(cell);
+                row.addView(box);
             }
             wrap.addView(row);
         }
@@ -266,6 +287,7 @@ public class ScheduleActivity extends BaseActivity {
         clear.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 setGrid(a, new JSONObject());
+                syncLessons(a);
                 dirty = true;
                 buildInline(a, host);
             }
@@ -288,6 +310,7 @@ public class ScheduleActivity extends BaseActivity {
             public void onClick(View v) {
                 if (!dirty) return;
                 pushHistory(a);
+                syncLessons(a);
                 editMode = false;
                 dirty = false;
                 AlarmScheduler.reschedule(a);
@@ -421,7 +444,7 @@ public class ScheduleActivity extends BaseActivity {
         times.addView(tl, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         TextView tv = new TextView(a);
-        tv.setText(R.string.times_not_set);
+        tv.setText(timesState(a));
         tv.setTextSize(10.5f);
         tv.setTypeface(Ui.typeface(a, Ui.W_MED));
         tv.setTextColor(0xFF63807D);
@@ -493,6 +516,279 @@ public class ScheduleActivity extends BaseActivity {
         Sync.background(a);
     }
 
+    // ===== توقيت الحصص: ٤ أرقام بس والباقي يتحسب لوحده (زي ١٢٩٩) =====
+    private static final String TF_KEY = "schedule_tf";
+
+    private static JSONObject tf(android.app.Activity a) {
+        JSONObject o;
+        try { o = new JSONObject(Prefs.p(a).getString(TF_KEY, "{}")); }
+        catch (Exception e) { o = new JSONObject(); }
+        try {
+            if (!o.has("start")) {
+                o.put("start", "07:45");
+                o.put("dur", 45);
+                o.put("brk", 0);
+                o.put("big", 20);
+                o.put("bigAfter", 2);
+            }
+        } catch (Exception e) { }
+        return o;
+    }
+
+    private static void saveTf(android.app.Activity a, JSONObject o) {
+        Prefs.p(a).edit().putString(TF_KEY, o.toString()).apply();
+    }
+
+    private static int toMin(String hhmm) {
+        try {
+            String[] p = hhmm.split(":");
+            return Integer.parseInt(p[0].trim()) * 60 + Integer.parseInt(p[1].trim());
+        } catch (Exception e) { return 7 * 60 + 45; }
+    }
+
+    private static String hhmm(int m) {
+        m = ((m % 1440) + 1440) % 1440;
+        return String.format(Locale.US, "%02d:%02d", m / 60, m % 60);
+    }
+
+    /** ٧:٤٥ ص */
+    private static String f12(String v) {
+        if (v == null || v.length() == 0) return "—";
+        String[] a = v.split(":");
+        int h = 7, m = 45;
+        try { h = Integer.parseInt(a[0].trim()); m = Integer.parseInt(a[1].trim()); } catch (Exception e) { }
+        String suf = h < 12 ? "ص" : "م";
+        int h12 = h % 12;
+        if (h12 == 0) h12 = 12;
+        String mm = m < 10 ? "0" + m : String.valueOf(m);
+        return arDigits(h12 + ":" + mm) + " " + suf;
+    }
+
+    private static String arDigits(String s) {
+        String dg = "٠١٢٣٤٥٦٧٨٩";
+        StringBuilder b = new StringBuilder();
+        for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? dg.charAt(ch - '0') : ch);
+        return b.toString();
+    }
+
+    /** بيحسب مواعيد الحصص السبع ويكتبها في ScheduleStore (AlarmScheduler بيقراها) */
+    public static void applyTimes(android.app.Activity a) {
+        JSONObject o = tf(a);
+        int t = toMin(o.optString("start", "07:45"));
+        int dur = o.optInt("dur", 45), brk = o.optInt("brk", 0);
+        int big = o.optInt("big", 20), bigAfter = o.optInt("bigAfter", 2);
+        try {
+            JSONObject times = new JSONObject();
+            for (int i = 0; i < PERIODS; i++) {
+                if (i > 0) t += (i == bigAfter + 1) ? big : brk;
+                JSONObject x = new JSONObject();
+                x.put("f", hhmm(t));
+                x.put("t", hhmm(t + dur));
+                times.put(String.valueOf(i), x);
+                t += dur;
+            }
+            ScheduleStore.p(a).edit().putString("times", times.toString()).apply();
+            AlarmScheduler.reschedule(a);
+        } catch (Exception e) { }
+    }
+
+    /** بينقل شبكة الجدول لـScheduleStore بالشكل اللي التنبيهات بتقراه */
+    public static void syncLessons(android.app.Activity a) {
+        try {
+            JSONObject grid = new JSONObject(Prefs.p(a).getString("schedule", "{}"));
+            JSONObject L = new JSONObject();
+            String[] names = Days.names(a);
+            for (int d = 0; d < names.length; d++) {
+                for (int p = 0; p < PERIODS; p++) {
+                    int v = grid.optInt(names[d] + ":" + (p + 1), Integer.MIN_VALUE);
+                    if (v == Integer.MIN_VALUE) v = grid.optInt(d + ":" + (p + 1), -1);
+                    if (v >= 0 && v < Ui.SUBJECTS.length) {
+                        JSONObject x = new JSONObject();
+                        x.put("s", Ui.SUBJECTS[v]);
+                        x.put("c", "");
+                        L.put(d + "|" + p, x);
+                    }
+                }
+            }
+            ScheduleStore.p(a).edit().putString("lessons", L.toString()).apply();
+            AlarmScheduler.reschedule(a);
+        } catch (Exception e) { }
+    }
+
+    private static String timesState(android.app.Activity a) {
+        try {
+            JSONObject t = new JSONObject(ScheduleStore.p(a).getString("times", "{}"));
+            if (t.length() == 0) return a.getString(R.string.times_none);
+            JSONObject first = t.optJSONObject("0");
+            if (first == null) return a.getString(R.string.times_none);
+            return String.format(a.getString(R.string.times_ok), f12(first.optString("f", "")));
+        } catch (Exception e) { return a.getString(R.string.times_none); }
+    }
+
+    private static LinearLayout timesCard(final android.app.Activity a, final LinearLayout host, final float d) {
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        card.setBackgroundResource(R.drawable.bg_tf_card);
+        int pad = (int) (12 * d);
+        card.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = (int) (10 * d);
+        card.setLayoutParams(clp);
+
+        TextView title = new TextView(a);
+        title.setText(R.string.tf_title);
+        title.setTextSize(13.5f);
+        title.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        title.setTextColor(0xFF1B7A71);
+        card.addView(title);
+
+        TextView sub = new TextView(a);
+        sub.setText(R.string.tf_sub);
+        sub.setTextSize(10.5f);
+        sub.setTypeface(Ui.typeface(a, Ui.W_MED));
+        sub.setTextColor(0xFF7FA09D);
+        sub.setPadding(0, (int) (2 * d), 0, (int) (8 * d));
+        card.addView(sub);
+
+        final JSONObject o = tf(a);
+        addTfRow(a, card, host, d, o, "start", R.string.tf_start, f12(o.optString("start", "07:45")), 5, true);
+        addTfRow(a, card, host, d, o, "dur", R.string.tf_dur, arDigits(String.valueOf(o.optInt("dur", 45))) + " " + a.getString(R.string.tf_min), 5, false);
+        addTfRow(a, card, host, d, o, "brk", R.string.tf_brk, arDigits(String.valueOf(o.optInt("brk", 0))) + " " + a.getString(R.string.tf_mins), 5, false);
+        addTfRow(a, card, host, d, o, "big", R.string.tf_big, arDigits(String.valueOf(o.optInt("big", 20))) + " " + a.getString(R.string.tf_min), 5, false);
+
+        TextView go = new TextView(a);
+        go.setText(R.string.tf_fill);
+        go.setTextSize(13);
+        go.setGravity(Gravity.CENTER);
+        go.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        go.setTextColor(0xFFFFFFFF);
+        go.setBackgroundResource(R.drawable.bg_tf_go);
+        go.setPadding(0, (int) (11 * d), 0, (int) (11 * d));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = (int) (8 * d);
+        go.setLayoutParams(glp);
+        go.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                applyTimes(a);
+                buildInline(a, host);
+            }
+        });
+        card.addView(go);
+
+        TextView def = new TextView(a);
+        def.setText(R.string.tf_reset);
+        def.setTextSize(11.5f);
+        def.setGravity(Gravity.CENTER);
+        def.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        def.setTextColor(0xFF00A99D);
+        def.setBackgroundResource(R.drawable.bg_tf_def);
+        def.setPadding(0, (int) (9 * d), 0, (int) (9 * d));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        dlp.topMargin = (int) (6 * d);
+        def.setLayoutParams(dlp);
+        def.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    o.put("start", "07:45");
+                    o.put("dur", 45);
+                    o.put("brk", 0);
+                    o.put("big", 20);
+                    o.put("bigAfter", 2);
+                } catch (Exception e) { }
+                saveTf(a, o);
+                applyTimes(a);
+                buildInline(a, host);
+            }
+        });
+        card.addView(def);
+        return card;
+    }
+
+    private static void addTfRow(final android.app.Activity a, LinearLayout card, final LinearLayout host,
+                                 final float d, final JSONObject o, final String key, int labelRes,
+                                 String value, final int step, final boolean isTime) {
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_tf_row);
+        int pv = (int) (7 * d), ph = (int) (10 * d);
+        row.setPadding(ph, pv, ph, pv);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.bottomMargin = (int) (6 * d);
+        row.setLayoutParams(rlp);
+
+        TextView lbl = new TextView(a);
+        lbl.setText(labelRes);
+        lbl.setTextSize(11.5f);
+        lbl.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        lbl.setTextColor(0xFF4A4A4A);
+        row.addView(lbl, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView minus = tfBtn(a, d, "−");
+        TextView val = new TextView(a);
+        val.setText(value);
+        val.setTextSize(13);
+        val.setGravity(Gravity.CENTER);
+        val.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        val.setTextColor(0xFF00A99D);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams((int) (62 * d),
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        vlp.setMarginStart((int) (8 * d));
+        vlp.setMarginEnd((int) (8 * d));
+        val.setLayoutParams(vlp);
+        TextView plus = tfBtn(a, d, "+");
+
+        row.addView(minus);
+        row.addView(val);
+        row.addView(plus);
+
+        minus.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { bump(a, host, o, key, -step, isTime); }
+        });
+        plus.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { bump(a, host, o, key, step, isTime); }
+        });
+        card.addView(row);
+    }
+
+    private static TextView tfBtn(android.app.Activity a, float d, String txt) {
+        TextView t = new TextView(a);
+        t.setText(txt);
+        t.setTextSize(15);
+        t.setGravity(Gravity.CENTER);
+        t.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        t.setTextColor(0xFF00A99D);
+        t.setBackgroundResource(R.drawable.bg_tf_btn);
+        t.setLayoutParams(new LinearLayout.LayoutParams((int) (26 * d), (int) (26 * d)));
+        return t;
+    }
+
+    private static void bump(android.app.Activity a, LinearLayout host, JSONObject o,
+                             String key, int delta, boolean isTime) {
+        try {
+            if (isTime) {
+                int v = toMin(o.optString("start", "07:45")) + delta;
+                v = ((v % 1440) + 1440) % 1440;
+                o.put("start", hhmm(v));
+            } else {
+                int v = o.optInt(key, 0) + delta;
+                if (v < 0) v = 0;
+                if (v > 240) v = 240;
+                o.put(key, v);
+            }
+            saveTf(a, o);
+        } catch (Exception e) { }
+        applyTimes(a);
+        buildInline(a, host);
+    }
+
     private static int lessonOf(android.content.Context c, String dayAr, int period) {
         try {
             JSONObject o = new JSONObject(Prefs.p(c).getString("schedule", "{}"));
@@ -519,6 +815,7 @@ public class ScheduleActivity extends BaseActivity {
                             else o.put(dayAr + ":" + period, which);
                             Prefs.p(a).edit().putString("schedule", o.toString()).apply();
                             Sync.background(a);
+                            syncLessons(a);
                         } catch (Exception e) { }
                         buildInline(a, host);
                     }

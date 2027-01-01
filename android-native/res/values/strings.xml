@@ -22,7 +22,7 @@
   <string name="t_rasd">سجلات الرصد</string>
   <string name="t_all">الكل</string>
   <string name="share_app">شارك التطبيق</string>
-  <string name="version_label">نسخة 18</string>
+  <string name="version_label">نسخة 19</string>
 
   <string name="nav_home">الرئيسية</string>
   <string name="nav_visit">زورنا</string>
@@ -193,4 +193,16 @@ https://morshed-teacher.surge.sh</string>
   <string name="times_not_set">مش مخطوطة</string>
   <string name="no_prev_copies">مفيش نسخ سابقة لسه</string>
   <string name="latest_copy"> (الأحدث)</string>
+  <string name="tf_title">توقيت الحصص</string>
+  <string name="tf_sub">٣ أرقام بس، والباقي يتحسب لوحده.</string>
+  <string name="tf_start">بداية اليوم</string>
+  <string name="tf_dur">مدة الحصة</string>
+  <string name="tf_brk">استراحة قصيرة بين الحصص</string>
+  <string name="tf_big">الفسحة الكبيرة بعد الحصة التالتة</string>
+  <string name="tf_fill">كمّل الحصص السبع</string>
+  <string name="tf_reset">استخدم الافتراضي الجاهز</string>
+  <string name="tf_min">دقيقة</string>
+  <string name="tf_mins">دقايق</string>
+  <string name="times_ok">مظبوطة — أول حصة %s</string>
+  <string name="times_none">مش مظبوطة</string>
 </resources>
