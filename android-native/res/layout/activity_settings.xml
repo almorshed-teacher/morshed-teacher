@@ -53,7 +53,7 @@
           android:paddingStart="4dp"
           android:paddingEnd="4dp"
           android:paddingTop="14dp"
-          android:paddingBottom="10dp">
+          android:paddingBottom="19dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -85,19 +85,25 @@
               android:paddingBottom="5dp"
               android:text="١٠٠٪"
               android:textColor="@color/tealInk"
-              android:textSize="11.5sp"
+              android:textSize="12.5sp"
               android:textStyle="bold" />
         </LinearLayout>
 
         <SeekBar
             android:id="@+id/fontSeek"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="25dp"
             android:max="50"
             android:progress="20"
-            android:progressTint="@color/tealInk"
-            android:thumbTint="@color/tealInk" />
+            android:minHeight="8dp"
+            android:maxHeight="8dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:splitTrack="false"
+            android:thumbOffset="0dp"
+            android:progressDrawable="@drawable/seek_track"
+            android:thumb="@drawable/seek_thumb" />
       </LinearLayout>
 
       <!-- قفل الأصوات -->

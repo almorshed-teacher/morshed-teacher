@@ -25,4 +25,6 @@
   <color name="splashStart">#2FBFB1</color>
   <color name="splashEnd">#1E9286</color>
   <color name="iconBg">#0E7F76</color>
+  <color name="shieldGold">#D9970C</color>
+  <color name="seekRest">#3B3B3B</color>
 </resources>

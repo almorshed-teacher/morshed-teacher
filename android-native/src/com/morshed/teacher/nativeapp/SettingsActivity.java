@@ -23,7 +23,14 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
-        findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
+        // زر الشمال في «ضبط» = مربع ذهبي بدرع (زي ١٢٩٩ بالظبط)
+        View shieldBtn = findViewById(R.id.btnSettings);
+        shieldBtn.setBackgroundResource(R.drawable.bg_sq_gold);
+        android.widget.ImageView shieldIc = (android.widget.ImageView)
+                ((android.widget.FrameLayout) shieldBtn).getChildAt(0);
+        shieldIc.setImageResource(R.drawable.ic_shield);
+        shieldIc.setContentDescription(getString(R.string.settings_title));
+        shieldBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { }
         });
 
