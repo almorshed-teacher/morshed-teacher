@@ -10,6 +10,9 @@ import android.view.animation.DecelerateInterpolator;
 public class SplashActivity extends BaseActivity {
     private final Handler h = new Handler();
     private boolean navigated = false;
+    /** لو فيه تحديث، بنستنى قرار المستخدم قبل ما ننقل للرئيسية */
+    private boolean waitingUpdate = false;
+    private long dlId = -1;
     /** أقصى وقت نقعد فيه على السبلاش لو التهيئة اتأخرت (٨٠٠ مللي) */
     private static final long MAX_WAIT_MS = 800;
     private final Runnable go = new Runnable() {
@@ -64,15 +67,18 @@ public class SplashActivity extends BaseActivity {
 
         // مش مدة ثابتة: بننتظر التهيئة (تجديد الجلسة) وننتقل أول ما تخلص،
         // وبحد أقصى ٨٠٠ مللي عشان ما نعلقش لو الشبكة اتأخرت
-        h.postDelayed(go, MAX_WAIT_MS);
+        h.postDelayed(new Runnable() {
+            public void run() { if (!waitingUpdate) go.run(); }
+        }, MAX_WAIT_MS);
         new Thread(new Runnable() {
             public void run() {
                 warmUp();
                 runOnUiThread(new Runnable() {
-                    public void run() { go.run(); }
+                    public void run() { if (!waitingUpdate) go.run(); }
                 });
             }
         }).start();
+        checkUpdate();
     }
 
 
@@ -81,6 +87,136 @@ public class SplashActivity extends BaseActivity {
         try {
             if (Sync.signedIn(this)) Sync.ensureSession(this);
         } catch (Exception e) { }
+    }
+
+    // ===== شريط التحديث الذاتي (زي تطبيقات ١xBet): بنقرا version.json قبل الدخول =====
+    private void checkUpdate() {
+        Update.check(this, new Update.Cb() {
+            public void done(final int code, final String name, final String apk, String notes, String error) {
+                if (error != null || code <= Ui.versionCode(SplashActivity.this)) return;
+                runOnUiThread(new Runnable() {
+                    public void run() { showUpdate(code, name, apk); }
+                });
+            }
+        });
+    }
+
+    private void showUpdate(final int code, final String name, final String apk) {
+        waitingUpdate = true;
+        final View box = findViewById(R.id.updateBox);
+        if (box == null) { waitingUpdate = false; go.run(); return; }
+        box.setVisibility(View.VISIBLE);
+        final android.widget.TextView meta = (android.widget.TextView) findViewById(R.id.updMeta);
+        meta.setText("النسخة " + (name.length() == 0 ? Ui.ar(String.valueOf(code)) : Ui.ar(name)));
+        final android.widget.TextView goBtn = (android.widget.TextView) findViewById(R.id.updGo);
+        android.widget.TextView skip = (android.widget.TextView) findViewById(R.id.updSkip);
+
+        // الحجم بييجي من هيدر الـAPK
+        new Thread(new Runnable() {
+            public void run() {
+                final String sz = sizeOf(Update.PAGE_URL + apk);
+                if (sz == null) return;
+                runOnUiThread(new Runnable() {
+                    public void run() { meta.setText(meta.getText() + " · " + sz); }
+                });
+            }
+        }).start();
+
+        goBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                goBtn.setEnabled(false);
+                goBtn.setText("جاري التحميل…");
+                startDownload(apk, goBtn);
+            }
+        });
+        skip.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                box.setVisibility(View.GONE);
+                waitingUpdate = false;
+                go.run();
+            }
+        });
+    }
+
+    private String sizeOf(String url) {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setRequestMethod("HEAD");
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            long n = c.getContentLength();
+            c.disconnect();
+            if (n <= 0) return null;
+            return String.format(java.util.Locale.US, "%.1f ميجا", n / 1048576.0);
+        } catch (Exception e) { return null; }
+    }
+
+    private void startDownload(String apk, final android.widget.TextView goBtn) {
+        try {
+            android.app.DownloadManager dm = (android.app.DownloadManager)
+                    getSystemService(android.content.Context.DOWNLOAD_SERVICE);
+            android.app.DownloadManager.Request r =
+                    new android.app.DownloadManager.Request(android.net.Uri.parse(Update.PAGE_URL + apk));
+            r.setTitle("مرشد المعلم");
+            r.setDescription("تحديث التطبيق");
+            r.setNotificationVisibility(
+                    android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            r.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_DOWNLOADS, apk);
+            dlId = dm.enqueue(r);
+            pollDownload(dm, goBtn);
+        } catch (Exception e) {
+            Ui.toast(this, "مش قادر أبدأ التحميل — جرّب تاني");
+            goBtn.setEnabled(true);
+            goBtn.setText("تحديث");
+        }
+    }
+
+    private void pollDownload(final android.app.DownloadManager dm, final android.widget.TextView goBtn) {
+        h.postDelayed(new Runnable() {
+            public void run() {
+                try {
+                    android.app.DownloadManager.Query q = new android.app.DownloadManager.Query();
+                    q.setFilterById(dlId);
+                    android.database.Cursor cur = dm.query(q);
+                    if (cur != null && cur.moveToFirst()) {
+                        int idxS = cur.getColumnIndex(android.app.DownloadManager.COLUMN_STATUS);
+                        int idxD = cur.getColumnIndex(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+                        int idxT = cur.getColumnIndex(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+                        int st = cur.getInt(idxS);
+                        long dn = cur.getLong(idxD), tt = cur.getLong(idxT);
+                        cur.close();
+                        if (st == android.app.DownloadManager.STATUS_SUCCESSFUL) {
+                            goBtn.setText("تثبيت");
+                            install(dm);
+                            return;
+                        }
+                        if (st == android.app.DownloadManager.STATUS_FAILED) {
+                            goBtn.setEnabled(true);
+                            goBtn.setText("تحديث");
+                            Ui.toast(SplashActivity.this, "التحميل فشل — جرّب تاني");
+                            return;
+                        }
+                        if (tt > 0) {
+                            goBtn.setText("جاري التحميل " + (int) (dn * 100 / tt) + "٪");
+                        }
+                    } else if (cur != null) cur.close();
+                } catch (Exception e) { }
+                pollDownload(dm, goBtn);
+            }
+        }, 700);
+    }
+
+    private void install(android.app.DownloadManager dm) {
+        try {
+            android.net.Uri u = dm.getUriForDownloadedFile(dlId);
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            Ui.toast(this, "افتح التنزيلات ودوس على الملف عشان تثبّت");
+        }
     }
 
     @Override
