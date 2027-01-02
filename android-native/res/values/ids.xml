@@ -3,4 +3,5 @@
   <item name="mr_ar" type="id" />
   <item name="mr_arh" type="id" />
   <item name="mr_weight" type="id" />
+  <item name="mr_base" type="id" />
 </resources>

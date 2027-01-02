@@ -242,7 +242,32 @@ public class Sync {
     }
 
     /** نداء دالة (RPC) على Supabase — بيرجع JSONObject أو JSONArray أو null */
+
+    /** بيجدد الـaccess token بالـrefresh token (التوكن بيعيش ساعة) */
+    public static boolean refreshSession(Context c) {
+        try {
+            String rt = p(c).getString(P_REFRESH, "");
+            if (rt == null || rt.length() < 10) return false;
+            JSONObject body = new JSONObject();
+            body.put("refresh_token", rt);
+            JSONObject r = post(c, "/auth/v1/token?grant_type=refresh_token", body, null, false);
+            if (r != null && r.has("access_token")) {
+                storeSession(c, r);
+                return true;
+            }
+        } catch (Exception e) { }
+        return false;
+    }
+
     public static Object rpc(Context c, String fn, JSONObject body) {
+        Object r = rpcOnce(c, fn, body);
+        if (r == null && signedIn(c) && refreshSession(c)) {
+            r = rpcOnce(c, fn, body);
+        }
+        return r;
+    }
+
+    private static Object rpcOnce(Context c, String fn, JSONObject body) {
         if (!configured(c) || !signedIn(c)) return null;
         try {
             URL u = new URL(url(c) + "/rest/v1/rpc/" + fn);
@@ -311,6 +336,39 @@ public class Sync {
         } catch (Exception e) {
             return null;
         }
+    }
+
+
+    /** بينزّل بيانات المعلم من الحساب (الاسم/التخصص/النوع/نظام العمل) لو مش موجودة محليًا */
+    public static void fetchProfile(Context c) {
+        if (!signedIn(c)) return;
+        try {
+            JSONObject r = get(c, "/auth/v1/user", token(c));
+            if (r == null) return;
+            JSONObject meta = r.optJSONObject("user_metadata");
+            if (meta == null) return;
+            String full = meta.optString("full_name", "").trim();
+            String n2 = meta.optString("name2", "").trim();
+            String sp = meta.optString("specialty", "").trim();
+            String gd = meta.optString("gender", "").trim();
+            int wd = meta.optInt("work_days", 0);
+            SharedPreferences.Editor e = p(c).edit();
+            if (Prefs.name(c).length() == 0 && full.length() > 0) {
+                // لو الاسم الكامل فيه اسمين، نقسمهم
+                int sp1 = full.indexOf(' ');
+                if (n2.length() == 0 && sp1 > 0) {
+                    e.putString("teacher_name", full.substring(0, sp1));
+                    e.putString("name2", full.substring(sp1 + 1).trim());
+                } else {
+                    e.putString("teacher_name", full);
+                }
+            }
+            if (Prefs.name2(c).length() == 0 && n2.length() > 0) e.putString("name2", n2);
+            if (Prefs.specialty(c).length() == 0 && sp.length() > 0) e.putString("specialty", sp);
+            if (gd.length() > 0 && !gd.equals(Prefs.gender(c))) e.putString("gender", gd);
+            if (wd == 5 || wd == 6) e.putInt("work_days", wd);
+            e.apply();
+        } catch (Exception ex) { }
     }
 
     private static String token(Context c) {

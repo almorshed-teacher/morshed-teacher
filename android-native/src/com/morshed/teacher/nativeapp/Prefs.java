@@ -133,6 +133,7 @@ public class Prefs {
     }
 
     public static void setAdmin(Context c, boolean v) {
+        p(c).edit().putBoolean("admin_checked", true).apply();
         p(c).edit().putBoolean("is_admin", v).apply();
     }
 

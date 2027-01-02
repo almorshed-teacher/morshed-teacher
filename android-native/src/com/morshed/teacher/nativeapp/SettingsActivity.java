@@ -105,6 +105,8 @@ public class SettingsActivity extends BaseActivity {
             public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 Prefs.setFontStep(SettingsActivity.this, p);
                 ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(SettingsActivity.this, Prefs.fontScale(SettingsActivity.this)));
+                // تطبيق فوري على الشاشة — قبل كده كان محتاج تخرج وتدخل
+                Ui.fonts(findViewById(android.R.id.content), SettingsActivity.this);
             }
             public void onStartTrackingTouch(SeekBar s) { }
             public void onStopTrackingTouch(SeekBar s) { }

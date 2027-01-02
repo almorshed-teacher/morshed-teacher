@@ -154,7 +154,22 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void open(Class<?> target) {
-        try { startActivity(new Intent(this, target)); } catch (Exception e) { }
+        try {
+            startActivity(new Intent(this, target));
+        } catch (Exception e) {
+            // ممنوع زرار يدوس ومفيش حاجة تحصل — نافذة فيها سبب المشكلة بالحرف
+            try {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("مش قادر أفتح الشاشة")
+                        .setMessage("الشاشة: " + target.getSimpleName()
+                                + "\nالسبب: " + e.getClass().getSimpleName()
+                                + (e.getMessage() == null ? "" : ("\n" + e.getMessage())))
+                        .setPositiveButton("تمام", null)
+                        .show();
+            } catch (Exception e2) {
+                Ui.toast(this, "الشاشة دي لسه مش متاحة في النسخة دي");
+            }
+        }
     }
 
     /** لوحة فصولك/جدولك — بتفتح جوه الرئيسية تحت الهيدر زي ١٢٩٩ */
@@ -331,7 +346,8 @@ public class HomeActivity extends BaseActivity {
         sheetRow(list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
         sheetRow(list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
         // لوحة التحكم — بتظهر للأدمن بس (التحقق من السيرفر بـam_i_admin)
-        if (Prefs.isAdmin(this)) {
+        // بتظهر للأدمن — وكمان لو لسه ما اتأكدتش من الصلاحية (الصفحة نفسها بتتحقق)
+        if (Prefs.isAdmin(this) || !Prefs.p(this).getBoolean("admin_checked", false)) {
             View adm = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
             ((android.widget.ImageView) adm.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_shield);
             ((android.widget.TextView) adm.findViewById(R.id.sheetLabel)).setText("لوحة التحكم");
@@ -429,11 +445,20 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void refresh() {
+        // الاسم الكامل من بيانات الحساب: الاسم الأول + العائلة
         String name = Prefs.name(this);
+        String name2 = Prefs.name2(this);
+        String full = (name + " " + name2).trim();
+        if (full.length() == 0) full = name;
         ((TextView) findViewById(R.id.greeting)).setText(Ui.greeting(this));
         ((TextView) findViewById(R.id.userName)).setText(
-                name.length() == 0 ? getString(R.string.teacher_prefix).trim()
-                        : getString(R.string.teacher_prefix) + name);
+                full.length() == 0 ? getString(R.string.teacher_prefix).trim()
+                        : getString(R.string.teacher_prefix) + full);
+        TextView specV = (TextView) findViewById(R.id.userSpec);
+        if (specV != null) {
+            String sp = Prefs.specialty(this);
+            specV.setText(sp.length() == 0 ? getString(R.string.app_tagline) : sp);
+        }
         ((TextView) findViewById(R.id.dateWeek)).setText(Ui.todayWeek(this));
         ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDateOnly(this));
         TextView ver = (TextView) findViewById(R.id.versionText);
@@ -453,6 +478,15 @@ public class HomeActivity extends BaseActivity {
         }
         showPhoto();
         Sync.background(this);
+        // نجيب الاسم/التخصص من الحساب لو مش موجودين محليًا، وبعدها نحدّث الترحيب
+        new Thread(new Runnable() {
+            public void run() {
+                Sync.fetchProfile(HomeActivity.this);
+                runOnUiThread(new Runnable() {
+                    public void run() { refresh(); }
+                });
+            }
+        }).start();
         AlarmScheduler.reschedule(this);
         // صلاحية الأدمن: بتتحدد من السيرفر وبتخلي «لوحة التحكم» تظهر في المزيد
         new Thread(new Runnable() {

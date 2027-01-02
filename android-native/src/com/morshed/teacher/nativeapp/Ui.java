@@ -128,10 +128,15 @@ public class Ui {
                 weight = (tf != null && tf.isBold()) ? W_BOLD : W_MED;
             }
             t.setTypeface(typeface(c, weight));
-            if (scale != 1f && !TAG_SCALED.equals(t.getTag())) {
-                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * scale);
-                t.setTag(TAG_SCALED);
+            // بنحفظ المقاس الأصلي مرة واحدة، وبعدها بنعيد الحساب كل مرة — عشان شريط الخط يشتغل فورًا
+            Object baseTag = t.getTag(R.id.mr_base);
+            float base;
+            if (baseTag instanceof Float) base = ((Float) baseTag).floatValue();
+            else {
+                base = t.getTextSize();
+                t.setTag(R.id.mr_base, Float.valueOf(base));
             }
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * scale);
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;

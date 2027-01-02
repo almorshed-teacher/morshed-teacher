@@ -52,6 +52,37 @@ public class AdminActivity extends BaseActivity {
         gate();
     }
 
+    /** سطر تشخيص صغير — بيبان في الشاشة عشان أي سكرين شوت يوضّح السبب */
+    private String diag(String raw) {
+        String email = "";
+        try { email = Prefs.p(this).getString("sb_email", ""); } catch (Exception e) { }
+        return "تشخيص: داخل=" + (Sync.signedIn(this) ? "أيوه" : "لأ")
+                + " • الحساب=" + email
+                + " • رد السيرفر=" + raw;
+    }
+
+    private View retryButton() {
+        TextView b = new TextView(this);
+        b.setText("إعادة المحاولة");
+        b.setTextSize(14);
+        b.setGravity(android.view.Gravity.CENTER);
+        b.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        b.setTextColor(0xFFFFFFFF);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        g.setColor(0xFF12A594);
+        g.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+        b.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) (46 * getResources().getDisplayMetrics().density));
+        lp.topMargin = (int) (14 * getResources().getDisplayMetrics().density);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { gate(); }
+        });
+        return b;
+    }
+
     /** التحقق من صلاحية الأدمن على السيرفر قبل أي حاجة */
     private void gate() {
         box.removeAllViews();
@@ -61,11 +92,21 @@ public class AdminActivity extends BaseActivity {
                 final Object r = Sync.rpc(AdminActivity.this, "am_i_admin", new JSONObject());
                 runOnUiThread(new Runnable() {
                     public void run() {
+                        if (r == null) {
+                            box.removeAllViews();
+                            box.addView(center("مش قادر أوصل للسيرفر.\nاتأكد من النت وجرّب تاني.\n\n"
+                                    + diag("null")));
+                            box.addView(retryButton());
+                            Ui.foot(AdminActivity.this, box);
+                            return;
+                        }
                         admin = toBool(r);
                         Prefs.setAdmin(AdminActivity.this, admin);
                         if (!admin) {
                             box.removeAllViews();
-                            box.addView(center("الصفحة دي للإدارة بس.\nسجّل دخول بحساب أدمن الأول."));
+                            box.addView(center("الصفحة دي للإدارة بس.\nالحساب المسجل مش أدمن على السيرفر.\n\n"
+                                    + diag(String.valueOf(r))));
+                            box.addView(retryButton());
                             Ui.foot(AdminActivity.this, box);
                             return;
                         }
