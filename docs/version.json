@@ -1,6 +1,6 @@
 {
-  "versionCode": 45,
-  "versionName": "4.5",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v45.apk",
-  "notes": "تحديث v45: بعد شاشة «بيانات المعلم» الاسم والتخصص والنوع ونظام العمل بيترفعوا على السيرفر (metadata الحساب + اسم المعلم في قائمة المشتركين)، فمش هتظهر أسماء فاضية في لوحة التحكم."
+  "versionCode": 46,
+  "versionName": "4.6",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v46.apk",
+  "notes": "تحديث v46: تصليح قراءة رد السيرفر المفرد (true/false) — «لوحة التحكم» بقت تظهر فعلًا للأدمن جوه التطبيق، وكانت متخبية بسبب خطأ في قراءة رد am_i_admin."
 }

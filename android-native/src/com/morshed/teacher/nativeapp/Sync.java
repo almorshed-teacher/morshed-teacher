@@ -249,7 +249,16 @@ public class Sync {
             text = text == null ? "" : text.trim();
             if (text.length() == 0) return new JSONObject();
             if (text.startsWith("[")) return new org.json.JSONArray(text);
-            return new JSONObject(text);
+            if (text.startsWith("{")) return new JSONObject(text);
+            // بعض الدوال بترجع قيمة مفردة (true/false/رقم) زي am_i_admin
+            JSONObject wrap = new JSONObject();
+            if ("true".equals(text)) wrap.put("value", true);
+            else if ("false".equals(text)) wrap.put("value", false);
+            else if (!"null".equals(text)) {
+                try { wrap.put("value", new org.json.JSONTokener(text).nextValue()); }
+                catch (Exception e) { wrap.put("value", text); }
+            }
+            return wrap;
         } catch (Exception e) {
             return null;
         }
