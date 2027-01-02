@@ -430,6 +430,8 @@ public class ScheduleActivity extends BaseActivity {
                 boolean now = !ScheduleStore.bellOn(a);
                 ScheduleStore.p(a).edit().putString("bell", now ? "1" : "0").apply();
                 AlarmScheduler.reschedule(a);
+                // لما يشغّل التنبيه: نطلب إذن الإشعارات فورًا وإلا التنبيه مش هيظهر
+                if (now && !Perms.notifGranted(a)) Perms.requestNotif(a, 4110);
                 buildInline(a, host);
             }
         });

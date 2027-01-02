@@ -550,6 +550,14 @@ public class HomeActivity extends BaseActivity {
             }
         }).start();
         AlarmScheduler.reschedule(this);
+        // لو التذكير شغال والإشعارات ممنوعة: نطلب الإذن مرة واحدة بس
+        try {
+            if (ScheduleStore.bellOn(this) && !Perms.notifGranted(this)
+                    && !Prefs.p(this).getBoolean("asked_notif", false)) {
+                Prefs.p(this).edit().putBoolean("asked_notif", true).apply();
+                Perms.requestNotif(this, 4110);
+            }
+        } catch (Exception e) { }
         // صلاحية الأدمن: بتتحدد من السيرفر وبتخلي «لوحة التحكم» تظهر في المزيد
         new Thread(new Runnable() {
             public void run() {
@@ -565,6 +573,12 @@ public class HomeActivity extends BaseActivity {
                 Prefs.setAdmin(HomeActivity.this, adm);
             }
         }).start();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int rc, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(rc, perms, res);
+        try { AlarmScheduler.reschedule(this); } catch (Exception e) { }
     }
 
     @Override

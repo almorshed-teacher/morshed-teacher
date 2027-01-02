@@ -103,6 +103,15 @@ public class AlarmScheduler {
             if (am == null) return;
             cancelAll(c);
             armDaily(c, am);
+            // كشف تلقائي: منبه كان مسجّل وفات ميعاده من غير ما يشتغل = النظام منعه
+            try {
+                long prevExpect = ap(c).getLong("expect", 0L);
+                long nowMs = System.currentTimeMillis();
+                if (ScheduleStore.bellOn(c) && prevExpect > 0 && nowMs > prevExpect + 120000L
+                        && ap(c).getLong("last", 0L) < prevExpect) {
+                    ap(c).edit().putLong("missed", prevExpect).apply();
+                }
+            } catch (Exception e) { }
             List<Occ> list = upcoming(c, SLOTS);
             for (int i = 0; i < list.size(); i++) {
                 Occ o = list.get(i);
@@ -117,6 +126,15 @@ public class AlarmScheduler {
                 if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.at, pi);
                 else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.at, pi);
             }
+            // نسجّل اللي اتسجل فعلًا عشان شاشة الضبط تعرضه وتكشف لو النظام منعه
+            try {
+                long nxt = list.isEmpty() ? 0L : list.get(0).at;
+                ap(c).edit()
+                        .putInt("count", list.size())
+                        .putLong("next", nxt)
+                        .putLong("expect", nxt)
+                        .apply();
+            } catch (Exception e) { }
         } catch (Exception e) { }
     }
 
@@ -145,6 +163,7 @@ public class AlarmScheduler {
             it.putExtra("test", true);
             PendingIntent pi = PendingIntent.getBroadcast(c, TEST_RC, it, pflags());
             long when = System.currentTimeMillis() + seconds * 1000L;
+            try { ap(c).edit().putLong("testat", when).apply(); } catch (Exception e) { }
             try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi); }
             catch (Exception e2) { am.set(AlarmManager.RTC_WAKEUP, when, pi); }
         } catch (Exception e) { }
@@ -158,5 +177,67 @@ public class AlarmScheduler {
             if (nm == null) return;
             AlarmReceiver.channelFor(c, nm);
         } catch (Exception e) { }
+    }
+
+    // ===== تشخيص منبهات الحصص (بيتعرض في شاشة الضبط) =====
+    public static final String APREF = "mr_native_alarm";
+    public static final int R_OK = 0, R_BELL_OFF = 1, R_NO_TIMES = 2, R_NO_LESSONS = 3;
+    private static final String[] DOW = { "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت" };
+
+    public static android.content.SharedPreferences ap(Context c) {
+        return c.getSharedPreferences(APREF, Context.MODE_PRIVATE);
+    }
+
+    /** ليه مفيش منبهات؟ ٠ = تمام */
+    public static int reason(Context c) {
+        try {
+            if (!ScheduleStore.bellOn(c)) return R_BELL_OFF;
+            boolean times = false;
+            for (int p = 0; p < 7; p++) {
+                if (ScheduleStore.timeFor(c, p) != null) { times = true; break; }
+            }
+            if (!times) return R_NO_TIMES;
+            boolean les = false;
+            for (int d = 0; d < 5 && !les; d++) {
+                for (int p = 0; p < 7; p++) {
+                    if (ScheduleStore.lesson(c, d, p) != null) { les = true; break; }
+                }
+            }
+            if (!les) return R_NO_LESSONS;
+        } catch (Exception e) { }
+        return R_OK;
+    }
+
+    public static String reasonText(Context c) {
+        switch (reason(c)) {
+            case R_BELL_OFF: return "التذكير مقفول — افتح الجدول ودوس جرس «تنبيه الحصص»";
+            case R_NO_TIMES: return "مفيش مواعيد حصص محفوظة — اضبط «توقيت الحصص»";
+            case R_NO_LESSONS: return "مفيش حصص في الجدول — املأ جدولك الأول";
+            default: return "";
+        }
+    }
+
+    public static int count(Context c) { try { return ap(c).getInt("count", 0); } catch (Exception e) { return 0; } }
+    public static long next(Context c) { try { return ap(c).getLong("next", 0L); } catch (Exception e) { return 0L; } }
+    public static long lastFired(Context c) { try { return ap(c).getLong("last", 0L); } catch (Exception e) { return 0L; } }
+    public static long missedAt(Context c) { try { return ap(c).getLong("missed", 0L); } catch (Exception e) { return 0L; } }
+    public static long testAt(Context c) { try { return ap(c).getLong("testat", 0L); } catch (Exception e) { return 0L; } }
+    public static void clearMissed(Context c) {
+        try { ap(c).edit().putLong("missed", 0L).putLong("testat", 0L).apply(); } catch (Exception e) { }
+    }
+
+    /** ميعاد مقروء: «الأحد ٨:٠٠ ص» */
+    public static String when(long ms) {
+        if (ms <= 0) return "";
+        try {
+            Calendar k = Calendar.getInstance();
+            k.setTimeInMillis(ms);
+            int dw = k.get(Calendar.DAY_OF_WEEK) - 1;
+            int h = k.get(Calendar.HOUR_OF_DAY), m = k.get(Calendar.MINUTE);
+            String sfx = h < 12 ? "ص" : "م";
+            int h12 = h % 12;
+            if (h12 == 0) h12 = 12;
+            return Ui.ar(DOW[dw] + " " + h12 + ":" + (m < 10 ? "0" + m : String.valueOf(m)) + " " + sfx);
+        } catch (Exception e) { return ""; }
     }
 }

@@ -39,23 +39,34 @@ public class AlarmReceiver extends BroadcastReceiver {
         act.putExtra("subj", subj);
         act.putExtra("cls", cls == null ? "" : cls);
 
-        if (HomeActivity.foreground) {
-            AlarmScheduler.reschedule(c);
-            return;
-        }
+        // ١) سجّل إن المنبه اشتغل فعلًا — شاشة الضبط بتقرا ده وتكشف لو النظام منع منبه
+        try {
+            android.content.SharedPreferences.Editor ed = AlarmScheduler.ap(c).edit();
+            ed.putLong("last", System.currentTimeMillis());
+            ed.putLong("missed", 0L);
+            ed.putLong("expect", 0L);
+            if (in.getBooleanExtra("test", false)) ed.putLong("testat", 0L);
+            ed.apply();
+        } catch (Exception e) { }
+
+        // ٢) الإشعار في كل الحالات — قبل كده كان بيرجع من غير إشعار لو التطبيق مفتوح
         postNotification(c, act, period, end, subj, cls == null ? "" : cls);
 
-        boolean canShow = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(c);
-        if (canShow) {
-            try { c.startActivity(act); } catch (Exception e) { }
-        }
+        // ٣) شاشة الرنة — بنحاول دايمًا؛ لو النظام منعها الإشعار بيفضل موجود
+        try { c.startActivity(act); } catch (Exception e) { }
+
         AlarmScheduler.reschedule(c);
     }
 
-    private void postNotification(Context c, Intent act, int period, int end, String subj, String cls) {
+    private boolean postNotification(Context c, Intent act, int period, int end, String subj, String cls) {
         try {
+            if (!Perms.notifGranted(c)) {
+                // الإشعارات ممنوعة من النظام — نسجّل ده عشان الضبط يوضحه للمستخدم
+                AlarmScheduler.ap(c).edit().putLong("blocked", System.currentTimeMillis()).apply();
+                return false;
+            }
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return;
+            if (nm == null) return false;
             String chan = CHANNEL;
             if (Build.VERSION.SDK_INT >= 26) {
                 chan = channelFor(c, nm);
@@ -83,7 +94,12 @@ public class AlarmReceiver extends BroadcastReceiver {
                 b.setVibrate(new long[]{ 300, 150, 300, 150, 300 });
             }
             nm.notify(NOTIF_ID, b.build());
-        } catch (Exception e) { }
+            AlarmScheduler.ap(c).edit().putLong("shown", System.currentTimeMillis()).apply();
+            return true;
+        } catch (Exception e) {
+            AlarmScheduler.ap(c).edit().putLong("postfail", System.currentTimeMillis()).apply();
+            return false;
+        }
     }
 
     /** قناة إشعارات بنغمة الرنة المختارة؛ النغمة بتتغير مع تغيير القناة */

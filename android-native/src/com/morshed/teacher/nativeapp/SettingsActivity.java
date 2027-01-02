@@ -5,12 +5,16 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
 /** ضبط — إعدادات التطبيق */
 public class SettingsActivity extends BaseActivity {
     private static final int RC_NOTIF = 4102;
+    private TextView alarmStatus;
+    private LinearLayout alarmWarn;
+    private TextView alarmWarnText;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -19,6 +23,7 @@ public class SettingsActivity extends BaseActivity {
         Ui.fonts(findViewById(android.R.id.content), this);
         Ui.footAtEnd(this);
         addPermsRow();
+        addAlarmCard();
         ((TextView) findViewById(R.id.pageTitle)).setText(R.string.settings_title);
         ((TextView) findViewById(R.id.pageSub)).setText(R.string.settings_sub);
 
@@ -172,6 +177,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void refresh() {
+        refreshAlarm();
         mark(R.id.swLang, Prefs.langOn(this));
         mark(R.id.swRead, Prefs.readMode(this));
         mark(R.id.swSounds, Prefs.soundsMuted(this));
@@ -299,6 +305,169 @@ public class SettingsActivity extends BaseActivity {
                 });
                 box.addView(warn, 1);
                 Ui.fonts(warn, this);
+            }
+        } catch (Exception e) { }
+    }
+
+    /** كارت تشخيص «منبهات الحصص» — عدد المنبهات المسجّلة وأقرب ميعاد + تجربة فورية */
+    private void addAlarmCard() {
+        try {
+            android.view.View root = findViewById(android.R.id.content);
+            android.widget.ScrollView sc = findScroll(root);
+            if (sc == null || sc.getChildCount() == 0) return;
+            if (!(sc.getChildAt(0) instanceof LinearLayout)) return;
+            final LinearLayout box = (LinearLayout) sc.getChildAt(0);
+            final float d = getResources().getDisplayMetrics().density;
+
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackgroundResource(R.drawable.bg_page_card);
+            int pad = (int) (14 * d);
+            card.setPadding(pad, pad, pad, pad);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.setMargins(0, (int) (10 * d), 0, 0);
+            card.setLayoutParams(clp);
+
+            LinearLayout head = new LinearLayout(this);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+            head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            TextView title = new TextView(this);
+            title.setText("منبهات الحصص");
+            title.setTextSize(14);
+            title.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            title.setTextColor(0xFF123B3F);
+            head.addView(title, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            TextView go = new TextView(this);
+            go.setText("الجدول");
+            go.setTextSize(12.5f);
+            go.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            go.setTextColor(0xFF0E9E93);
+            go.setPadding((int) (8 * d), (int) (2 * d), 0, (int) (2 * d));
+            go.setOnClickListener(new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) {
+                    startActivity(new android.content.Intent(SettingsActivity.this, ScheduleActivity.class));
+                }
+            });
+            head.addView(go);
+            card.addView(head);
+
+            alarmStatus = new TextView(this);
+            alarmStatus.setTextSize(11.5f);
+            alarmStatus.setTypeface(Ui.typeface(this, Ui.W_MED));
+            alarmStatus.setTextColor(0xFF63807D);
+            alarmStatus.setLineSpacing(0, 1.35f);
+            alarmStatus.setPadding(0, (int) (6 * d), 0, (int) (8 * d));
+            card.addView(alarmStatus);
+
+            LinearLayout btns = new LinearLayout(this);
+            btns.setOrientation(LinearLayout.HORIZONTAL);
+            btns.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+            TextView test = new TextView(this);
+            test.setText("جرّب منبه بعد دقيقة");
+            test.setTextSize(12);
+            test.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            test.setTextColor(0xFFFFFFFF);
+            test.setBackgroundResource(R.drawable.bg_bell_on);
+            test.setGravity(android.view.Gravity.CENTER);
+            test.setPadding((int) (16 * d), (int) (9 * d), (int) (16 * d), (int) (9 * d));
+            test.setOnClickListener(new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) {
+                    AlarmScheduler.testSoon(SettingsActivity.this, 60);
+                    Ui.toast(SettingsActivity.this, "تمام — المنبه هيرن بعد دقيقة. سيب التطبيق واقفل الشاشة وجرّب.");
+                    refreshAlarm();
+                }
+            });
+            btns.addView(test);
+            card.addView(btns);
+
+            // بلوك التحذير — بيظهر بس لو فيه منبه ضاع أو تجربة ما اشتغلتش
+            alarmWarn = new LinearLayout(this);
+            alarmWarn.setOrientation(LinearLayout.VERTICAL);
+            alarmWarn.setBackgroundColor(0xFFFDF3E6);
+            alarmWarn.setPadding(pad, (int) (10 * d), pad, (int) (10 * d));
+            LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            wlp.setMargins(0, (int) (10 * d), 0, 0);
+            alarmWarn.setLayoutParams(wlp);
+            alarmWarnText = new TextView(this);
+            alarmWarnText.setTextSize(12);
+            alarmWarnText.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            alarmWarnText.setTextColor(0xFFB4671B);
+            alarmWarnText.setLineSpacing(0, 1.35f);
+            alarmWarn.addView(alarmWarnText);
+
+            LinearLayout wbtns = new LinearLayout(this);
+            wbtns.setOrientation(LinearLayout.HORIZONTAL);
+            wbtns.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+            wbtns.setPadding(0, (int) (8 * d), 0, 0);
+            wbtns.addView(warnBtn("إعدادات البطارية", new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) { Perms.openBattery(SettingsActivity.this); }
+            }), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            wbtns.addView(warnBtn("تشغيل تلقائي", new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) { Perms.openAuto(SettingsActivity.this); }
+            }), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            alarmWarn.addView(wbtns);
+            card.addView(alarmWarn);
+
+            box.addView(card, Math.min(2, box.getChildCount()));
+            Ui.fonts(card, this);
+            refreshAlarm();
+        } catch (Exception e) { }
+    }
+
+    private TextView warnBtn(String label, final android.view.View.OnClickListener cl) {
+        float d = getResources().getDisplayMetrics().density;
+        TextView b = new TextView(this);
+        b.setText(label);
+        b.setTextSize(11.5f);
+        b.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        b.setTextColor(0xFFB4671B);
+        b.setBackgroundResource(R.drawable.bg_page_card);
+        b.setGravity(android.view.Gravity.CENTER);
+        b.setPadding((int) (8 * d), (int) (8 * d), (int) (8 * d), (int) (8 * d));
+        b.setOnClickListener(cl);
+        return b;
+    }
+
+    /** بيحدّث سطر حالة المنبهات والتحذير */
+    private void refreshAlarm() {
+        try {
+            if (alarmStatus == null) return;
+            int n = AlarmScheduler.count(this);
+            long nx = AlarmScheduler.next(this);
+            int reason = AlarmScheduler.reason(this);
+            String st;
+            if (reason != AlarmScheduler.R_OK) {
+                st = AlarmScheduler.reasonText(this);
+            } else if (n <= 0) {
+                st = "التذكير شغال بس مفيش منبه مسجّل دلوقتي";
+            } else {
+                st = Ui.ar(String.valueOf(n)) + " منبه مسجّل · أقرب منبه " + AlarmScheduler.when(nx);
+            }
+            if (!Perms.notifGranted(this)) st += "\nالإشعارات ممنوعة للتطبيق — من غيرها التنبيه مش هيظهر";
+            else if (!Perms.exact(this)) st += "\nالتنبيهات الدقيقة ممنوعة — التنبيه ممكن يتأخر دقايق";
+            long test = AlarmScheduler.testAt(this);
+            if (test > 0 && System.currentTimeMillis() < test + 90000L) {
+                st += "\nمنبه تجربة مجدول " + AlarmScheduler.when(test);
+            }
+            alarmStatus.setText(st);
+
+            if (alarmWarn == null) return;
+            long missed = AlarmScheduler.missedAt(this);
+            boolean testFail = test > 0 && System.currentTimeMillis() > test + 90000L
+                    && AlarmScheduler.lastFired(this) < test;
+            if (missed > 0) {
+                alarmWarnText.setText("النظام منع منبه كان ميعاده " + AlarmScheduler.when(missed)
+                        + ". ده بيحصل لما البطارية أو التشغيل التلقائي يقفلوا التطبيق — اسمح له من الزرارين دول.");
+                alarmWarn.setVisibility(android.view.View.VISIBLE);
+            } else if (testFail) {
+                alarmWarnText.setText("منبه التجربة ما اشتغلش خالص. يعني النظام مانع التنبيهات — اسمح بالبطارية والتشغيل التلقائي وجرّب تاني.");
+                alarmWarn.setVisibility(android.view.View.VISIBLE);
+            } else {
+                alarmWarn.setVisibility(android.view.View.GONE);
             }
         } catch (Exception e) { }
     }
