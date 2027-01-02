@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "3.8",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v38.apk",
-  "notes": "تحديث v38: مفيش أي فتح للنسخة الويب خلاص (التحديث بينزّل الـAPK بس)، الدخول بقى يقبل رقم الموبايل أو الإيميل، وتنزيل النماذج بقى جوّه التطبيق."
+  "versionCode": 39,
+  "versionName": "3.9",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v39.apk",
+  "notes": "تحديث v39: لوحة التحكم للأدمن جوّه التطبيق (المشتركين، الأكواد، المدفوعات) بنفس وظايف الموقع."
 }
