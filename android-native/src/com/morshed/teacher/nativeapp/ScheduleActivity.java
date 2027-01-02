@@ -245,34 +245,19 @@ public class ScheduleActivity extends BaseActivity {
         android.widget.FrameLayout f = new android.widget.FrameLayout(a);
         f.setBackgroundResource(R.drawable.bg_corner);
         f.setLayoutParams(new LinearLayout.LayoutParams((int) (40 * d), h));
-        TextView top = new TextView(a);
-        top.setText("الحصة");
-        top.setTextSize(7.5f);
-        top.setTypeface(Ui.typeface(a, Ui.W_BOLD));
-        top.setTextColor(0xFF333333);
-        top.setRotation(-45);
+        TextView t = new TextView(a);
+        t.setText("الحصة / اليوم");
+        t.setTextSize(7.5f);
+        t.setTypeface(android.graphics.Typeface.create(Ui.typeface(a, Ui.W_BOLD),
+                android.graphics.Typeface.ITALIC));
+        t.setTextColor(0xFF333333);
+        t.setRotation(-45);
         android.widget.FrameLayout.LayoutParams tlp = new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
-        tlp.gravity = Gravity.TOP | Gravity.END;
-        tlp.topMargin = (int) (14 * d);
-        tlp.setMarginEnd((int) (1 * d));
-        top.setLayoutParams(tlp);
-        TextView bot = new TextView(a);
-        bot.setText("اليوم");
-        bot.setTextSize(7.5f);
-        bot.setTypeface(Ui.typeface(a, Ui.W_BOLD));
-        bot.setTextColor(0xFF333333);
-        bot.setRotation(-45);
-        android.widget.FrameLayout.LayoutParams blp = new android.widget.FrameLayout.LayoutParams(
-                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
-        blp.gravity = Gravity.BOTTOM | Gravity.START;
-        blp.bottomMargin = (int) (12 * d);
-        blp.setMarginStart((int) (1 * d));
-        bot.setLayoutParams(blp);
-        f.addView(top);
-        f.addView(bot);
+        tlp.gravity = Gravity.CENTER;
+        t.setLayoutParams(tlp);
+        f.addView(t);
         return f;
     }
 
@@ -545,9 +530,9 @@ public class ScheduleActivity extends BaseActivity {
         cv.drawRect(0, title, w, title + head, p);
         p.setColor(0xFF333333);
         p.setTextSize(20);
-        cv.drawText("اليوم", dayCol / 2f, title + head / 2f + 7, p);
+        cv.drawText("اليوم", w - dayCol / 2f, title + head / 2f + 7, p);
         for (int c = 0; c < periods.length; c++) {
-            float cx = dayCol + c * cw + cw / 2f;
+            float cx = w - dayCol - c * cw - cw / 2f;
             cv.drawText(periods[c], cx, title + head / 2f - 4, p);
             String tm = null;
             try {
@@ -569,10 +554,10 @@ public class ScheduleActivity extends BaseActivity {
             p.setColor(r % 2 == 0 ? 0xFFFFFFFF : 0xFFFBFDFD);
             cv.drawRect(0, y0, w, y0 + rh, p);
             p.setColor(0xFFF2F8F7);
-            cv.drawRect(0, y0, dayCol, y0 + rh, p);
+            cv.drawRect(w - dayCol, y0, w, y0 + rh, p);
             p.setColor(0xFF333333);
             p.setTextSize(18);
-            cv.drawText(days[r], dayCol / 2f, y0 + rh / 2f + 6, p);
+            cv.drawText(days[r], w - dayCol / 2f, y0 + rh / 2f + 6, p);
             for (int c = 0; c < periods.length; c++) {
                 String key = days[r] + ":" + (c + 1);
                 JSONObject cell = k.optJSONObject(key);
@@ -580,7 +565,7 @@ public class ScheduleActivity extends BaseActivity {
                 String sub = cell.optString("s", "");
                 String cls = cell.optString("c", "");
                 if (sub.length() == 0) continue;
-                float cx = dayCol + c * cw + cw / 2f;
+                float cx = w - dayCol - c * cw - cw / 2f;
                 p.setColor(0xFF103330);
                 p.setTextSize(19);
                 cv.drawText(sub, cx, y0 + rh / 2f - 4, p);
@@ -597,10 +582,10 @@ public class ScheduleActivity extends BaseActivity {
         p.setStrokeWidth(2);
         cv.drawLine(0, title + head, w, title + head, p);
         for (int c = 0; c <= periods.length; c++) {
-            float x = dayCol + c * cw;
+            float x = w - dayCol - c * cw;
             cv.drawLine(x, title, x, title + head + days.length * rh, p);
         }
-        cv.drawLine(dayCol, title, dayCol, title + head + days.length * rh, p);
+        cv.drawLine(w - dayCol, title, w - dayCol, title + head + days.length * rh, p);
         for (int r = 0; r <= days.length; r++) {
             float y = title + head + r * rh;
             cv.drawLine(0, y, w, y, p);

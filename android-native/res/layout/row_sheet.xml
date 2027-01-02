@@ -36,6 +36,7 @@
         android:textStyle="bold" />
 
     <ImageView
+        android:id="@+id/sheetChev"
         android:layout_width="17dp"
         android:layout_height="17dp"
         android:src="@drawable/ic_chev_left"

@@ -1,6 +1,1 @@
-{
-  "versionCode": 69,
-  "versionName": "6.9",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v69.apk",
-  "notes": "تحديث v69: تصليح رسم صورة «النسخ السابقة» — الجدول بيطلع بأسماء الأيام والحصص ومواعيدها والمادة والفصل، مش فاضي."
-}
+{"versionCode":70,"versionName":"7.0","apk":"morshed-teacher-native-v70.apk"}

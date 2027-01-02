@@ -388,10 +388,37 @@ public class HomeActivity extends BaseActivity {
             public void onClick(View x) { hideSheet(); }
         });
         android.widget.LinearLayout list = (android.widget.LinearLayout) v.findViewById(R.id.sheetList);
-        sheetRow(list, R.drawable.ic_award, getString(R.string.sheet_cert), CertActivity.class);
+        View cert = sheetRow(list, R.drawable.ic_award, getString(R.string.sheet_cert), CertActivity.class);
+        if (cert != null) {
+            android.widget.LinearLayout rowL = (android.widget.LinearLayout) cert;
+            android.widget.TextView badge = new android.widget.TextView(this);
+            badge.setText("تجربة مجانية");
+            badge.setTextSize(9f);
+            badge.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            badge.setTextColor(0xFF8A6412);
+            badge.setBackgroundResource(R.drawable.bg_badge_trial);
+            badge.setPadding((int) (7 * getResources().getDisplayMetrics().density),
+                    (int) (2 * getResources().getDisplayMetrics().density),
+                    (int) (7 * getResources().getDisplayMetrics().density),
+                    (int) (2 * getResources().getDisplayMetrics().density));
+            android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.setMarginEnd((int) (6 * getResources().getDisplayMetrics().density));
+            badge.setLayoutParams(blp);
+            rowL.addView(badge, rowL.getChildCount() - 1);
+        }
         sheetRow(list, R.drawable.ic_speaker, getString(R.string.radio_title), RadioActivity.class);
         sheetRow(list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
-        sheetRow(list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
+        View pk = sheetRow(list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
+        if (pk != null) {
+            View cv = pk.findViewById(R.id.sheetChev);
+            if (cv instanceof android.widget.ImageView) {
+                android.widget.ImageView iv = (android.widget.ImageView) cv;
+                iv.setImageResource(R.drawable.ic_lock);
+                iv.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFB5D6D3));
+            }
+        }
         // لوحة التحكم — بتظهر للأدمن بس (التحقق من السيرفر بـam_i_admin)
         // بتظهر للأدمن — وكمان لو لسه ما اتأكدتش من الصلاحية (الصفحة نفسها بتتحقق)
         if (Prefs.isAdmin(this) || !Prefs.p(this).getBoolean("admin_checked", false)) {
@@ -417,19 +444,6 @@ public class HomeActivity extends BaseActivity {
             public void onClick(View x) { hideSheet(); open(SettingsActivity.class); }
         });
         list.addView(settings);
-        // زيادة على ١٢٩٩: شاشة الحساب والمزامنة (الموقع بيفتحها في صفحة لوحده)
-        View acc = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
-        ((android.widget.ImageView) acc.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_eye);
-        ((android.widget.TextView) acc.findViewById(R.id.sheetLabel)).setText(R.string.account_title);
-        acc.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View x) {
-                hideSheet();
-                Intent i = new Intent(HomeActivity.this, LoginActivity.class);
-                i.putExtra("account", true);   // شاشة الحساب عن قصد (مش دخول أول مرة)
-                startActivity(i);
-            }
-        });
-        list.addView(acc);
         // آخر صف من غير خط فاصل، والإصدار تحت زي ١٢٩٩
         if (list.getChildCount() > 0) {
             View last = list.getChildAt(list.getChildCount() - 1);
@@ -456,7 +470,7 @@ public class HomeActivity extends BaseActivity {
         }
     }
 
-    private void sheetRow(android.widget.LinearLayout list,
+    private View sheetRow(android.widget.LinearLayout list,
                           int icon, String label, final Class<?> target) {
         View row = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
         ((android.widget.ImageView) row.findViewById(R.id.sheetIcon)).setImageResource(icon);
@@ -469,6 +483,7 @@ public class HomeActivity extends BaseActivity {
             }
         });
         list.addView(row);
+        return row;
     }
 
     private void shareApp() {
