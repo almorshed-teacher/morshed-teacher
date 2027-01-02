@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "4.1",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v41.apk",
-  "notes": "تحديث v41: تبويب إحصائيات التطبيق في لوحة التحكم، تصليح شاشة الحساب (مزامنة/خروج كانوا ظاهرين من غير دخول)، و«نسيت كلمة السر» بيفتح واتساب مباشرة."
+  "versionCode": 42,
+  "versionName": "4.2",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v42.apk",
+  "notes": "تحديث v42: شاشة الدخول بقت توضح «رقم الموبايل أو الإيميل» بمثال للاتنين وتلميح «اكتب رقمك أو إيميلك المسجل»."
 }
