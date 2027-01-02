@@ -1,6 +1,6 @@
 {
-  "versionCode": 44,
-  "versionName": "4.4",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v44.apk",
-  "notes": "تحديث v44: شاشة «بيانات المعلم» بعد إنشاء الحساب (صورة + التخصص + الاسم الأول واسم العائلة + النوع + نظام العمل ٥/٦ أيام + زر تم)، وإصلاح تخطيط تبويبات لوحة التحكم ٢×٢."
+  "versionCode": 45,
+  "versionName": "4.5",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v45.apk",
+  "notes": "تحديث v45: بعد شاشة «بيانات المعلم» الاسم والتخصص والنوع ونظام العمل بيترفعوا على السيرفر (metadata الحساب + اسم المعلم في قائمة المشتركين)، فمش هتظهر أسماء فاضية في لوحة التحكم."
 }

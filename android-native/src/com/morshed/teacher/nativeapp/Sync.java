@@ -319,6 +319,59 @@ public class Sync {
         }
     }
 
+    private static JSONObject patch(Context c, String path, JSONObject body, String bearer) {
+        try {
+            URL u = new URL(url(c) + path);
+            HttpURLConnection con = (HttpURLConnection) u.openConnection();
+            con.setRequestMethod("PATCH");
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(20000);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            con.setRequestProperty("apikey", anon(c));
+            con.setRequestProperty("Authorization", "Bearer " + (bearer == null || bearer.length() == 0 ? anon(c) : bearer));
+            OutputStream os = con.getOutputStream();
+            os.write(body.toString().getBytes("UTF-8"));
+            os.flush();
+            os.close();
+            int code = con.getResponseCode();
+            InputStream is = code >= 400 ? con.getErrorStream() : con.getInputStream();
+            JSONObject out = parseObject(read(is));
+            if (out == null) out = new JSONObject();
+            if (code >= 400) out.put("error", code);
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * بعد شاشة «بيانات المعلم»: بنرفع الاسم للسيرفر (metadata + صف teachers)
+     * عشان لوحة التحكم تعرض اسم المعلم مش فاضي.
+     */
+    public static void pushProfile(Context c) {
+        if (!signedIn(c)) return;
+        try {
+            String full = (Prefs.name(c) + " " + Prefs.name2(c)).trim();
+            if (full.length() == 0) return;
+            JSONObject data = new JSONObject();
+            data.put("full_name", full);
+            data.put("name2", Prefs.name2(c));
+            data.put("specialty", Prefs.specialty(c));
+            data.put("gender", Prefs.gender(c));
+            data.put("work_days", Prefs.workDays(c));
+            JSONObject body = new JSONObject();
+            body.put("data", data);
+            put(c, "/auth/v1/user", body, token(c));
+            String uid = p(c).getString(P_UID, "");
+            if (uid.length() > 0) {
+                JSONObject row = new JSONObject();
+                row.put("full_name", full);
+                patch(c, "/rest/v1/teachers?id=eq." + uid, row, token(c));
+            }
+        } catch (Exception e) { }
+    }
+
     private static JSONObject get(Context c, String path, String bearer) {
         try {
             URL u = new URL(url(c) + path);

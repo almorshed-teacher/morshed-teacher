@@ -323,6 +323,10 @@ public class SetupActivity extends BaseActivity {
         Prefs.setGender(this, gender);
         Prefs.setWorkDays(this, workDays);
         Prefs.setSetupDone(this, true);
+        // نرفع الاسم للسيرفر في الخلفية (لوحة التحكم تعرضه)
+        new Thread(new Runnable() {
+            public void run() { Sync.pushProfile(SetupActivity.this); }
+        }).start();
         Intent i = new Intent(this, HomeActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);
