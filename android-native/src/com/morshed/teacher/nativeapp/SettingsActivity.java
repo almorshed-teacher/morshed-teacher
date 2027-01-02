@@ -273,6 +273,33 @@ public class SettingsActivity extends BaseActivity {
             });
             box.addView(row, 0);
             Ui.fonts(row, this);
+
+            // تحذير واضح لو الرنة مش مضمونة (إذن ناقص)
+            if (!Perms.critical(this)) {
+                android.widget.LinearLayout warn = new android.widget.LinearLayout(this);
+                warn.setOrientation(android.widget.LinearLayout.VERTICAL);
+                warn.setBackgroundColor(0xFFFDF3E6);
+                warn.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+                android.widget.TextView wt = new android.widget.TextView(this);
+                wt.setText("الرنة مش مضمونة — فيه إذن ناقص");
+                wt.setTextSize(13);
+                wt.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+                wt.setTextColor(0xFFB4671B);
+                warn.addView(wt);
+                android.widget.TextView ws = new android.widget.TextView(this);
+                ws.setText("من غير الإشعارات والتنبيهات الدقيقة واستثناء البطارية، الرنة ممكن تتأخر أو ما ترنش والتطبيق مقفول. اضغط هنا لضبطها.");
+                ws.setTextSize(11.5f);
+                ws.setTypeface(Ui.typeface(this, Ui.W_MED));
+                ws.setTextColor(0xFF9A6A2E);
+                warn.addView(ws);
+                warn.setOnClickListener(new android.view.View.OnClickListener() {
+                    public void onClick(android.view.View v) {
+                        startActivity(new android.content.Intent(SettingsActivity.this, PermissionsActivity.class));
+                    }
+                });
+                box.addView(warn, 1);
+                Ui.fonts(warn, this);
+            }
         } catch (Exception e) { }
     }
 

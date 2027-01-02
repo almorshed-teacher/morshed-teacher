@@ -131,6 +131,29 @@ public class PermissionsActivity extends BaseActivity {
         rlp.topMargin = (int) (10 * d);
         root.addView(rest, rlp);
 
+        // إرشاد المصنّعين اللي بيقفلوا التنبيهات (شاومي/ريدمي وغيرهم)
+        String mf = (android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER).toLowerCase();
+        if (mf.contains("xiaomi") || mf.contains("redmi") || mf.contains("poco")
+                || mf.contains("oppo") || mf.contains("vivo") || mf.contains("realme")
+                || mf.contains("huawei") || mf.contains("honor") || mf.contains("infinix")
+                || mf.contains("tecno")) {
+            TextView guide = new TextView(this);
+            guide.setText("خطوة زيادة على " + android.os.Build.MANUFACTURER + ":\n"
+                    + "الإعدادات → التطبيقات → مرشد المعلم → التوفير التلقائي للطاقة: «بدون قيود»\n"
+                    + "وكمان: السماح بالتشغيل التلقائي + قفل التطبيق في قائمة التشغيل الحديث.");
+            guide.setTextSize(11.5f);
+            guide.setTypeface(Ui.typeface(this, Ui.W_MED));
+            guide.setTextColor(0xFF9A6A2E);
+            guide.setBackground(round(0xFFFDF3E6, 14, 0xFFF2D9B0, 1));
+            int gp = (int) (12 * d);
+            guide.setPadding(gp, gp, gp, gp);
+            guide.setLineSpacing(4 * d, 1f);
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            glp.topMargin = (int) (14 * d);
+            root.addView(guide, glp);
+        }
+
         Ui.foot(this, root);
         Ui.fonts(root, this);
     }
@@ -219,7 +242,11 @@ public class PermissionsActivity extends BaseActivity {
         return card;
     }
 
-    /** سماح للكل: إشعارات (نافذة) → تنبيهات دقيقة (إعدادات) → بطارية (إعدادات) */
+    /**
+     * «سماح للكل» بيمشي على الخمسة بالترتيب:
+     * ١ الإشعارات (نافذة) → ٢ التنبيهات الدقيقة (إعدادات) → ٣ استثناء البطارية (إعدادات)
+     * → ٤ رنة الحصة (قناة المنبه — تتظبط لوحدها) → ٥ الصور (منتقي النظام — مفيش إذن).
+     */
     private void allowAll() {
         if (!Perms.notifGranted(this)) {
             phase = 1;
@@ -227,6 +254,14 @@ public class PermissionsActivity extends BaseActivity {
             return;
         }
         openExactThenBattery();
+    }
+
+    /** بعد البطارية: قناة الرنة ثم رسالة الصور ثم نكمل */
+    private void finishRingerAndPhotos() {
+        try { AlarmScheduler.ensureChannel(this); } catch (Exception e) { }
+        phase = 0;
+        render();
+        Ui.toast(this, "الرنة اتظبطت على قناة المنبه، والصور بتتختار من منتقي النظام من غير إذن");
     }
 
     private void openExactThenBattery() {
@@ -250,12 +285,11 @@ public class PermissionsActivity extends BaseActivity {
             Perms.openBattery(this);
             h.postDelayed(new Runnable() {
                 public void run() {
-                    if (phase == 3) { phase = 0; render(); }
+                    if (phase == 3) finishRingerAndPhotos();
                 }
             }, 1500);
         } else {
-            phase = 0;
-            render();
+            finishRingerAndPhotos();
         }
     }
 

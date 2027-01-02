@@ -1,6 +1,6 @@
 {
-  "versionCode": 64,
-  "versionName": "6.4",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v64.apk",
-  "notes": "تحديث v64: شاشة الأذونات بقت شاشة واحدة مختصرة — التنبيهات ورنة الحصة بس، وزرار «سماح للكل» بيفعّل الإشعارات ويفتح إعدادات التنبيهات الدقيقة والبطارية بالترتيب، والباقي من «ضبط»."
+  "versionCode": 65,
+  "versionName": "6.5",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v65.apk",
+  "notes": "تحديث v65: «سماح للكل» بيعمل الخمسة بالترتيب (إشعارات → تنبيهات دقيقة → بطارية → قناة الرنة → الصور)، وإعادة الطلب في كل فتحة لو فيه إذن ناقص، وتحذير «الرنة مش مضمونة» في ضبط، وإرشاد شاومي/ريدمي جوه التطبيق."
 }

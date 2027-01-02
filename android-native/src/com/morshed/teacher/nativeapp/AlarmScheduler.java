@@ -149,4 +149,14 @@ public class AlarmScheduler {
             catch (Exception e2) { am.set(AlarmManager.RTC_WAKEUP, when, pi); }
         } catch (Exception e) { }
     }
+
+    /** يتأكد إن قناة رنة الحصص موجودة وبأعلى أهمية (بتتنادى من شاشة الأذونات) */
+    static void ensureChannel(Context c) {
+        try {
+            android.app.NotificationManager nm =
+                    (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            AlarmReceiver.channelFor(c, nm);
+        } catch (Exception e) { }
+    }
 }
