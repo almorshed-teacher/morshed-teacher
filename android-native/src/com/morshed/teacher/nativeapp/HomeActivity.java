@@ -50,8 +50,24 @@ public class HomeActivity extends BaseActivity {
         click(R.id.cardPerf, PerfActivity.class);
         click(R.id.cardAssess, AssessActivity.class);
         click(R.id.cardRasd, RasdActivity.class);
+        click(R.id.cardHolidays, HolidaysActivity.class);
+        click(R.id.cardRadio, RadioActivity.class);
+        click(R.id.cardCert, CertActivity.class);
+        click(R.id.cardPacket, PacketActivity.class);
+
+        // «الكل» بيفرد الشبكة وبيبقى «أقل» — زي ١٢٩٩
+        final View extra1 = findViewById(R.id.extraRow1);
+        final View extra2 = findViewById(R.id.extraRow2);
+        final TextView allLabel = (TextView) findViewById(R.id.allLabel);
+        final View allChev = findViewById(R.id.allChev);
         findViewById(R.id.cardAll).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(HomeActivity.this, SectionsActivity.class)); }
+            public void onClick(View v) {
+                boolean show = extra1.getVisibility() != View.VISIBLE;
+                extra1.setVisibility(show ? View.VISIBLE : View.GONE);
+                extra2.setVisibility(show ? View.VISIBLE : View.GONE);
+                allLabel.setText(show ? R.string.t_less : R.string.t_all);
+                allChev.animate().rotation(show ? 180f : 0f).setDuration(140).start();
+            }
         });
 
         findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {

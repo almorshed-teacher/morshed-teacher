@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.morshed.teacher.native"
-    android:versionCode="25"
-    android:versionName="2.5">
+    android:versionCode="27"
+    android:versionName="2.7">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -97,12 +97,6 @@
             android:name="com.morshed.teacher.nativeapp.HolidaysActivity"
             android:exported="false"
             android:label="@string/holidays_title"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
-
-        <activity
-            android:name="com.morshed.teacher.nativeapp.SectionsActivity"
-            android:exported="false"
-            android:label="@string/sections_title"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
