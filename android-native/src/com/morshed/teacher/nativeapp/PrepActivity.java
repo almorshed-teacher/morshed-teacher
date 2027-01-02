@@ -83,6 +83,13 @@ public class PrepActivity extends BaseActivity {
 
     private void select(int which) {
         tab = which;
+        ((TextView) findViewById(R.id.pageTitle)).setText(
+                which == 0 ? R.string.prep_tab_day : R.string.prep_title);
+        TextView sub2 = (TextView) findViewById(R.id.weekLabel);
+        if (sub2 != null) {
+            if (which == 0) sub2.setText(R.string.week_one);
+            else sub2.setText(R.string.perf_sub);
+        }
         findViewById(R.id.tabPrepDay).setBackgroundResource(
                 which == 0 ? R.drawable.bg_tab_on : R.drawable.bg_tab_off);
         findViewById(R.id.tabPrepNotebook).setBackgroundResource(
