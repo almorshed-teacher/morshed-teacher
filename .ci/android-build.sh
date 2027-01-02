@@ -52,3 +52,12 @@ OUT="$ROOT/out/morshed-teacher-native-v$CODE.apk"
 cp build/morshed-teacher-native.apk "$OUT"
 ls -l "$OUT"
 echo "VERSION v$CODE ($NAME)"
+
+echo "== ٦) الرندر (Robolectric) =="
+if [ "${RENDER:-1}" = "1" ]; then
+  bash "$ROOT/.ci/android-render.sh" || echo "!! الرندر فشل — البناء نفسه سليم"
+  if ls "$ROOT/out/renders/"*.png >/dev/null 2>&1; then
+    ( cd "$ROOT/out/renders" && zip -q -r "$ROOT/out/renders.apk" . )
+    echo "renders packed: $(ls -l "$ROOT/out/renders.apk" | awk '{print $5}') bytes"
+  fi
+fi
