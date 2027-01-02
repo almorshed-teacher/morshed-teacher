@@ -13,7 +13,7 @@ public class PickActivity extends BaseActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_pick);
         Ui.fonts(findViewById(android.R.id.content), this);
-        ((TextView) findViewById(R.id.pageTitle)).setText(R.string.pick_stage_title);
+        ((TextView) findViewById(R.id.pageTitle)).setText(Ui.stageName(this));
         ((TextView) findViewById(R.id.pageSub)).setText(R.string.pick_stage_sub);
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }

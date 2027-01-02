@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+  <include layout="@layout/part_header_sub" />
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutDirection="rtl"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="16dp">
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="اسم التلميذ"
+          android:textColor="@color/inkMeta"
+          android:textSize="11.5sp"
+          android:textStyle="bold" />
+
+      <EditText
+          android:id="@+id/stName"
+          android:layout_width="match_parent"
+          android:layout_height="48dp"
+          android:layout_marginTop="4dp"
+          android:background="@drawable/bg_tab_off"
+          android:hint="اكتب اسم التلميذ"
+          android:paddingStart="12dp"
+          android:paddingEnd="12dp"
+          android:textColor="@color/inkName"
+          android:textSize="14sp" />
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="10dp"
+          android:text="الصف / الفصل"
+          android:textColor="@color/inkMeta"
+          android:textSize="11.5sp"
+          android:textStyle="bold" />
+
+      <EditText
+          android:id="@+id/stClass"
+          android:layout_width="match_parent"
+          android:layout_height="48dp"
+          android:layout_marginTop="4dp"
+          android:background="@drawable/bg_tab_off"
+          android:hint="مثال: الرابع الابتدائي — ٤/١"
+          android:paddingStart="12dp"
+          android:paddingEnd="12dp"
+          android:textColor="@color/inkName"
+          android:textSize="14sp" />
+
+      <ImageView
+          android:id="@+id/certImg"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:adjustViewBounds="true"
+          android:contentDescription="معاينة الشهادة"
+          android:scaleType="fitCenter" />
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnShare"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_on"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:text="مشاركة الشهادة"
+            android:textColor="#FFFFFF"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnSave"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_off"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:text="حفظ الصورة"
+            android:textColor="@color/tealDeep"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+      </LinearLayout>
+    </LinearLayout>
+  </ScrollView>
+</LinearLayout>
