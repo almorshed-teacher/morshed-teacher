@@ -1,6 +1,6 @@
 {
-  "versionCode": 57,
-  "versionName": "5.7",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v57.apk",
-  "notes": "تحديث v57: الاسم الكامل والتخصص في الهيدر، مساحة سفلية للشريط، «الكل» زي ١٢٩٩، تكبير الخط بيشتغل فورًا، ولوحة التحكم: تجديد الجلسة + زر إعادة المحاولة + سطر تشخيص على الشاشة، وأي شاشة مش بتفتح بتظهر نافذة بسببها."
+  "versionCode": 58,
+  "versionName": "5.8",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v58.apk",
+  "notes": "تحديث v58: الدرع الذهبي في شاشة «ضبط» بقى يفتح لوحة التحكم (ونفس الشاشة من شيت المزيد)، وهيدر «ضبط» بقى أقصر ومسافاته مضبوطة."
 }

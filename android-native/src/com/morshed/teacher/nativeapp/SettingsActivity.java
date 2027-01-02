@@ -31,8 +31,14 @@ public class SettingsActivity extends BaseActivity {
         android.widget.ImageView shieldIc = (android.widget.ImageView)
                 ((android.widget.FrameLayout) shieldBtn).getChildAt(0);
         shieldIc.setImageResource(R.drawable.ic_shield);
-        shieldIc.setContentDescription(getString(R.string.settings_title));
-        shieldBtn.setClickable(false);
+        shieldIc.setContentDescription("لوحة التحكم");
+        // الدرع الذهبي = لوحة التحكم (زي ١٢٩٩) — الشاشة نفسها بتتحقق من صلاحية الأدمن
+        shieldBtn.setClickable(true);
+        shieldBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, AdminActivity.class));
+            }
+        });
 
         findViewById(R.id.rowLang).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
