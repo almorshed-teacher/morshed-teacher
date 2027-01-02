@@ -52,9 +52,67 @@ public class Prefs {
     public static void setTerm(Context c, int v) { p(c).edit().putInt(KEY_TERM, v).apply(); }
 
     /** فصول المعلم: كل فصل «مرحلة|مادة|صف» في سطر */
+    public static final String KEY_CLASSES_JSON = "mr_cls_json";
+
+    /** فصول المعلم كمصفوفة JSON زي mr_cls في ١٢٩٩: [{s,g,c}] — بترحّل الصيغة القديمة أول مرة */
+    public static org.json.JSONArray classItems(Context c) {
+        org.json.JSONArray out = new org.json.JSONArray();
+        try {
+            String raw = p(c).getString(KEY_CLASSES_JSON, "");
+            if (raw != null && raw.trim().startsWith("[")) return new org.json.JSONArray(raw);
+            // ترحيل من الصيغة القديمة stage|sub|grade|sec
+            String old = p(c).getString(KEY_CLASSES, "");
+            if (old != null && old.trim().length() > 0) {
+                for (String ln : old.split("\n")) {
+                    String[] f = ln.split("\\|");
+                    if (f.length < 4) continue;
+                    try {
+                        org.json.JSONObject o = new org.json.JSONObject();
+                        o.put("s", Integer.parseInt(f[1].trim()));
+                        o.put("g", Integer.parseInt(f[2].trim()));
+                        o.put("c", String.valueOf(Integer.parseInt(f[3].trim())));
+                        out.put(o);
+                    } catch (Exception e) { }
+                }
+                p(c).edit().putString(KEY_CLASSES_JSON, out.toString()).remove(KEY_CLASSES).apply();
+            }
+        } catch (Exception e) { }
+        return out;
+    }
+
+    public static void saveClassItems(Context c, org.json.JSONArray a) {
+        p(c).edit().putString(KEY_CLASSES_JSON, a == null ? "[]" : a.toString()).apply();
+    }
+
+    public static void addClassItem(Context c, int sub, int grade, String sec) {
+        org.json.JSONArray a = classItems(c);
+        for (int i = 0; i < a.length(); i++) {
+            org.json.JSONObject o = a.optJSONObject(i);
+            if (o != null && o.optInt("s", -1) == sub && o.optInt("g", -1) == grade
+                    && String.valueOf(o.optString("c", "")).equals(String.valueOf(sec))) return;
+        }
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("s", sub);
+            o.put("g", grade);
+            o.put("c", sec);
+            a.put(o);
+        } catch (Exception e) { }
+        saveClassItems(c, a);
+    }
+
+    /** سطور الفصول بالصيغة القديمة (stage|sub|grade|sec) — للتوافق مع ClassSheet */
     public static String classesRaw(Context c) {
-        String s = p(c).getString(KEY_CLASSES, "");
-        return s == null ? "" : s;
+        StringBuilder sb = new StringBuilder();
+        org.json.JSONArray a = classItems(c);
+        for (int i = 0; i < a.length(); i++) {
+            org.json.JSONObject o = a.optJSONObject(i);
+            if (o == null) continue;
+            if (sb.length() > 0) sb.append("\n");
+            sb.append("0|").append(o.optInt("s", 0)).append('|').append(o.optInt("g", 0))
+                    .append('|').append(o.optString("c", "0"));
+        }
+        return sb.toString();
     }
 
     public static void addClass(Context c, int stage, int sub, int grade) {
@@ -63,12 +121,7 @@ public class Prefs {
 
     /** إضافة فصل بالمادة والصف والفصل (السكشن) — زي mr_cls في ١٢٩٩ */
     public static void addClass(Context c, int stage, int sub, int grade, int sec) {
-        String line = stage + "|" + sub + "|" + grade + "|" + sec;
-        String cur = classesRaw(c);
-        String[] parts = cur.split("\n");
-        for (String x : parts) if (x.trim().equals(line)) return;
-        String next = cur.length() == 0 ? line : cur + "\n" + line;
-        p(c).edit().putString(KEY_CLASSES, next).apply();
+        addClassItem(c, sub, grade, String.valueOf(sec));
     }
 
     /** هل الفصل ده متسجل بالفعل؟ */
@@ -104,20 +157,28 @@ public class Prefs {
     }
 
     public static void saveClasses(Context c, java.util.List<String> list) {
-        StringBuilder sb = new StringBuilder();
+        org.json.JSONArray a = new org.json.JSONArray();
         for (String x : list) {
             if (x == null || x.trim().length() == 0) continue;
-            if (sb.length() > 0) sb.append("\n");
-            sb.append(x.trim());
+            String[] f = x.split("\\|");
+            if (f.length < 4) continue;
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("s", Integer.parseInt(f[1].trim()));
+                o.put("g", Integer.parseInt(f[2].trim()));
+                o.put("c", String.valueOf(Integer.parseInt(f[3].trim())));
+                a.put(o);
+            } catch (Exception e) { }
         }
-        p(c).edit().putString(KEY_CLASSES, sb.toString()).apply();
+        saveClassItems(c, a);
     }
 
     public static void removeClass(Context c, int index) {
-        java.util.List<String> l = classLines(c);
-        if (index < 0 || index >= l.size()) return;
-        l.remove(index);
-        saveClasses(c, l);
+        org.json.JSONArray a = classItems(c);
+        if (index < 0 || index >= a.length()) return;
+        org.json.JSONArray b = new org.json.JSONArray();
+        for (int i = 0; i < a.length(); i++) if (i != index) b.put(a.opt(i));
+        saveClassItems(c, b);
     }
 
     public static void replaceClass(Context c, int index, int stage, int sub, int grade) {

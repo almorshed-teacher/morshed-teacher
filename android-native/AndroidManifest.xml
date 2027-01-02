@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.morshed.teacher.native"
-    android:versionCode="66"
-    android:versionName="6.6">
+    android:versionCode="68"
+    android:versionName="6.8">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -77,12 +77,6 @@
             android:name="com.morshed.teacher.nativeapp.LoginActivity"
             android:exported="false"
             android:label="@string/account_title"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
-
-        <activity
-            android:name="com.morshed.teacher.nativeapp.ClassesActivity"
-            android:exported="false"
-            android:label="@string/classes_title"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity

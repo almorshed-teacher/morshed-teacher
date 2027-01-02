@@ -246,7 +246,7 @@ public class HomeActivity extends BaseActivity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             TextView lbl = new TextView(this);
-            lbl.setText(R.string.tab_classes);
+            lbl.setText(getString(R.string.tab_classes) + " (" + arNum(countClasses()) + ")");
             lbl.setTextSize(14);
             lbl.setTypeface(Ui.typeface(this, Ui.W_BOLD));
             lbl.setTextColor(0xFF0E9E93);
@@ -265,22 +265,64 @@ public class HomeActivity extends BaseActivity {
             row.addView(cnt);
             card.addView(row);
 
-            TextView cap = new TextView(this);
-            StringBuilder sb = new StringBuilder();
-            for (String ln : raw.split("\n")) {
-                int[] f = ClassSheet.parse(ln);
-                if (f == null) continue;
-                if (sb.length() > 0) sb.append(" · ");
-                sb.append(Lang.t(this, ClassSheet.SHORT[Math.max(0,
-                        Math.min(ClassSheet.SHORT.length - 1, f[1]))]));
-                sb.append(' ').append(arNum(f[2]));
-                if (f[3] > 0) sb.append('/').append(arNum(f[3]));
+            // مجمّع حسب المادة زي clsGrouped في ١٢٩٩: سطر المادة وتحته شرائح فصولها
+            org.json.JSONArray items = Prefs.classItems(this);
+            java.util.LinkedHashMap<Integer, java.util.ArrayList<String>> bySub =
+                    new java.util.LinkedHashMap<Integer, java.util.ArrayList<String>>();
+            for (int i = 0; i < items.length(); i++) {
+                org.json.JSONObject o = items.optJSONObject(i);
+                if (o == null) continue;
+                int sub = o.optInt("s", 0);
+                int g = o.optInt("g", 0);
+                String sec = o.optString("c", "");
+                String label = arNum(g);
+                if (sec.length() > 0 && !"0".equals(sec)) {
+                    int secNum = 0;
+                    try { secNum = Integer.parseInt(sec.trim()); } catch (Exception e) { secNum = 0; }
+                    if (secNum > 0) label = label + "/" + arNum(secNum);
+                }
+                if (!bySub.containsKey(sub)) bySub.put(sub, new java.util.ArrayList<String>());
+                bySub.get(sub).add(label);
             }
-            cap.setText(sb.length() == 0 ? getString(R.string.no_classes_yet) : sb.toString());
-            cap.setTextSize(11.5f);
-            cap.setTextColor(0xFF8AA9A5);
-            cap.setPadding(0, (int) (6 * d), 0, (int) (10 * d));
-            card.addView(cap);
+            if (bySub.isEmpty()) {
+                TextView none = new TextView(this);
+                none.setText(getString(R.string.no_classes_yet));
+                none.setTextSize(11.5f);
+                none.setTextColor(0xFF8AA9A5);
+                none.setPadding(0, (int) (6 * d), 0, (int) (10 * d));
+                card.addView(none);
+            } else {
+                for (Integer sub : bySub.keySet()) {
+                    TextView subName = new TextView(this);
+                    subName.setText(Lang.t(this, ClassSheet.SHORT[Math.max(0,
+                            Math.min(ClassSheet.SHORT.length - 1, sub))]));
+                    subName.setTextSize(12);
+                    subName.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+                    subName.setTextColor(0xFF123B3F);
+                    subName.setPadding(0, (int) (8 * d), 0, (int) (4 * d));
+                    card.addView(subName);
+
+                    LinearLayout chips = new LinearLayout(this);
+                    chips.setOrientation(LinearLayout.HORIZONTAL);
+                    chips.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+                    for (String cl : bySub.get(sub)) {
+                        TextView chip = new TextView(this);
+                        chip.setText(cl);
+                        chip.setTextSize(11.5f);
+                        chip.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+                        chip.setTextColor(0xFF0E9E93);
+                        chip.setBackgroundResource(R.drawable.bg_chip_ok);
+                        chip.setPadding((int) (10 * d), (int) (5 * d), (int) (10 * d), (int) (5 * d));
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT);
+                        lp.setMarginEnd((int) (6 * d));
+                        chip.setLayoutParams(lp);
+                        chips.addView(chip);
+                    }
+                    card.addView(chips);
+                }
+            }
 
             LinearLayout edit = new LinearLayout(this);
             edit.setOrientation(LinearLayout.HORIZONTAL);
@@ -296,7 +338,7 @@ public class HomeActivity extends BaseActivity {
             et.setText(R.string.edit);
             et.setTextSize(13);
             et.setTypeface(Ui.typeface(this, Ui.W_BOLD));
-            et.setTextColor(0xFF1B3480);
+            et.setTextColor(0xFF6D28D9);
             LinearLayout.LayoutParams etlp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             etlp.setMarginStart((int) (7 * d));
@@ -316,6 +358,10 @@ public class HomeActivity extends BaseActivity {
 
         Ui.fonts(panel, this);
         refreshLang(panel);
+    }
+
+    private int countClasses() {
+        try { return Prefs.classItems(this).length(); } catch (Exception e) { return 0; }
     }
 
     private boolean panelIsClasses = true;

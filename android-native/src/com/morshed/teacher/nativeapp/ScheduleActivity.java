@@ -482,26 +482,135 @@ public class ScheduleActivity extends BaseActivity {
         return b.toString();
     }
 
+    /** نسخة كاملة من الجدول بالشكل اللي ١٢٩٩ بيحفظه: {d,t,k} — بتتضاف في الأول، وبحد أقصى ٤٠ */
     private static void pushHistory(android.app.Activity a) {
         try {
-            org.json.JSONArray old = new org.json.JSONArray(Prefs.p(a).getString("schedule_hist", "[]"));
-            org.json.JSONObject it = new org.json.JSONObject();
-            it.put("d", todayStr());
-            it.put("k", new JSONObject(Prefs.p(a).getString("schedule", "{}")));
+            org.json.JSONArray old = new org.json.JSONArray(
+                    Prefs.p(a).getString("gadwali_hist_v1", Prefs.p(a).getString("schedule_hist", "[]")));
+            JSONObject grid = new JSONObject(Prefs.p(a).getString("schedule", "{}"));
+            java.text.SimpleDateFormat dd = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+            java.text.SimpleDateFormat tt = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
+            java.util.Date now = new java.util.Date();
+            String d = dd.format(now), t = tt.format(now);
+
             org.json.JSONArray out = new org.json.JSONArray();
-            out.put(it);
-            for (int i = 0; i < old.length() && i < 9; i++) out.put(old.get(i));
+            boolean same = old.length() > 0
+                    && old.optJSONObject(0) != null
+                    && grid.toString().equals(old.optJSONObject(0).optJSONObject("k") == null
+                        ? "{}" : old.optJSONObject(0).optJSONObject("k").toString());
+            if (same) {
+                org.json.JSONObject first = old.optJSONObject(0);
+                first.put("d", d);
+                first.put("t", t);
+                out.put(first);
+                for (int i = 1; i < old.length() && out.length() < 40; i++) out.put(old.opt(i));
+            } else {
+                org.json.JSONObject it = new org.json.JSONObject();
+                it.put("d", d);
+                it.put("t", t);
+                it.put("k", grid);
+                out.put(it);
+                for (int i = 0; i < old.length() && out.length() < 40; i++) out.put(old.opt(i));
+            }
             Prefs.p(a).edit()
-                    .putString("schedule_hist", out.toString())
+                    .putString("gadwali_hist_v1", out.toString())
                     .putString("schedule_eff", todayStr())
                     .apply();
         } catch (Exception e) { }
     }
 
+    /** رسم صورة الجدول من الـJSON (زي drawSnap في ١٢٩٩) */
+    private static android.graphics.Bitmap drawSnap(android.app.Activity a, JSONObject k, JSONObject times) {
+        int cols = 6, rows = 6;
+        int cw = 120, rh = 74, head = 46;
+        int w = cols * cw, h = head + rows * rh + 40;
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(w, h,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+        cv.drawColor(0xFFFFFFFF);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFE9F6F4);
+        cv.drawRect(0, 0, w, head, p);
+        p.setColor(0xFF1B7A71);
+        p.setTextSize(20);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        cv.drawText("مرشد المعلم — جدولي", w / 2f, head - 14, p);
+        String[] days = {"الأحد", "الاتنين", "التلات", "الأربع", "الخميس"};
+        p.setColor(0xFFEEF4F4);
+        for (int r = 0; r < rows; r++) cv.drawRect(0, head + r * rh, 40 + 0, head + (r + 1) * rh, p);
+        p.setColor(0xFF7E9A97);
+        p.setTextSize(16);
+        for (int r = 0; r < days.length; r++) {
+            cv.drawText(days[r], 0 + 0, 0, p);
+        }
+        // خطوط
+        p.setColor(0xFFE7F3F1);
+        p.setStrokeWidth(2);
+        for (int c = 0; c <= cols; c++) cv.drawLine(c * cw, head, c * cw, head + rows * rh, p);
+        for (int r = 0; r <= rows; r++) cv.drawLine(0, head + r * rh, w, head + r * rh, p);
+        // المحتوى
+        p.setColor(0xFF103330);
+        p.setTextSize(18);
+        for (int r = 0; r < days.length; r++) {
+            for (int c = 0; c < 5; c++) {
+                String key = days[r] + ":" + (c + 1);
+                JSONObject cell = k.optJSONObject(key);
+                if (cell == null) continue;
+                String sub = cell.optString("s", "");
+                String cls = cell.optString("c", "");
+                float cx = w - (c * cw) - cw / 2f;
+                cv.drawText(sub, cx, head + r * rh + rh / 2f - 4, p);
+                p.setColor(0xFF5E7A78);
+                p.setTextSize(14);
+                cv.drawText(cls, cx, head + r * rh + rh / 2f + 18, p);
+                p.setColor(0xFF103330);
+                p.setTextSize(18);
+            }
+        }
+        p.setColor(0xFF9AB6B3);
+        p.setTextSize(14);
+        cv.drawText("مرشد المعلم", w / 2f, h - 12, p);
+        return bm;
+    }
+
+    /** تنزيل صورة الجدول في مجلد التنزيلات باسم جدولي-YYYY-MM-DD.png */
+    private static void downloadSnap(android.app.Activity a, android.graphics.Bitmap bm, String date) {
+        try {
+            String name = "جدولي-" + (date == null || date.length() == 0 ? todayStr() : date) + ".png";
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                        android.os.Environment.DIRECTORY_DOWNLOADS);
+                android.net.Uri uri = a.getContentResolver()
+                        .insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri != null) {
+                    java.io.OutputStream os = a.getContentResolver().openOutputStream(uri);
+                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, os);
+                    if (os != null) os.close();
+                    Ui.toast(a, "اتنزلت في التنزيلات: " + name);
+                    return;
+                }
+            }
+            java.io.File dir = android.os.Environment
+                    .getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+            bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fo);
+            fo.close();
+            Ui.toast(a, "اتنزلت في التنزيلات: " + name);
+        } catch (Exception e) {
+            Ui.toast(a, "مش قادر أنزّل الصورة");
+        }
+    }
+
+    /** «النسخ السابقة»: قايمة (تاريخ + وقت) ← مودال صورة الجدول + تنزيل PNG — مفيش استرجاع */
     private static void history(final android.app.Activity a, final LinearLayout host) {
         try {
             final org.json.JSONArray arr = new org.json.JSONArray(
-                    Prefs.p(a).getString("schedule_hist", "[]"));
+                    Prefs.p(a).getString("gadwali_hist_v1", Prefs.p(a).getString("schedule_hist", "[]")));
             if (arr.length() == 0) {
                 new AlertDialog.Builder(a).setMessage(R.string.no_prev_copies)
                         .setPositiveButton(R.string.ok, null).show();
@@ -509,17 +618,34 @@ public class ScheduleActivity extends BaseActivity {
             }
             final String[] items = new String[arr.length()];
             for (int i = 0; i < arr.length(); i++) {
-                org.json.JSONObject it = arr.getJSONObject(i);
-                items[i] = it.optString("d", "") + (i == 0 ? a.getString(R.string.latest_copy) : "");
+                org.json.JSONObject it = arr.optJSONObject(i);
+                String d = it == null ? "" : it.optString("d", "");
+                String t = it == null ? "" : it.optString("t", "");
+                items[i] = (d + (t.length() > 0 ? "  ·  " + t : ""));
             }
             new AlertDialog.Builder(a).setTitle(R.string.prev_copies)
                     .setItems(items, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dlg, int which) {
                             try {
                                 org.json.JSONObject it = arr.getJSONObject(which);
-                                setGrid(a, it.optJSONObject("k") == null
-                                        ? new JSONObject() : it.getJSONObject("k"));
-                                buildInline(a, host);
+                                JSONObject k = it.optJSONObject("k") == null ? new JSONObject() : it.getJSONObject("k");
+                                final android.graphics.Bitmap bm = drawSnap(a, k, curTimes(a));
+                                final String date = it.optString("d", "");
+                                android.widget.ImageView iv = new android.widget.ImageView(a);
+                                iv.setImageBitmap(bm);
+                                iv.setAdjustViewBounds(true);
+                                android.widget.ScrollView sv = new android.widget.ScrollView(a);
+                                sv.addView(iv);
+                                new AlertDialog.Builder(a)
+                                        .setTitle(date)
+                                        .setView(sv)
+                                        .setPositiveButton("تنزيل", new DialogInterface.OnClickListener() {
+                                            public void onClick(DialogInterface x, int w) {
+                                                downloadSnap(a, bm, date);
+                                            }
+                                        })
+                                        .setNegativeButton("✕", null)
+                                        .show();
                             } catch (Exception e) { }
                         }
                     }).show();

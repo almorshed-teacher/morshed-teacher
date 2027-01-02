@@ -34,6 +34,7 @@ public class ClassSheet {
     private final OnDone done;
     private final float d;
 
+    private boolean showExtra = false;
     private Integer sub = null;
     private Integer grade = null;
     private final ArrayList<Integer> secs = new ArrayList<Integer>();
@@ -203,15 +204,27 @@ public class ClassSheet {
             cell(row, b, idx % 4);
             idx++;
         }
-        for (int i = 0; i < EXTRA.length; i++) {
+        if (!showExtra) {
             if (idx % 4 == 0) { row = newRow(); subBox.addView(row); }
-            final int k = EXTRA[i];
-            TextView b = chip(SHORT[k], sub != null && sub == k);
-            b.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { sub = k; redraw(); }
+            TextView more = chip("+ مادة تانية", false);
+            more.setBackground(round(0x00FFFFFF, 10, 0xFF9CCFC8, 1));  // إطار منقّط شكله
+            more.setTextColor(0xFF0E9E93);
+            more.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { showExtra = true; redraw(); }
             });
-            cell(row, b, idx % 4);
+            cell(row, more, idx % 4);
             idx++;
+        } else {
+            for (int i = 0; i < EXTRA.length; i++) {
+                if (idx % 4 == 0) { row = newRow(); subBox.addView(row); }
+                final int k = EXTRA[i];
+                TextView b = chip(SHORT[k], sub != null && sub == k);
+                b.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { sub = k; redraw(); }
+                });
+                cell(row, b, idx % 4);
+                idx++;
+            }
         }
     }
 
@@ -350,7 +363,9 @@ public class ClassSheet {
                 nm.append(ar(secs.get(i)));
             }
         } else {
-            nm.append(SHORT[sub]).append(' ').append(ar(grade)).append('/').append(ar(secs.get(0)));
+            // السيكشن الفاضي يتكتب «٤» مش «٤/٠» زي clsNum في ١٢٩٩
+            nm.append(SHORT[sub]).append(' ').append(ar(grade));
+            if (secs.get(0) > 0) nm.append('/').append(ar(secs.get(0)));
         }
         final String msg = added > 0 ? ("تمت إضافة " + nm) : ("موجود أصلًا: " + nm);
 
