@@ -69,8 +69,11 @@ public class AssessActivity extends BaseActivity {
         for (int i = 0; i < list.length; i++) {
             final String url = Img.BASE + list[i];
             ImageView iv = new ImageView(this);
+            iv.setAdjustViewBounds(true);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 600);
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
             iv.setLayoutParams(lp);
             iv.setBackgroundColor(0xFFFFFFFF);
             iv.setScaleType(ImageView.ScaleType.FIT_START);
