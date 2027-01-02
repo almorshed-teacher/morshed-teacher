@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرشد المعلم — معاينة النسخة الأصلية (أندرويد)</title>
+<style>
+  :root{ --teal:#12A594; --teal2:#1B7068; --ink:#123B3F; --meta:#7E9A97; --bg:#F4F7F7; }
+  *{ box-sizing:border-box }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hero{
+    background:linear-gradient(140deg,#3BD0C1 0%,#22A89B 45%,#1B7068 100%);
+    color:#fff; padding:34px 20px 30px; text-align:center;
+    border-radius:0 0 26px 26px;
+  }
+  .hero h1{ margin:0 0 6px; font-size:26px; letter-spacing:.2px }
+  .hero p{ margin:0; opacity:.92; font-size:14px }
+  .badge{
+    display:inline-block; margin-top:14px; background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35); padding:6px 14px; border-radius:999px; font-size:12.5px;
+  }
+  .cta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px }
+  .btn{
+    display:inline-block; text-decoration:none; font-weight:700; font-size:15px;
+    padding:13px 26px; border-radius:14px; background:#fff; color:#0E7E75;
+    box-shadow:0 8px 22px rgba(0,0,0,.16);
+  }
+  .btn.ghost{ background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.5); box-shadow:none }
+  .wrap{ max-width:1080px; margin:0 auto; padding:26px 16px 60px }
+  .note{
+    background:#fff; border:1px solid #E3EDEB; border-radius:16px; padding:14px 16px;
+    font-size:13px; color:var(--meta); line-height:1.9; margin-bottom:26px;
+  }
+  .note b{ color:var(--ink) }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:22px }
+  .shot{ background:#fff; border-radius:20px; padding:12px; box-shadow:0 6px 20px rgba(18,59,63,.07) }
+  .shot .frame{
+    border-radius:16px; overflow:hidden; background:#0b1a18; border:1px solid #E3EDEB;
+  }
+  .shot img{ display:block; width:100%; height:auto }
+  .shot h3{ margin:12px 4px 2px; font-size:15px }
+  .shot p{ margin:0 4px 6px; font-size:12px; color:var(--meta); line-height:1.7 }
+  .foot{ text-align:center; color:#9AB6B3; font-size:12px; margin-top:34px }
+  @media (max-width:520px){
+    .hero h1{ font-size:21px } .grid{ gap:16px; grid-template-columns:1fr 1fr }
+    .shot{ padding:8px; border-radius:16px } .shot h3{ font-size:13px } .shot p{ font-size:11px }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>مرشد المعلم — النسخة الأصلية (أندرويد)</h1>
+  <p>معرض شاشات التطبيق + تحميل النسخة</p>
+  <div class="badge">الإصدار 36 · أندرويد 5.0 وأحدث</div>
+  <div class="cta">
+    <a class="btn" href="../android-native/apk/morshed-teacher-native-v36.apk">نزّل التطبيق (APK)</a>
+    <a class="btn ghost" href="#shots">شوف الشاشات</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="note">
+    <b>ملاحظة عن الصور:</b> دي معاينات مرسومة من نفس مقاسات وألوان وشاشات التطبيق (مفيش جهاز أندرويد في بيئة البناء عشان ناخد سكرين شوت حقيقي).
+    الصور اللي جوّه الشاشات — ورقة التحضير وورق الأداءات — هي الصور الحقيقية اللي مدمجة جوّه التطبيق نفسه.
+    <br>
+    <b>التحميل:</b> نزّل ملف APK من الزرار فوق، وافتحه على الموبايل. لو كان عندك نسخة أقدم من التطبيق (v27 أو أحدث) هيتثبت فوقها على طول وبياناتك بتفضل زي ما هي.
+  </div>
+
+  <div class="grid" id="shots">
+
+    <div class="shot">
+      <div class="frame"><img src="shots/01-home.png" alt="الرئيسية"></div>
+      <h3>الرئيسية</h3>
+      <p>هيدر بالاسم والمادة والتاريخ، تبويب فصولك/جدولي، وشبكة الأدوات، و«الكل» بتفتح الباقي.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame"><img src="shots/02-classsheet.png" alt="فصولك"></div>
+      <h3>فصولك — اختيار الفصل</h3>
+      <p>مادة ← صف ← فصل (١..٦)، إضافة تجمّع الفصول، وشرائح «١/١ ✕» بتتشال، وحفظ بيحدّث الرئيسية.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame"><img src="shots/03-prep.png" alt="التحضير"></div>
+      <h3>التحضير اليومي</h3>
+      <p>شرائح الأيام، لينك تحضير عرضي/طولي، ورقة التحضير الحقيقية لكل يوم، وزرار ملء الشاشة.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame"><img src="shots/04-perf.png" alt="الأداءات"></div>
+      <h3>الأداءات اليومية</h3>
+      <p>تبويب مادة، لينك «إجابة الأداءات» بيقلب للنسخة المحلولة، والورق بعرض الشاشة وبزوم بالضغط.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame"><img src="shots/05-holidays.png" alt="الإجازات"></div>
+      <h3>الإجازات والعطلات</h3>
+      <p>كروت الإجازات بالتاريخ واليوم، وشارة «هجري» للعطلات الهجرية، وشريط السنة.</p>
+    </div>
+
+    <div class="shot">
+      <div class="frame"><img src="shots/06-perms.png" alt="الأذونات"></div>
+      <h3>أذونات أول تشغيل</h3>
+      <p>٥ خطوات بشريط تقدّم: إشعارات، تنبيهات دقيقة، بطارية، صوت، ملفات — لكل خطوة «سماح» و«مش دلوقتي».</p>
+    </div>
+
+  </div>
+
+  <div class="foot">مرشد المعلم · المعاينة دي بتتحدث مع كل نسخة جديدة</div>
+</div>
+
+</body>
+</html>
