@@ -14,7 +14,7 @@ import android.os.PowerManager;
 
 public class AlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "mr_alarm";
-    public static final String CHANNEL_BASE = "mr_alarm_";
+    public static final String CHANNEL_BASE = "mr_alarm2_";
     public static final int NOTIF_ID = 7200;
 
     @Override
@@ -38,6 +38,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         act.putExtra("endPeriod", end);
         act.putExtra("subj", subj);
         act.putExtra("cls", cls == null ? "" : cls);
+        act.putExtra("inline", HomeActivity.foreground);
 
         // ١) سجّل إن المنبه اشتغل فعلًا — شاشة الضبط بتقرا ده وتكشف لو النظام منع منبه
         try {
@@ -131,7 +132,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                     // امسح القنوات القديمة اللي بنغمة تانية
                     try {
                         for (NotificationChannel old : nm.getNotificationChannels()) {
-                            if (old.getId().startsWith(CHANNEL_BASE) && !old.getId().equals(id)) {
+                            if ((old.getId().startsWith(CHANNEL_BASE) || old.getId().startsWith("mr_alarm_"))
+                                    && !old.getId().equals(id)) {
                                 nm.deleteNotificationChannel(old.getId());
                             }
                         }
@@ -148,7 +150,8 @@ public class AlarmReceiver extends BroadcastReceiver {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null || Build.VERSION.SDK_INT < 26) return;
             for (NotificationChannel old : nm.getNotificationChannels()) {
-                if (old.getId().startsWith(CHANNEL_BASE) || old.getId().equals(CHANNEL)) {
+                if (old.getId().startsWith(CHANNEL_BASE) || old.getId().startsWith("mr_alarm_")
+                        || old.getId().equals(CHANNEL)) {
                     nm.deleteNotificationChannel(old.getId());
                 }
             }

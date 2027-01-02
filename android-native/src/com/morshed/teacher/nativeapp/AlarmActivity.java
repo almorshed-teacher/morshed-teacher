@@ -34,6 +34,35 @@ public class AlarmActivity extends BaseActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_alarm);
 
+        // خلفية شفافة: النظام بيحط سكريم رمادي باهت فوق اللي ورا الشاشة
+        try { getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0)); } catch (Exception e) { }
+
+        // جوه التطبيق: كارت صغير في النص. التطبيق مقفول/في الخلفية: شاشة كاملة
+        boolean inline = getIntent().getBooleanExtra("inline", false);
+        try {
+            android.view.View card = findViewById(R.id.alarmCard);
+            if (inline) {
+                // الغطاء الشفاف بيغطي الشاشة كلها زي ١٢٩٩ — اللي بيصغر هو الكارت بس
+                float d = getResources().getDisplayMetrics().density;
+                android.widget.LinearLayout.LayoutParams clp =
+                        (android.widget.LinearLayout.LayoutParams) card.getLayoutParams();
+                clp.width = (int) (300 * d);
+                clp.height = android.widget.LinearLayout.LayoutParams.WRAP_CONTENT;
+                card.setLayoutParams(clp);
+                card.setPadding((int) (16 * d), (int) (20 * d), (int) (16 * d), (int) (16 * d));
+                android.view.View bell = ((android.view.ViewGroup) card).getChildAt(1);
+                if (bell != null) {
+                    android.widget.LinearLayout.LayoutParams blp =
+                            (android.widget.LinearLayout.LayoutParams) bell.getLayoutParams();
+                    blp.width = (int) (72 * d);
+                    blp.height = (int) (72 * d);
+                    blp.topMargin = 0;
+                    bell.setLayoutParams(blp);
+                }
+                setFinishOnTouchOutside(true);
+            }
+        } catch (Exception e) { }
+
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                     | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD

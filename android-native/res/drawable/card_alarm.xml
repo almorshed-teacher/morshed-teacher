@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- كارت شاشة التذكير: تركواز التطبيق (tealMid #00A99D) بشفافية ٦٢٪ + حدود بيضاء ٢٠٪ -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="#8C0B3B37"/>
-  <corners android:radius="28dp"/>
-  <stroke android:width="1dp" android:color="#33FFFFFF"/>
+  <solid android:color="#9E00A99D" />
+  <corners android:radius="24dp" />
+  <stroke android:width="1dp" android:color="#33FFFFFF" />
 </shape>

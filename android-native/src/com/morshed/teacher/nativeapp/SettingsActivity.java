@@ -15,6 +15,8 @@ public class SettingsActivity extends BaseActivity {
     private TextView alarmStatus;
     private LinearLayout alarmWarn;
     private TextView alarmWarnText;
+    private TextView alarmTone;
+    private android.media.MediaPlayer toneMp;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -246,6 +248,12 @@ public class SettingsActivity extends BaseActivity {
         refresh();
     }
 
+    @Override
+    protected void onDestroy() {
+        try { if (toneMp != null) { toneMp.release(); toneMp = null; } } catch (Exception e) { }
+        super.onDestroy();
+    }
+
     /** صف «أذونات التطبيق» — بيرجع شاشة الأذونات في أي وقت */
     private void addPermsRow() {
         try {
@@ -381,7 +389,30 @@ public class SettingsActivity extends BaseActivity {
                 }
             });
             btns.addView(test);
+            TextView hear = new TextView(this);
+            hear.setText("اسمع النغمة");
+            hear.setTextSize(12);
+            hear.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            hear.setTextColor(0xFF0E9E93);
+            hear.setBackgroundResource(R.drawable.bg_page_card);
+            hear.setGravity(android.view.Gravity.CENTER);
+            hear.setPadding((int) (14 * d), (int) (9 * d), (int) (14 * d), (int) (9 * d));
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            hlp.setMarginStart((int) (8 * d));
+            hear.setLayoutParams(hlp);
+            hear.setOnClickListener(new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) { playTone(); }
+            });
+            btns.addView(hear);
             card.addView(btns);
+
+            alarmTone = new TextView(this);
+            alarmTone.setTextSize(11.5f);
+            alarmTone.setTypeface(Ui.typeface(this, Ui.W_MED));
+            alarmTone.setTextColor(0xFF63807D);
+            alarmTone.setPadding(0, (int) (8 * d), 0, 0);
+            card.addView(alarmTone);
 
             // بلوك التحذير — بيظهر بس لو فيه منبه ضاع أو تجربة ما اشتغلتش
             alarmWarn = new LinearLayout(this);
@@ -432,6 +463,29 @@ public class SettingsActivity extends BaseActivity {
         return b;
     }
 
+    /** بيشغّل نغمة الجرس اللي المنبه بيستخدمها */
+    private void playTone() {
+        try {
+            if (toneMp != null) { try { toneMp.release(); } catch (Exception e) { } toneMp = null; }
+            toneMp = new android.media.MediaPlayer();
+            toneMp.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            toneMp.setDataSource(this, Prefs.soundUri(this));
+            toneMp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+                public void onCompletion(android.media.MediaPlayer m) {
+                    try { m.release(); } catch (Exception e) { }
+                    if (toneMp == m) toneMp = null;
+                }
+            });
+            toneMp.prepare();
+            toneMp.start();
+        } catch (Exception e) {
+            Ui.toast(SettingsActivity.this, "مش قادر أشغّل النغمة");
+        }
+    }
+
     /** بيحدّث سطر حالة المنبهات والتحذير */
     private void refreshAlarm() {
         try {
@@ -454,6 +508,9 @@ public class SettingsActivity extends BaseActivity {
                 st += "\nمنبه تجربة مجدول " + AlarmScheduler.when(test);
             }
             alarmStatus.setText(st);
+            if (alarmTone != null) {
+                alarmTone.setText("نغمة المنبه: " + Prefs.ringtoneLabel(this));
+            }
 
             if (alarmWarn == null) return;
             long missed = AlarmScheduler.missedAt(this);
