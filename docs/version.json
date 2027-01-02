@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "5.8",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v58.apk",
-  "notes": "تحديث v58: الدرع الذهبي في شاشة «ضبط» بقى يفتح لوحة التحكم (ونفس الشاشة من شيت المزيد)، وهيدر «ضبط» بقى أقصر ومسافاته مضبوطة."
+  "versionCode": 60,
+  "versionName": "6.0",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v60.apk",
+  "notes": "تحديث v60: كتب الوزارة بالقارئ الداخلي + مربعات الأدوات + زر المشاركة + أيقونة ملزمة المرشد، مع الدرع الذهبي اللي يفتح لوحة التحكم وإصلاحات الدخول والهيدر وحجم الخط. موقّعة بنفس مفتاح النسخ السابقة (بصمة الشهادة bb4613cc…) عشان تتثبت فوقها من غير تعارض."
 }
