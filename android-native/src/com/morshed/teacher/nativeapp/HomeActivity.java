@@ -390,7 +390,7 @@ public class HomeActivity extends BaseActivity {
         android.widget.LinearLayout list = (android.widget.LinearLayout) v.findViewById(R.id.sheetList);
         View cert = sheetRow(list, R.drawable.ic_award, getString(R.string.sheet_cert), CertActivity.class);
         if (cert != null) {
-            android.widget.LinearLayout rowL = (android.widget.LinearLayout) cert;
+            android.widget.LinearLayout rowL = (android.widget.LinearLayout) ((android.view.ViewGroup) cert).getChildAt(0);
             android.widget.TextView badge = new android.widget.TextView(this);
             badge.setText("تجربة مجانية");
             badge.setTextSize(9f);
@@ -518,8 +518,8 @@ public class HomeActivity extends BaseActivity {
                         : getString(R.string.teacher_prefix) + full);
         TextView specV = (TextView) findViewById(R.id.userSpec);
         if (specV != null) {
-            String sp = Prefs.specialty(this);
-            specV.setText(sp.length() == 0 ? getString(R.string.app_tagline) : sp);
+            // زي ١٢٩٩: «معلم اللغة العربية» — مش اسم التخصص الخام
+            specV.setText(getString(R.string.app_tagline));
         }
         ((TextView) findViewById(R.id.dateWeek)).setText(Ui.todayWeek(this));
         ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDateOnly(this));

@@ -17,7 +17,7 @@
 
   <style name="NhTile">
     <item name="android:layout_width">120dp</item>
-    <item name="android:background">@drawable/bg_nh_tile</item>
+    <item name="android:background">@android:color/transparent</item>
     <item name="android:layout_height">97dp</item>
     <item name="android:orientation">vertical</item>
     <item name="android:gravity">center</item>
