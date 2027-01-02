@@ -31,7 +31,7 @@ public class SplashActivity extends BaseActivity {
                 .setInterpolator(new DecelerateInterpolator()).start();
 
         View name = findViewById(R.id.splashName);
-        View tag = findViewById(R.id.splashTag);
+        View tag = findViewById(R.id.splashSpin);
         name.setAlpha(0f);
         tag.setAlpha(0f);
         name.animate().alpha(1f).setDuration(500).setStartDelay(180).start();
