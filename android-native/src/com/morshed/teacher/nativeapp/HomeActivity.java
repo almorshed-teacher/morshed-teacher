@@ -46,6 +46,7 @@ public class HomeActivity extends BaseActivity {
         selectTab(true);
 
         click(R.id.cardDist, DistActivity.class);
+        click(R.id.cardBooks, BooksActivity.class);
         click(R.id.cardPrep, PrepActivity.class);
         click(R.id.cardPerf, PerfActivity.class);
         click(R.id.cardAssess, AssessActivity.class);

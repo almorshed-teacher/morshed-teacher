@@ -218,4 +218,11 @@ https://almorshed-teacher.github.io/morshed-teacher/</string>
   <string name="login_hint_example">01xxxxxxxxx</string>
   <string name="login_brand">مرشد المعلم</string>
   <string name="login_brand_sub">دخول المعلم</string>
+      <string name="books_soon">هنضيفها أول ما تتنزل</string>
+  <string name="books_stage2">كتب المرحلة الإعدادية</string>
+  <string name="reader_page">صفحة الكتاب</string>
+  <string name="reader_prev">السابق</string>
+  <string name="reader_next">التالي</string>
+  <string name="reader_page_of">صفحة %1$s من %2$s</string>
+  <string name="reader_short">الصفحة %1$s من %2$s</string>
 </resources>

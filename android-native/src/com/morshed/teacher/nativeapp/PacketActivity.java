@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -27,6 +28,16 @@ public class PacketActivity extends BaseActivity {
         LinearLayout box = (LinearLayout) findViewById(R.id.listBox);
         View r = Rows.add(this, box, R.drawable.ic_book, "ملزمة الترم " + Ui.termName(this),
                 "PDF · ٢٤ صفحة · شرح وتدريبات", true);
+        // ١٢٩٩: أيقونة ٥٠×٥٠ على مربع ذهبي + سهم
+        ImageView ic = (ImageView) r.findViewById(R.id.rowIcon);
+        int s50 = Math.round(50 * getResources().getDisplayMetrics().density);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s50, s50);
+        ic.setLayoutParams(lp);
+        int pad = Math.round(13 * getResources().getDisplayMetrics().density);
+        ic.setPadding(pad, pad, pad, pad);
+        ic.setBackgroundResource(R.drawable.bg_tile_gold);
+        ic.setColorFilter(0xFFFFFFFF);
+        r.findViewById(R.id.rowGo).setVisibility(View.VISIBLE);
         r.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(PacketActivity.this, RequestActivity.class));

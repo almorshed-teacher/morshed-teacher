@@ -170,6 +170,18 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
 
         <activity
+            android:name="com.morshed.teacher.nativeapp.BooksActivity"
+            android:exported="false"
+            android:label="@string/books_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
+            android:name="com.morshed.teacher.nativeapp.ReaderActivity"
+            android:exported="false"
+            android:label="@string/books_title"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+
+        <activity
             android:name="com.morshed.teacher.nativeapp.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title"
