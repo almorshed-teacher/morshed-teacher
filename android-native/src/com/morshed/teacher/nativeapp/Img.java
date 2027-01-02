@@ -117,6 +117,22 @@ public class Img {
         }
     }
 
+    /** يحمّل صورة من داخل التطبيق (assets) ولو مش موجودة يجيبها من السيرفر */
+    public static void loadAsset(final ImageView v, final String path, final String url) {
+        try {
+            InputStream in = v.getContext().getAssets().open(path);
+            final Bitmap bm = BitmapFactory.decodeStream(in);
+            in.close();
+            if (bm != null) {
+                v.post(new Runnable() {
+                    public void run() { v.setImageBitmap(bm); }
+                });
+                return;
+            }
+        } catch (Exception e) { }
+        load(v, url);
+    }
+
     /** يحمّل الصورة من داخل التطبيق الأول، ولو مش موجودة يجيبها من السيرفر */
     public static void loadBundled(final ImageView v, final String fileName, final String url) {
         try {

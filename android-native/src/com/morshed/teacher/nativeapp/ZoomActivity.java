@@ -13,6 +13,8 @@ import android.widget.TextView;
 /** تكبير صورة: زوم بالإصبع وسحب، والضغطة الخفيفة بترجع */
 public class ZoomActivity extends BaseActivity {
     public static final String EXTRA_URL = "url";
+    public static final String EXTRA_ASSET = "asset";
+    public static final String EXTRA_ROTATE = "rotate";
 
     private float scale = 1f;
     private float dx = 0f, dy = 0f;
@@ -24,6 +26,8 @@ public class ZoomActivity extends BaseActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         String url = getIntent().getStringExtra(EXTRA_URL);
+        String asset = getIntent().getStringExtra(EXTRA_ASSET);
+        boolean rot = getIntent().getBooleanExtra(EXTRA_ROTATE, false);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0B1A18);
@@ -44,7 +48,30 @@ public class ZoomActivity extends BaseActivity {
         root.addView(hint, hp);
         setContentView(root);
 
-        if (url != null) {
+        if (asset != null) {
+            Bitmap bmp = null;
+            try {
+                java.io.InputStream in = getAssets().open(asset);
+                bmp = android.graphics.BitmapFactory.decodeStream(in);
+                in.close();
+            } catch (Exception e) { }
+            if (bmp != null) {
+                if (rot) {
+                    android.graphics.Matrix m = new android.graphics.Matrix();
+                    m.postRotate(90);
+                    try {
+                        bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+                    } catch (Exception e) { }
+                }
+                iv.setImageBitmap(bmp);
+            } else if (url != null) {
+                Img.load(iv, url, false, new Img.Cb() {
+                    public void done(boolean ok) {
+                        if (!ok) hint.setText(R.string.load_failed);
+                    }
+                });
+            }
+        } else if (url != null) {
             Bitmap cached = Img.cached(url);
             if (cached != null) iv.setImageBitmap(cached);
             else Img.load(iv, url, false, new Img.Cb() {
