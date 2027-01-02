@@ -53,5 +53,6 @@ public class HolidaysActivity extends BaseActivity {
             box.addView(row);
             Ui.fonts(row, this);
         }
+        Ui.foot(this, box);
     }
 }

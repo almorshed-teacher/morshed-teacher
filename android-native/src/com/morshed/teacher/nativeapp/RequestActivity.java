@@ -24,6 +24,7 @@ public class RequestActivity extends BaseActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_request);
         Ui.fonts(findViewById(android.R.id.content), this);
+        Ui.footAtEnd(this);
         ((TextView) findViewById(R.id.pageTitle)).setText(R.string.req_title);
         ((TextView) findViewById(R.id.pageSub)).setText(Ui.subLine(this));
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {

@@ -247,7 +247,7 @@ public class Lang {
         m.put("استخدم الافتراضي الجاهز", "Use the ready default");
         m.put("دقيقة", "min");
         m.put("دقايق", "mins");
-        m.put("مش مخطوطة", "Not set");
+        m.put("مش مظبوطة", "Not set");
         m.put("الجدول", "Table");
         m.put("عرض الجدول", "View table");
         m.put("تفريغ الخانات دفعة واحدة", "Clear all cells");
@@ -256,7 +256,7 @@ public class Lang {
         m.put("النسخ السابقة", "Previous versions");
         m.put("مفعّل", "On");
         m.put("متوقف", "Off");
-        m.put("مش مخطوطة", "Not set");
+        m.put("مش مظبوطة", "Not set");
         m.put("مفيش نسخ سابقة لسه", "No previous versions yet");
         m.put(" (الأحدث)", " (latest)");
         m.put("هتتفتح في المرحلة الجاية", "Coming in the next stage");

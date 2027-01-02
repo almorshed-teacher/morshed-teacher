@@ -353,7 +353,7 @@ public class HomeActivity extends BaseActivity {
             if (dv != null) dv.setVisibility(View.GONE);
         }
         ((TextView) v.findViewById(R.id.sheetVer)).setText(
-                "الإصدار v" + getString(R.string.version_label).replace("نسخة ", ""));
+                "الإصدار v" + Ui.versionCode(this));
         Ui.fonts(v, this);
     }
 
@@ -415,6 +415,8 @@ public class HomeActivity extends BaseActivity {
                         : getString(R.string.teacher_prefix) + name);
         ((TextView) findViewById(R.id.dateWeek)).setText(Ui.todayWeek(this));
         ((TextView) findViewById(R.id.dateText)).setText(Ui.todayDateOnly(this));
+        TextView ver = (TextView) findViewById(R.id.versionText);
+        if (ver != null) ver.setText("نسخة " + Ui.versionCode(this));
         refreshLang();
     }
 

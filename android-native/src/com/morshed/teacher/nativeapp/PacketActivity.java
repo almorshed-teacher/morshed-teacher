@@ -32,5 +32,6 @@ public class PacketActivity extends BaseActivity {
                 startActivity(new Intent(PacketActivity.this, RequestActivity.class));
             }
         });
+        Ui.foot(this, box);
     }
 }

@@ -75,10 +75,27 @@ public class ClassSheet {
         card.setElevation(18 * d);
         int w = Math.min((int) (340 * d),
                 a.getResources().getDisplayMetrics().widthPixels - (int) (48 * d));
-        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(w,
+        // الشيت جوّه سكرول بارتفاع بيتظبط على قد المحتوى، وبحد أقصى ٩٠٪ من الشاشة
+        final ScrollView sc = new ScrollView(a);
+        sc.setFillViewport(false);
+        sc.setVerticalScrollBarEnabled(false);
+        FrameLayout.LayoutParams scp = new FrameLayout.LayoutParams(w,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.gravity = Gravity.CENTER;
-        scrim.addView(card, clp);
+        scp.gravity = Gravity.CENTER;
+        scrim.addView(sc, scp);
+        sc.addView(card, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        final int maxH = (int) (a.getResources().getDisplayMetrics().heightPixels * 0.9f);
+        card.post(new Runnable() {
+            public void run() {
+                int ch = card.getHeight();
+                if (ch > maxH) {
+                    ViewGroup.LayoutParams lp = sc.getLayoutParams();
+                    lp.height = maxH;
+                    sc.setLayoutParams(lp);
+                }
+            }
+        });
 
         // العنوان + ✕
         LinearLayout head = new LinearLayout(a);

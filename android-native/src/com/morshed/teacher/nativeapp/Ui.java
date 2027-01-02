@@ -1,9 +1,12 @@
 package com.morshed.teacher.nativeapp;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Typeface;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -52,6 +55,49 @@ public class Ui {
             }
         } catch (Throwable ignored) { }
         return Typeface.createFromAsset(c.getAssets(), path);
+    }
+
+    /** رقم نسخة التطبيق (versionCode) — بيظهر في الرئيسية وفي شيت المزيد */
+    public static int versionCode(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+        } catch (Exception e) { return 0; }
+    }
+
+    /** فوتر «مرشد المعلم» اللي تحت كل شاشة في ١٢٩٩ */
+    public static void foot(Activity a, LinearLayout box) {
+        float d = a.getResources().getDisplayMetrics().density;
+        TextView t = new TextView(a);
+        t.setText("مرشد المعلم");
+        t.setTextSize(11);
+        t.setTypeface(typeface(a, W_BOLD));
+        t.setTextColor(0xFF9AB6B3);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, (int) (24 * d), 0, (int) (10 * d));
+        box.addView(t);
+    }
+
+    /** فوتر «مرشد المعلم» في آخر أول ScrollView في الشاشة */
+    public static void footAtEnd(Activity a) {
+        try {
+            View root = a.findViewById(android.R.id.content);
+            android.widget.ScrollView sc = findScroll(root);
+            if (sc == null || sc.getChildCount() == 0) return;
+            View child = sc.getChildAt(0);
+            if (child instanceof LinearLayout) foot(a, (LinearLayout) child);
+        } catch (Exception e) { }
+    }
+
+    private static android.widget.ScrollView findScroll(View v) {
+        if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.widget.ScrollView s = findScroll(g.getChildAt(i));
+                if (s != null) return s;
+            }
+        }
+        return null;
     }
 
     public static Typeface typeface(Context c, boolean b) {

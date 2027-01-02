@@ -17,6 +17,7 @@ public class SettingsActivity extends BaseActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_settings);
         Ui.fonts(findViewById(android.R.id.content), this);
+        Ui.footAtEnd(this);
         ((TextView) findViewById(R.id.pageTitle)).setText(R.string.settings_title);
         ((TextView) findViewById(R.id.pageSub)).setText(R.string.settings_sub);
 
