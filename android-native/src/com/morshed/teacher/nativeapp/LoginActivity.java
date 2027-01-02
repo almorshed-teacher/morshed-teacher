@@ -70,8 +70,10 @@ public class LoginActivity extends BaseActivity {
     private void doSignIn() {
         final String e = Sync.normNum(email.getText().toString());
         final String p = pass.getText().toString();
+        status.setVisibility(View.VISIBLE);
         if (e.length() < 10 || p.length() < 4) {
             status.setText(R.string.login_need);
+            Ui.toast(this, getString(R.string.login_need));
             return;
         }
         status.setText(R.string.login_working);
@@ -80,7 +82,12 @@ public class LoginActivity extends BaseActivity {
                 final String err = Sync.signIn(LoginActivity.this, e, p);
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        if (err != null) { status.setText(err); return; }
+                        if (err != null) {
+                            status.setVisibility(View.VISIBLE);
+                            status.setText(err + "\n" + getString(R.string.login_try_signup));
+                            Ui.toast(LoginActivity.this, err);
+                            return;
+                        }
                         refresh();
                         doSync();
                     }
@@ -92,8 +99,10 @@ public class LoginActivity extends BaseActivity {
     private void doSignUp() {
         final String e = Sync.normNum(email.getText().toString());
         final String p = pass.getText().toString();
+        status.setVisibility(View.VISIBLE);
         if (e.length() < 10 || p.length() < 6) {
             status.setText(R.string.login_need);
+            Ui.toast(this, getString(R.string.login_need));
             return;
         }
         status.setText(R.string.login_working);
@@ -102,7 +111,12 @@ public class LoginActivity extends BaseActivity {
                 final String err = Sync.signUp(LoginActivity.this, e, Prefs.name(LoginActivity.this), p);
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        if (err != null) { status.setText(err); return; }
+                        if (err != null) {
+                            status.setVisibility(View.VISIBLE);
+                            status.setText(err);
+                            Ui.toast(LoginActivity.this, err);
+                            return;
+                        }
                         refresh();
                         doSync();
                     }
@@ -112,6 +126,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void doSync() {
+        status.setVisibility(View.VISIBLE);
         status.setText(R.string.sync_working);
         new Thread(new Runnable() {
             public void run() {
@@ -135,7 +150,7 @@ public class LoginActivity extends BaseActivity {
         pass.setVisibility(in ? View.GONE : View.VISIBLE);
         btnSync.setVisibility(in ? View.VISIBLE : View.GONE);
         btnSignOut.setVisibility(in ? View.VISIBLE : View.GONE);
-        status.setVisibility(in ? View.VISIBLE : View.GONE);
+        status.setVisibility(View.VISIBLE);
         if (in) {
             status.setText("متصل بحساب: " + Sync.email(this).replace("@teachers.morshed.app", "")
                     + "\nالمزامنة بتشتغل لوحدها لما يبقى فيه نت. التطبيق شغال عادي من غير نت.");
