@@ -84,24 +84,23 @@
               android:layout_height="52dp"
               android:background="@drawable/bg_login_field"
               android:hint="@string/login_phone_hint"
-              android:inputType="phone"
+              android:inputType="textEmailAddress|phone"
               android:paddingStart="14dp"
-              android:paddingEnd="96dp"
+              android:paddingEnd="14dp"
               android:textColor="#1F3F3C"
               android:textColorHint="#9BBEBB"
               android:textSize="15sp" />
 
-          <TextView
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:layout_gravity="start|center_vertical"
-              android:layout_marginStart="13dp"
-              android:textDirection="ltr"
-              android:text="@string/login_hint_example"
-              android:textColor="#A9CEC9"
-              android:textSize="12sp"
-              android:textStyle="bold" />
         </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="6dp"
+            android:text="@string/login_id_hint"
+            android:textColor="#8AA8A4"
+            android:textSize="11sp" />
 
         <TextView
             android:layout_width="wrap_content"

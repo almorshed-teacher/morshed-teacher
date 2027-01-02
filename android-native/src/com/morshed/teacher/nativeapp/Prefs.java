@@ -88,8 +88,7 @@ public class Prefs {
     public static final String KEY_WORKDAYS = "work_days";
     public static final String KEY_EDIT_CLASS = "edit_class";
 
-    public static int workDays(Context c) {
-        return p(c).getInt(KEY_WORKDAYS, 5) == 6 ? 6 : 5;
+    public static int workDays(Context c) {        return p(c).getInt(KEY_WORKDAYS, 5) == 6 ? 6 : 5;
     }
 
     public static void setWorkDays(Context c, int n) {
@@ -126,6 +125,15 @@ public class Prefs {
         if (index < 0 || index >= l.size()) { addClass(c, stage, sub, grade); return; }
         l.set(index, stage + "|" + sub + "|" + grade);
         saveClasses(c, l);
+    }
+
+    /** هل الحساب أدمن؟ (بيتحدد من السيرفر بـam_i_admin) */
+    public static boolean isAdmin(Context c) {
+        return p(c).getBoolean("is_admin", false);
+    }
+
+    public static void setAdmin(Context c, boolean v) {
+        p(c).edit().putBoolean("is_admin", v).apply();
     }
 
     /** شاشة الأذونات بتظهر مرة واحدة أول تشغيل */
@@ -229,4 +237,21 @@ public class Prefs {
         if (s.length() == 0) return "default";
         return Integer.toHexString(s.hashCode());
     }
+
+    /** بيانات المعلم الأولى (زي شاشة setup في ١٢٩٩) */
+    public static String specialty(Context c) { return p(c).getString("specialty", ""); }
+
+    public static void setSpecialty(Context c, String v) { p(c).edit().putString("specialty", v == null ? "" : v).apply(); }
+
+    public static String gender(Context c) { return p(c).getString("gender", "m"); }
+
+    public static void setGender(Context c, String v) { p(c).edit().putString("gender", "f".equals(v) ? "f" : "m").apply(); }
+
+    public static String name2(Context c) { return p(c).getString("name2", ""); }
+
+    public static void setName2(Context c, String v) { p(c).edit().putString("name2", v == null ? "" : v.trim()).apply(); }
+
+    public static boolean setupDone(Context c) { return p(c).getBoolean("setup_done", false); }
+
+    public static void setSetupDone(Context c, boolean v) { p(c).edit().putBoolean("setup_done", v).apply(); }
 }

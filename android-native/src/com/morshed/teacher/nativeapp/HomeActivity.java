@@ -14,7 +14,7 @@ import android.widget.TextView;
 /** الشاشة الرئيسية — مطابقة لتصميم ١٢٩٩ */
 public class HomeActivity extends BaseActivity {
     public static boolean foreground = false;
-    private static final String APP_LINK = "https://morshed-teacher.surge.sh";
+    private static final String APP_LINK = "https://almorshed-teacher.github.io/morshed-teacher/";
     private static final String FACEBOOK = "https://www.facebook.com/share/19oBGCj5E9/";
     private static final String WHATSAPP = "https://wa.me/201212100188";
     private static final int RC_PHOTO = 4201;
@@ -330,6 +330,16 @@ public class HomeActivity extends BaseActivity {
         sheetRow(list, R.drawable.ic_speaker, getString(R.string.radio_title), RadioActivity.class);
         sheetRow(list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
         sheetRow(list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
+        // لوحة التحكم — بتظهر للأدمن بس (التحقق من السيرفر بـam_i_admin)
+        if (Prefs.isAdmin(this)) {
+            View adm = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
+            ((android.widget.ImageView) adm.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_shield);
+            ((android.widget.TextView) adm.findViewById(R.id.sheetLabel)).setText("لوحة التحكم");
+            adm.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View x) { hideSheet(); open(AdminActivity.class); }
+            });
+            list.addView(adm);
+        }
         View share = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
         ((android.widget.ImageView) share.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_share);
         ((android.widget.TextView) share.findViewById(R.id.sheetLabel)).setText(R.string.invite_title);
@@ -433,6 +443,19 @@ public class HomeActivity extends BaseActivity {
         showPhoto();
         Sync.background(this);
         AlarmScheduler.reschedule(this);
+        // صلاحية الأدمن: بتتحدد من السيرفر وبتخلي «لوحة التحكم» تظهر في المزيد
+        new Thread(new Runnable() {
+            public void run() {
+                if (!Sync.signedIn(HomeActivity.this)) { Prefs.setAdmin(HomeActivity.this, false); return; }
+                Object r = Sync.rpc(HomeActivity.this, "am_i_admin", new org.json.JSONObject());
+                boolean adm = false;
+                if (r instanceof org.json.JSONObject) {
+                    org.json.JSONObject o = (org.json.JSONObject) r;
+                    adm = o.optBoolean("am_i_admin", o.optBoolean("value", false));
+                }
+                Prefs.setAdmin(HomeActivity.this, adm);
+            }
+        }).start();
     }
 
     @Override

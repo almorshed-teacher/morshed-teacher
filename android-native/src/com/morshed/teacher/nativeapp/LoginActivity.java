@@ -29,15 +29,7 @@ public class LoginActivity extends BaseActivity {
             }
         });
         findViewById(R.id.btnForgot).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW,
-                            android.net.Uri.parse("https://wa.me/201212100188?text="
-                                    + android.net.Uri.encode("نسيت كلمة السر — محتاج مساعدة في حساب مرشد المعلم"))));
-                } catch (Exception e) {
-                    Ui.toast(LoginActivity.this, "مش قادر أفتح واتساب");
-                }
-            }
+            public void onClick(View v) { openWhatsApp(); }
         });
 
         email = (EditText) findViewById(R.id.loginEmail);
@@ -68,10 +60,11 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void doSignIn() {
-        final String e = Sync.normNum(email.getText().toString());
+        final String e = email.getText().toString().trim();
         final String p = pass.getText().toString();
         status.setVisibility(View.VISIBLE);
-        if (e.length() < 10 || p.length() < 4) {
+        boolean okId = Sync.looksLikeEmail(e) ? e.length() > 5 : Sync.normNum(e).length() >= 10;
+        if (!okId || p.length() < 4) {
             status.setText(R.string.login_need);
             Ui.toast(this, getString(R.string.login_need));
             return;
@@ -117,6 +110,12 @@ public class LoginActivity extends BaseActivity {
                             Ui.toast(LoginActivity.this, err);
                             return;
                         }
+                        // حساب جديد: نكمّل بيانات المعلم (تخصص/نوع/نظام عمل) زي ١٢٩٩
+                        if (!Prefs.setupDone(LoginActivity.this)) {
+                            startActivity(new Intent(LoginActivity.this, SetupActivity.class));
+                            finish();
+                            return;
+                        }
                         refresh();
                         doSync();
                     }
@@ -142,6 +141,41 @@ public class LoginActivity extends BaseActivity {
         }).start();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (btnSignIn != null) refresh();
+    }
+
+    /** فتح واتساب الدعم مباشرة من غير نافذة اختيار التطبيق */
+    private void openWhatsApp() {
+        String num = "201212100188";
+        String txt = "نسيت كلمة السر — محتاج مساعدة في حساب مرشد المعلم";
+        try {
+            Intent wa = new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://wa.me/" + num + "?text="
+                            + android.net.Uri.encode(txt)));
+            wa.setPackage("com.whatsapp");
+            startActivity(wa);
+            return;
+        } catch (Exception e) { }
+        try {
+            Intent wa2 = new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("whatsapp://send?phone=" + num + "&text="
+                            + android.net.Uri.encode(txt)));
+            wa2.setPackage("com.whatsapp");
+            startActivity(wa2);
+            return;
+        } catch (Exception e) { }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://wa.me/" + num + "?text="
+                            + android.net.Uri.encode(txt))));
+        } catch (Exception e) {
+            Ui.toast(LoginActivity.this, "مش قادر أفتح واتساب");
+        }
+    }
+
     private void refresh() {
         boolean in = Sync.signedIn(this);
         btnSignIn.setVisibility(in ? View.GONE : View.VISIBLE);
@@ -150,6 +184,20 @@ public class LoginActivity extends BaseActivity {
         pass.setVisibility(in ? View.GONE : View.VISIBLE);
         btnSync.setVisibility(in ? View.VISIBLE : View.GONE);
         btnSignOut.setVisibility(in ? View.VISIBLE : View.GONE);
+        if (in) {
+            // نتأكد إن الجلسة لسه شغالة — لو خلصت نرجّع شاشة الدخول
+            new Thread(new Runnable() {
+                public void run() {
+                    final boolean ok = Sync.sessionValid(LoginActivity.this);
+                    if (!ok) runOnUiThread(new Runnable() {
+                        public void run() {
+                            Sync.signOut(LoginActivity.this);
+                            refresh();
+                        }
+                    });
+                }
+            }).start();
+        }
         status.setVisibility(View.VISIBLE);
         if (in) {
             status.setText("متصل بحساب: " + Sync.email(this).replace("@teachers.morshed.app", "")

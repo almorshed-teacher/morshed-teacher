@@ -32,7 +32,28 @@ public class Sync {
 
     public static boolean signedIn(Context c) {
         String t = Prefs.p(c).getString(P_ACCESS, "");
-        return t != null && t.length() > 10;
+        String e = Prefs.p(c).getString(P_EMAIL, "");
+        return t != null && t.length() > 10 && e != null && e.length() > 3;
+    }
+
+    /** يتأكد إن الجلسة المحفوظة لسه شغالة على السيرفر (401 يعني خلصت) */
+    public static boolean sessionValid(Context c) {
+        if (!signedIn(c)) return false;
+        try {
+            URL u = new URL(url(c) + "/auth/v1/user");
+            HttpURLConnection con = (HttpURLConnection) u.openConnection();
+            con.setRequestMethod("GET");
+            con.setConnectTimeout(12000);
+            con.setReadTimeout(15000);
+            con.setRequestProperty("apikey", anon(c));
+            con.setRequestProperty("Authorization", "Bearer " + token(c));
+            int code = con.getResponseCode();
+            try { InputStream is = code >= 400 ? con.getErrorStream() : con.getInputStream(); read(is); } catch (Exception e) { }
+            if (code == 401 || code == 403) return false;
+            return code < 400 || code >= 500;
+        } catch (Exception e) {
+            return true; // مشكلة نت مش جلسة بايظة
+        }
     }
 
     public static String email(Context c) { return Prefs.p(c).getString(P_EMAIL, ""); }
@@ -42,6 +63,16 @@ public class Sync {
         String d = normNum(phone);
         if (d.startsWith("0")) d = "20" + d.substring(1);
         return d + "@teachers.morshed.app";
+    }
+
+    /** الدخول بيقبل رقم موبايل أو إيميل كامل (لو الحساب متسجل بإيميل حقيقي) */
+    public static String identifier(String v) {
+        if (v != null && v.indexOf('@') > 0) return v.trim();
+        return emailFor(v);
+    }
+
+    public static boolean looksLikeEmail(String v) {
+        return v != null && v.indexOf('@') > 0 && v.indexOf('.') > 0;
     }
 
     public static String normNum(String v) {
@@ -78,10 +109,10 @@ public class Sync {
         }
     }
 
-    public static String signIn(Context c, String phone, String password) {
+    public static String signIn(Context c, String id, String password) {
         try {
             JSONObject body = new JSONObject();
-            body.put("email", emailFor(phone));
+            body.put("email", identifier(id));
             body.put("password", password);
             JSONObject r = post(c, "/auth/v1/token?grant_type=password", body, null, false);
             if (r == null) return "مش قادر أوصل للسيرفر. جرّب لما النت يرجع.";
@@ -90,7 +121,7 @@ public class Sync {
             }
             if (!r.has("access_token")) return arabicError(r.optString("msg", "بيانات الدخول غلط"));
             storeSession(c, r);
-            p(c).edit().putString(P_EMAIL, emailFor(phone)).apply();
+            p(c).edit().putString(P_EMAIL, identifier(id)).apply();
             return null;
         } catch (Exception e) {
             return "حصلت مشكلة في الدخول";
@@ -192,6 +223,36 @@ public class Sync {
                 } catch (Exception e) { }
             }
         }).start();
+    }
+
+    /** نداء دالة (RPC) على Supabase — بيرجع JSONObject أو JSONArray أو null */
+    public static Object rpc(Context c, String fn, JSONObject body) {
+        if (!configured(c) || !signedIn(c)) return null;
+        try {
+            URL u = new URL(url(c) + "/rest/v1/rpc/" + fn);
+            HttpURLConnection con = (HttpURLConnection) u.openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(25000);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            con.setRequestProperty("apikey", anon(c));
+            con.setRequestProperty("Authorization", "Bearer " + token(c));
+            OutputStream os = con.getOutputStream();
+            os.write((body == null ? new JSONObject() : body).toString().getBytes("UTF-8"));
+            os.flush();
+            os.close();
+            int code = con.getResponseCode();
+            InputStream is = code >= 400 ? con.getErrorStream() : con.getInputStream();
+            String text = read(is);
+            if (code >= 400) return null;
+            text = text == null ? "" : text.trim();
+            if (text.length() == 0) return new JSONObject();
+            if (text.startsWith("[")) return new org.json.JSONArray(text);
+            return new JSONObject(text);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static String token(Context c) {

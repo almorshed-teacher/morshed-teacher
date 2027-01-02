@@ -60,17 +60,17 @@ public class SettingsActivity extends BaseActivity {
             }
         });
         findViewById(R.id.rowUpdate).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { openSite(); }
+            public void onClick(View v) { checkUpdate(); }
         });
         findViewById(R.id.rowAbout).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new android.app.AlertDialog.Builder(SettingsActivity.this)
                         .setTitle(R.string.app_name)
                         .setMessage("مرشد المعلم — نسخة أندرويد أصلية\n"
-                                + "النسخة ١٫٠\n\n"
+                                + "الإصدار " + Update.ar(SettingsActivity.this, Ui.versionCode(SettingsActivity.this))
+                                + "\n\n"
                                 + "توزيعة المنهج، التحضير، الأداءات اليومية، التقييم الأسبوعي، سجلات الرصد، "
-                                + "ملزمة المرشد، الإذاعة المدرسية، الإجازات الرسمية.\n\n"
-                                + "الموقع: morshed-teacher.surge.sh")
+                                + "ملزمة المرشد، الإذاعة المدرسية، الإجازات الرسمية.")
                         .setPositiveButton("تمام", null)
                         .show();
             }
@@ -115,15 +115,6 @@ public class SettingsActivity extends BaseActivity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         refresh();
-    }
-
-    private void openSite() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW,
-                    android.net.Uri.parse("https://morshed-teacher.surge.sh")));
-        } catch (Exception e) {
-            Ui.toast(this, "مش قادر أفتح الموقع");
-        }
     }
 
     /** تغيير باسورد الحساب — بيتم على السيرفر وبيشتغل بعد كده على الموقع والتطبيق */
@@ -178,6 +169,61 @@ public class SettingsActivity extends BaseActivity {
         mark(R.id.swSounds, Prefs.soundsMuted(this));
         mark(R.id.swNotif, Perms.notifGranted(this));
         ((TextView) findViewById(R.id.pctLabel)).setText(Ui.pct(this, Prefs.fontScale(this)));
+    }
+
+    /** «تحديث التطبيق»: بيقرا version.json ويقارن برقم النسخة الحالي */
+    private void checkUpdate() {
+        final android.app.ProgressDialog pd = new android.app.ProgressDialog(this);
+        pd.setMessage("بدور على تحديث…");
+        pd.setCancelable(false);
+        pd.show();
+        Update.check(this, new Update.Cb() {
+            public void done(int latestCode, String latestName, final String apkUrl,
+                             String notes, String error) {
+                if (pd.isShowing()) { try { pd.dismiss(); } catch (Exception e) { } }
+                int mine = Ui.versionCode(SettingsActivity.this);
+                android.app.AlertDialog.Builder b =
+                        new android.app.AlertDialog.Builder(SettingsActivity.this);
+                if (error != null) {
+                    b.setTitle("مش قادر أشوف التحديث")
+                            .setMessage(error)
+                            .setPositiveButton("افتح صفحة التحميل", new android.content.DialogInterface.OnClickListener() {
+                                public void onClick(android.content.DialogInterface d, int w) {
+                                    try {
+                                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(Update.PAGE_URL)));
+                                    } catch (Exception e) { }
+                                }
+                            })
+                            .setNegativeButton("إغلاق", null)
+                            .show();
+                    return;
+                }
+                if (latestCode > mine) {
+                    String msg = "فيه نسخة جديدة v" + Update.ar(SettingsActivity.this, latestCode)
+                            + "\nأنت على v" + Update.ar(SettingsActivity.this, mine)
+                            + (notes.length() > 0 ? "\n\n" + notes : "")
+                            + "\n\nهتنزّل من هنا وتتثبت فوق نسختك وبياناتك بتفضل زي ما هي.";
+                    b.setTitle("فيه تحديث جديد")
+                            .setMessage(msg)
+                            .setPositiveButton("نزّل التحديث", new android.content.DialogInterface.OnClickListener() {
+                                public void onClick(android.content.DialogInterface d, int w) {
+                                    try {
+                                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(apkUrl.length() > 0 ? apkUrl : Update.PAGE_URL)));
+                                    } catch (Exception e) { }
+                                }
+                            })
+                            .setNegativeButton("بعدين", null)
+                            .show();
+                } else {
+                    b.setTitle("أنت على أحدث نسخة")
+                            .setMessage("الإصدار " + Update.ar(SettingsActivity.this, mine) + " هو الأحدث المنشور.")
+                            .setPositiveButton("تمام", null)
+                            .show();
+                }
+            }
+        });
     }
 
     @Override

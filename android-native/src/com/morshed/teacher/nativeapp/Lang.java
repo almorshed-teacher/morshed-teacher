@@ -164,7 +164,7 @@ public class Lang {
         m.put("توزيعة الوزارة وتوزيعة المرشد", "Ministry plan and Morshed plan");
         m.put("توزيعة وزارة اللغة العربية — الترم الأول", "Ministry of Education Arabic plan — Term 1");
         m.put("جدولك", "My timetable");
-        m.put("جرّب تطبيق «مرشد المعلم» — تحضير الدروس وملازم اللغة العربية:\nhttps://morshed-teacher.surge.sh", "Try «Morshed Teacher» — lesson prep and Arabic booklets:\\nhttps://morshed-teacher.surge.sh");
+        m.put("جرّب تطبيق «مرشد المعلم» — تحضير الدروس وملازم اللغة العربية:\nhttps://almorshed-teacher.github.io/morshed-teacher/", "Try «Morshed Teacher» — lesson prep and Arabic booklets:\\nhttps://almorshed-teacher.github.io/morshed-teacher/");
         m.put("حاول تاني", "Try again");
         m.put("حجم الخط", "Font size");
         m.put("حذف", "Delete");

@@ -268,10 +268,7 @@ public class PrepActivity extends BaseActivity {
                 }
             }));
             act.addView(iconBtn(R.drawable.ic_dl, new View.OnClickListener() {
-                public void onClick(View v) { openUrl(BASE + f + ".pdf"); }
-            }));
-            act.addView(iconBtn(R.drawable.ic_print, new View.OnClickListener() {
-                public void onClick(View v) { openUrl(BASE + "prep-print.html?i=" + f + ".jpg"); }
+                public void onClick(View v) { download(f); }
             }));
             slide.addView(act, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -327,8 +324,29 @@ public class PrepActivity extends BaseActivity {
         return g;
     }
 
-    private void openUrl(String url) {
-        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-        catch (Exception e) { Ui.toast(this, getString(R.string.soon)); }
+    /** تنزيل النموذج PDF من غير ما نفتح المتصفح ولا الموقع */
+    private void download(String name) {
+        try {
+            android.app.DownloadManager dm =
+                    (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            android.app.DownloadManager.Request r =
+                    new android.app.DownloadManager.Request(Uri.parse(BASE + name + ".pdf"));
+            r.setTitle(name + ".pdf");
+            r.setDescription("نموذج من مرشد المعلم");
+            r.setNotificationVisibility(
+                    android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                r.setDestinationInExternalPublicDir(
+                        android.os.Environment.DIRECTORY_DOWNLOADS, name + ".pdf");
+            } else {
+                r.setDestinationInExternalFilesDir(PrepActivity.this,
+                        android.os.Environment.DIRECTORY_DOWNLOADS, name + ".pdf");
+            }
+            dm.enqueue(r);
+            Ui.toast(this, "بننزّل الملف… هتلاقيه في مجلد التنزيلات");
+        } catch (Exception e) {
+            Ui.toast(this, "مش قادر أنزّل الملف دلوقتي");
+        }
     }
+
 }

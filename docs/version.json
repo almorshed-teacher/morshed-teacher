@@ -1,6 +1,6 @@
 {
-  "versionCode": 42,
-  "versionName": "4.2",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v42.apk",
-  "notes": "تحديث v42: شاشة الدخول بقت توضح «رقم الموبايل أو الإيميل» بمثال للاتنين وتلميح «اكتب رقمك أو إيميلك المسجل»."
+  "versionCode": 44,
+  "versionName": "4.4",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v44.apk",
+  "notes": "تحديث v44: شاشة «بيانات المعلم» بعد إنشاء الحساب (صورة + التخصص + الاسم الأول واسم العائلة + النوع + نظام العمل ٥/٦ أيام + زر تم)، وإصلاح تخطيط تبويبات لوحة التحكم ٢×٢."
 }

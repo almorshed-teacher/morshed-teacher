@@ -110,7 +110,7 @@
   <string name="packet_title">ملزمة المرشد</string>
   <string name="invite_title">شارك التطبيق</string>
   <string name="invite_text">جرّب تطبيق «مرشد المعلم» — تحضير الدروس وملازم اللغة العربية:
-https://morshed-teacher.surge.sh</string>
+https://almorshed-teacher.github.io/morshed-teacher/</string>
   <string name="pick_stage_title">اختار المرحلة</string>
   <string name="pick_stage_sub">ابدأ باختيار المرحلة الدراسية</string>
   <string name="pick_subject_sub">اختر المادة الدراسية</string>
@@ -140,8 +140,9 @@ https://morshed-teacher.surge.sh</string>
   <string name="login_working">بيدخل…</string>
   <string name="sync_working">بيزامن…</string>
   <string name="sync_done">اتزامنت البيانات</string>
-  <string name="login_phone">رقم الموبايل</string>
-  <string name="login_phone_hint">أدخل رقم هاتفك</string>
+  <string name="login_phone">رقم الموبايل أو الإيميل</string>
+  <string name="login_id_hint">اكتب رقمك أو إيميلك المسجل</string>
+  <string name="login_phone_hint">01118713975 أو name@mail.com</string>
   <string name="schedule_title">جدولك</string>
   <string name="work_days">أيام العمل</string>
   <string name="work_days_5">٥ أيام — الأحد للخميس</string>

@@ -206,7 +206,8 @@ public class PermissionsActivity extends BaseActivity {
 
     private void finishAll() {
         Prefs.setPermOnboarded(this, true);
-        startActivity(new Intent(this, HomeActivity.class));
+        boolean needSetup = !Prefs.setupDone(this);
+        startActivity(new Intent(this, needSetup ? SetupActivity.class : HomeActivity.class));
         finish();
     }
 
