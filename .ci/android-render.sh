@@ -20,10 +20,20 @@ cat > "$WORK/pom.xml" <<'POM'
   <dependencies>
     <dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.14.1</version></dependency>
     <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.1</version></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>core</artifactId><version>1.5.0</version></dependency>
+    <dependency><groupId>androidx.annotation</groupId><artifactId>annotation</artifactId><version>1.7.1</version></dependency>
   </dependencies>
 </project>
 POM
 mvn -q -B -f "$WORK/pom.xml" dependency:copy-dependencies -DoutputDirectory="$WORK/libs" -DincludeScope=runtime
+# aar → classes.jar
+for a in "$WORK"/libs/*.aar; do
+  [ -f "$a" ] || continue
+  d="$WORK/libs/x$(basename "$a" .aar)"
+  mkdir -p "$d"
+  unzip -o -q "$a" classes.jar -d "$d" || true
+done
 CP="$(find "$WORK/libs" -name '*.jar' | tr '\n' ':')"
 echo "jars: $(find "$WORK/libs" -name '*.jar' | wc -l)"
 
