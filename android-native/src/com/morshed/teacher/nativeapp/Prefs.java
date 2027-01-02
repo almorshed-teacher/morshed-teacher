@@ -128,6 +128,15 @@ public class Prefs {
         saveClasses(c, l);
     }
 
+    /** شاشة الأذونات بتظهر مرة واحدة أول تشغيل */
+    public static boolean permOnboarded(Context c) {
+        return p(c).getBoolean("perm_onboarded", false);
+    }
+
+    public static void setPermOnboarded(Context c, boolean v) {
+        p(c).edit().putBoolean("perm_onboarded", v).apply();
+    }
+
     /** فهرس الفصل اللي بيتعدل دلوقتي، أو -١ */
     public static int editClass(Context c) {
         return p(c).getInt(KEY_EDIT_CLASS, -1);

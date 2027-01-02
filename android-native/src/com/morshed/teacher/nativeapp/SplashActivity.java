@@ -11,7 +11,10 @@ public class SplashActivity extends BaseActivity {
     private final Handler h = new Handler();
     private final Runnable go = new Runnable() {
         public void run() {
-            startActivity(new Intent(SplashActivity.this, HomeActivity.class));
+            // أول تشغيل: شاشة الأذونات الأول، وبعدها الرئيسية
+            Class<?> next = Prefs.permOnboarded(SplashActivity.this)
+                    ? HomeActivity.class : PermissionsActivity.class;
+            startActivity(new Intent(SplashActivity.this, next));
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             finish();
         }

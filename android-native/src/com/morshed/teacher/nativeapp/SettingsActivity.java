@@ -18,6 +18,7 @@ public class SettingsActivity extends BaseActivity {
         setContentView(R.layout.activity_settings);
         Ui.fonts(findViewById(android.R.id.content), this);
         Ui.footAtEnd(this);
+        addPermsRow();
         ((TextView) findViewById(R.id.pageTitle)).setText(R.string.settings_title);
         ((TextView) findViewById(R.id.pageSub)).setText(R.string.settings_sub);
 
@@ -183,5 +184,53 @@ public class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         refresh();
+    }
+
+    /** صف «أذونات التطبيق» — بيرجع شاشة الأذونات في أي وقت */
+    private void addPermsRow() {
+        try {
+            android.view.View root = findViewById(android.R.id.content);
+            android.widget.ScrollView sc = findScroll(root);
+            if (sc == null || sc.getChildCount() == 0) return;
+            if (!(sc.getChildAt(0) instanceof android.widget.LinearLayout)) return;
+            android.widget.LinearLayout box = (android.widget.LinearLayout) sc.getChildAt(0);
+            float d = getResources().getDisplayMetrics().density;
+            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setText("أذونات التطبيق");
+            t.setTextSize(14.5f);
+            t.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            t.setTextColor(0xFF123B3F);
+            row.addView(t, new android.widget.LinearLayout.LayoutParams(0,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            android.widget.TextView go = new android.widget.TextView(this);
+            go.setText("اضبط");
+            go.setTextSize(12.5f);
+            go.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            go.setTextColor(0xFF0E9E93);
+            row.addView(go);
+            row.setOnClickListener(new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) {
+                    startActivity(new android.content.Intent(SettingsActivity.this, PermissionsActivity.class));
+                }
+            });
+            box.addView(row, 0);
+            Ui.fonts(row, this);
+        } catch (Exception e) { }
+    }
+
+    private android.widget.ScrollView findScroll(android.view.View v) {
+        if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.widget.ScrollView s = findScroll(g.getChildAt(i));
+                if (s != null) return s;
+            }
+        }
+        return null;
     }
 }

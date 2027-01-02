@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.morshed.teacher.native"
-    android:versionCode="33"
-    android:versionName="3.3">
+    android:versionCode="36"
+    android:versionName="3.6">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -27,7 +27,12 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
-        <activity
+                <activity
+            android:name="com.morshed.teacher.nativeapp.PermissionsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+<activity
             android:name="com.morshed.teacher.nativeapp.SplashActivity"
             android:exported="true"
             android:label="@string/launcher_name"
