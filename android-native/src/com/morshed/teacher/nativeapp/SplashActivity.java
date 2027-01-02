@@ -9,8 +9,13 @@ import android.view.animation.DecelerateInterpolator;
 
 public class SplashActivity extends BaseActivity {
     private final Handler h = new Handler();
+    private boolean navigated = false;
+    /** أقصى وقت نقعد فيه على السبلاش لو التهيئة اتأخرت (٨٠٠ مللي) */
+    private static final long MAX_WAIT_MS = 800;
     private final Runnable go = new Runnable() {
         public void run() {
+            if (navigated) return;
+            navigated = true;
             // أول تشغيل: شاشة الأذونات الأول، وبعدها الرئيسية
             // تنضيف: لو فيه جلسة محفوظة بقت بايظة، نشيلها عشان ما نعلقش على شاشة دخول ميتة
             try {
@@ -56,7 +61,25 @@ public class SplashActivity extends BaseActivity {
 
         playVideo();
 
-        h.postDelayed(go, 1600);
+        // مش مدة ثابتة: بننتظر التهيئة (تجديد الجلسة) وننتقل أول ما تخلص،
+        // وبحد أقصى ٨٠٠ مللي عشان ما نعلقش لو الشبكة اتأخرت
+        h.postDelayed(go, MAX_WAIT_MS);
+        new Thread(new Runnable() {
+            public void run() {
+                warmUp();
+                runOnUiThread(new Runnable() {
+                    public void run() { go.run(); }
+                });
+            }
+        }).start();
+    }
+
+
+    /** التهيئة: لو فيه جلسة محفوظة، نتأكد إنها صالحة ونجددها لو محتاجة */
+    private void warmUp() {
+        try {
+            if (Sync.signedIn(this)) Sync.ensureSession(this);
+        } catch (Exception e) { }
     }
 
     @Override

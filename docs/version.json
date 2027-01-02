@@ -1,6 +1,6 @@
 {
-  "versionCode": 61,
-  "versionName": "6.1",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v61.apk",
-  "notes": "تحديث v61: تجديد تلقائي للجلسة في كل الطلبات (لوحة التحكم والمزامنة)، ولو الجلسة خلصت بتظهر رسالة «الجلسة انتهت — سجّل دخول تاني» مع زر دخول، وسطر تشخيص بيقول حالة التوكن ووقت انتهائه."
+  "versionCode": 62,
+  "versionName": "6.2",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v62.apk",
+  "notes": "تحديث v62: شاشة البداية مبقتش تقعد وقت ثابت — بتنتقل أول ما التهيئة تخلص وبحد أقصى ٨٠٠ مللي."
 }
