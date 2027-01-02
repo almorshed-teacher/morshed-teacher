@@ -37,6 +37,8 @@ public class SplashActivity extends BaseActivity {
         name.animate().alpha(1f).setDuration(500).setStartDelay(180).start();
         tag.animate().alpha(1f).setDuration(500).setStartDelay(320).start();
 
+        playVideo();
+
         h.postDelayed(go, 1600);
     }
 
@@ -44,5 +46,28 @@ public class SplashActivity extends BaseActivity {
     protected void onDestroy() {
         h.removeCallbacksAndMessages(null);
         super.onDestroy();
+    }
+
+    /** فيديو السبلاش بتاع ١٢٩٩ — بيغطي الشاشة، ولو مش اشتغل بيفضل الشكل العادي */
+    private void playVideo() {
+        try {
+            final android.widget.VideoView v = (android.widget.VideoView) findViewById(R.id.splashVideo);
+            final View center = findViewById(R.id.splashCenter);
+            android.net.Uri u = android.net.Uri.parse(
+                    "android.resource://" + getPackageName() + "/" + R.raw.splash_flat);
+            v.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {
+                public void onPrepared(android.media.MediaPlayer mp) {
+                    try {
+                        mp.setVolume(0f, 0f);
+                        mp.setLooping(false);
+                        mp.setVideoScalingMode(android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
+                    } catch (Exception e) { }
+                    v.setVisibility(View.VISIBLE);
+                    center.setVisibility(View.GONE);
+                    v.start();
+                }
+            });
+            v.setVideoURI(u);
+        } catch (Exception e) { }
     }
 }

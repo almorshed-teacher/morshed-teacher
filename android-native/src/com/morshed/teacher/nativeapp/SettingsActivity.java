@@ -30,9 +30,7 @@ public class SettingsActivity extends BaseActivity {
                 ((android.widget.FrameLayout) shieldBtn).getChildAt(0);
         shieldIc.setImageResource(R.drawable.ic_shield);
         shieldIc.setContentDescription(getString(R.string.settings_title));
-        shieldBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { }
-        });
+        shieldBtn.setClickable(false);
 
         findViewById(R.id.rowLang).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

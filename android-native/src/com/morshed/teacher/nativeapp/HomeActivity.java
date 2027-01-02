@@ -82,7 +82,13 @@ public class HomeActivity extends BaseActivity {
         });
 
         findViewById(R.id.navHome).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { }
+            public void onClick(View v) {
+                hideSheet();
+                View pnl = findViewById(R.id.tabPanel);
+                if (pnl != null) pnl.setVisibility(View.GONE);
+                View sc = findViewById(R.id.homeScroll);
+                if (sc != null) sc.scrollTo(0, 0);
+            }
         });
         findViewById(R.id.navVisit).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openUrl(FACEBOOK); }

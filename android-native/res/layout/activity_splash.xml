@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_splash">
+
+  <VideoView
+      android:id="@+id/splashVideo"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone" />
+
+  <LinearLayout
+    android:id="@+id/splashCenter"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="rtl"
     android:orientation="vertical"
-    android:gravity="center"
-    android:background="@drawable/bg_splash">
+    android:gravity="center">
 
   <FrameLayout
       android:id="@+id/splashTile"
@@ -38,4 +49,5 @@
       android:layout_height="36dp"
       android:layout_marginTop="40dp"
       android:indeterminateTint="#FFFFFF" />
-</LinearLayout>
+  </LinearLayout>
+</FrameLayout>
