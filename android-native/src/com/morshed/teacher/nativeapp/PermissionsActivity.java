@@ -26,16 +26,18 @@ public class PermissionsActivity extends BaseActivity {
             "التنبيه في دقيقته",
             "التنبيه يصحى معاك",
             "رنة الحصة",
-            "ملفاتك وصورتك"};
+            "ملفاتك وصورتك",
+            "التنبيه يظهر فوق التطبيقات"};
     private static final String[] DESCS = {
             "محتاجين إذن الإشعارات عشان تنبيه الحصة يظهر على الشاشة.",
             "إذن التنبيهات الدقيقة بيخلي التنبيه ييجي في دقيقة الحصة بالظبط (بيفتح إعدادات النظام).",
             "استثناء البطارية بيمنع النظام إنه يوقف التنبيهات لما الموبايل ينام (بيفتح إعدادات النظام).",
             "رنة الحصص بتشتغل على قناة المنبه — مش محتاجة إذن.",
-            "بنفتح منتقي النظام لاختيار صورتك — من غير وصول لكل ملفاتك."};
+            "بنفتح منتقي النظام لاختيار صورتك — من غير وصول لكل ملفاتك.",
+            "ده اللي بيخلي شاشة التنبيه تفتح فوق أي تطبيق تاني — اختياري بس بيسهّل كتير."};
     private static final int[] ICONS = {
             R.drawable.ic_bell, R.drawable.ic_calendar, R.drawable.ic_battery,
-            R.drawable.ic_speaker, R.drawable.ic_pic};
+            R.drawable.ic_speaker, R.drawable.ic_pic, R.drawable.ic_calendar};
 
     private float d;
     private LinearLayout root;
@@ -68,7 +70,7 @@ public class PermissionsActivity extends BaseActivity {
 
         // عنوان مختصر
         TextView head = new TextView(this);
-        head.setText("إذنين بس محتاجين موافقتك");
+        head.setText("أربع أذونات وتكون جاهز");
         head.setTextSize(16);
         head.setTypeface(Ui.typeface(this, Ui.W_BOLD));
         head.setTextColor(0xFF123B3F);
@@ -76,7 +78,7 @@ public class PermissionsActivity extends BaseActivity {
         root.addView(head);
 
         TextView sub = new TextView(this);
-        sub.setText("الباقي اختياري من «ضبط» وقت ما تحب");
+        sub.setText("محتاجينهم عشان تنبيه الحصة يرن في ميعاده — حتى والتطبيق مقفول.\nبعد كده مش هنسألك تاني، وتقدر تعدّلها من «ضبط».");
         sub.setTextSize(11.5f);
         sub.setTypeface(Ui.typeface(this, Ui.W_MED));
         sub.setTextColor(0xFF7E9A97);
@@ -87,8 +89,11 @@ public class PermissionsActivity extends BaseActivity {
         slp.bottomMargin = (int) (16 * d);
         root.addView(sub, slp);
 
-        root.addView(simpleRow(0));   // التنبيهات
-        root.addView(simpleRow(3));   // رنة الحصة
+        root.addView(simpleRow(0));   // الإشعارات
+        root.addView(simpleRow(1));   // المنبهات الدقيقة
+        root.addView(simpleRow(2));   // البطارية
+        root.addView(simpleRow(5));   // الظهور فوق التطبيقات
+        root.addView(simpleRow(3));   // رنة الحصة (تلقائي)
 
         // زر «سماح للكل»
         TextView all = new TextView(this);
@@ -107,7 +112,7 @@ public class PermissionsActivity extends BaseActivity {
         root.addView(all, alp);
 
         TextView later = new TextView(this);
-        later.setText("مش دلوقتي");
+        later.setText("تخطي");
         later.setTextSize(14);
         later.setGravity(Gravity.CENTER);
         later.setTypeface(Ui.typeface(this, Ui.W_BOLD));
@@ -120,7 +125,7 @@ public class PermissionsActivity extends BaseActivity {
 
         // الباقي من ضبط
         TextView rest = new TextView(this);
-        rest.setText("التنبيهات الدقيقة واستثناء البطارية والصور\nمن «ضبط → أذونات التطبيق»");
+        rest.setText("تقدر تعدّل أي إذن في أي وقت\nمن «ضبط → أذونات التطبيق»");
         rest.setTextSize(11.5f);
         rest.setTypeface(Ui.typeface(this, Ui.W_MED));
         rest.setTextColor(0xFF8AA8A4);
@@ -161,7 +166,7 @@ public class PermissionsActivity extends BaseActivity {
     /** صف بسيط: أيقونة + عنوان + سطر + حالة/زرار */
     private View simpleRow(final int i) {
         boolean ok = granted(i);
-        boolean real = i < 3;
+        boolean real = (i < 3 || i == 5);
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
@@ -201,7 +206,7 @@ public class PermissionsActivity extends BaseActivity {
         txt.addView(t);
 
         TextView dsc = new TextView(this);
-        dsc.setText(i == 0 ? "تنبيه الحصة يظهر على الشاشة" : "قناة المنبه — مش محتاجة إذن");
+        dsc.setText(DESCS[i]);
         dsc.setTextSize(11);
         dsc.setTypeface(Ui.typeface(this, Ui.W_MED));
         dsc.setTextColor(0xFF7E9A97);
@@ -289,6 +294,21 @@ public class PermissionsActivity extends BaseActivity {
                 }
             }, 1500);
         } else {
+            openOverlayStep();
+        }
+    }
+
+    /** آخر خطوة في «سماح للكل»: الظهور فوق التطبيقات */
+    private void openOverlayStep() {
+        if (!Perms.overlay(this)) {
+            phase = 4;
+            Perms.openOverlay(this);
+            h.postDelayed(new Runnable() {
+                public void run() {
+                    if (phase == 4) { phase = 0; finishRingerAndPhotos(); }
+                }
+            }, 1500);
+        } else {
             finishRingerAndPhotos();
         }
     }
@@ -297,6 +317,7 @@ public class PermissionsActivity extends BaseActivity {
         if (s == 0) return Perms.notifGranted(this);
         if (s == 1) return Perms.exact(this);
         if (s == 2) return Perms.battery(this);
+        if (s == 5) return Perms.overlay(this);
         return true; // الصوت والملفات مش محتاجين إذن نظام
     }
 
@@ -304,6 +325,7 @@ public class PermissionsActivity extends BaseActivity {
         if (s == 0) { phase = 1; Perms.requestNotif(this, RC_NOTIF); }
         else if (s == 1) { phase = 2; Perms.openExact(this); }
         else if (s == 2) { phase = 3; Perms.openBattery(this); }
+        else if (s == 5) { phase = 0; Perms.openOverlay(this); }
         else render();
     }
 

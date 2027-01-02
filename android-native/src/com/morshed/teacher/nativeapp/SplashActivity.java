@@ -34,8 +34,8 @@ public class SplashActivity extends BaseActivity {
                     }).start();
                 }
             } catch (Exception e) { }
-            // إعادة الطلب في كل فتحة: لو أي إذن ناقص نرجّع شاشة الأذونات (وفيها «مش دلوقتي»)
-            boolean permsDone = Prefs.permOnboarded(SplashActivity.this) && Perms.critical(SplashActivity.this);
+            // شاشة الأذونات بتظهر أول تشغيل بس — بعدها عمرها ما ترجع لوحدها
+            boolean permsDone = Prefs.permOnboarded(SplashActivity.this);
             Class<?> next = permsDone ? HomeActivity.class : PermissionsActivity.class;
             startActivity(new Intent(SplashActivity.this, next));
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);

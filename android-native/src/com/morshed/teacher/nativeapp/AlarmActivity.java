@@ -37,31 +37,7 @@ public class AlarmActivity extends BaseActivity {
         // خلفية شفافة: النظام بيحط سكريم رمادي باهت فوق اللي ورا الشاشة
         try { getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0)); } catch (Exception e) { }
 
-        // جوه التطبيق: كارت صغير في النص. التطبيق مقفول/في الخلفية: شاشة كاملة
-        boolean inline = getIntent().getBooleanExtra("inline", false);
-        try {
-            android.view.View card = findViewById(R.id.alarmCard);
-            if (inline) {
-                // الغطاء الشفاف بيغطي الشاشة كلها زي ١٢٩٩ — اللي بيصغر هو الكارت بس
-                float d = getResources().getDisplayMetrics().density;
-                android.widget.LinearLayout.LayoutParams clp =
-                        (android.widget.LinearLayout.LayoutParams) card.getLayoutParams();
-                clp.width = (int) (300 * d);
-                clp.height = android.widget.LinearLayout.LayoutParams.WRAP_CONTENT;
-                card.setLayoutParams(clp);
-                card.setPadding((int) (16 * d), (int) (20 * d), (int) (16 * d), (int) (16 * d));
-                android.view.View bell = ((android.view.ViewGroup) card).getChildAt(1);
-                if (bell != null) {
-                    android.widget.LinearLayout.LayoutParams blp =
-                            (android.widget.LinearLayout.LayoutParams) bell.getLayoutParams();
-                    blp.width = (int) (72 * d);
-                    blp.height = (int) (72 * d);
-                    blp.topMargin = 0;
-                    bell.setLayoutParams(blp);
-                }
-                setFinishOnTouchOutside(true);
-            }
-        } catch (Exception e) { }
+        // شاشة كاملة في الحالتين — بره التطبيق وجواه (قرار أشرف ٤:١٦م)
 
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
@@ -133,7 +109,7 @@ public class AlarmActivity extends BaseActivity {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
             mp.setDataSource(this, Prefs.soundUri(this));
-            mp.setLooping(true);
+            mp.setLooping(false);   // الجرس الكامل ٦ ثواني مرة واحدة
             mp.prepare();
             mp.start();
         } catch (Exception e) {
@@ -144,8 +120,8 @@ public class AlarmActivity extends BaseActivity {
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build());
-                mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.bell));
-                mp.setLooping(true);
+                mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.bell2));
+                mp.setLooping(false);
                 mp.prepare();
                 mp.start();
             } catch (Exception e2) { mp = null; }

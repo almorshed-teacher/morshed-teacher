@@ -279,7 +279,7 @@ public class Prefs {
         if (s.length() > 0) {
             try { return Uri.parse(s); } catch (Exception e) { }
         }
-        return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell);
+        return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell2);
     }
 
     public static String ringtoneLabel(Context c) {

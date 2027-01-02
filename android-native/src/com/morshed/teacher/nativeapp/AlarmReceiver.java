@@ -14,7 +14,7 @@ import android.os.PowerManager;
 
 public class AlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "mr_alarm";
-    public static final String CHANNEL_BASE = "mr_alarm2_";
+    public static final String CHANNEL_BASE = "mr_alarm3_";
     public static final int NOTIF_ID = 7200;
 
     @Override
@@ -121,7 +121,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                                 .build());
                     } catch (Exception e) {
-                        ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell),
+                        ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.bell2),
                                 new AudioAttributes.Builder()
                                         .setUsage(AudioAttributes.USAGE_ALARM)
                                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -132,7 +132,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                     // امسح القنوات القديمة اللي بنغمة تانية
                     try {
                         for (NotificationChannel old : nm.getNotificationChannels()) {
-                            if ((old.getId().startsWith(CHANNEL_BASE) || old.getId().startsWith("mr_alarm_"))
+                            if ((old.getId().startsWith(CHANNEL_BASE) || old.getId().startsWith("mr_alarm_")
+                                    || old.getId().startsWith("mr_alarm2_"))
                                     && !old.getId().equals(id)) {
                                 nm.deleteNotificationChannel(old.getId());
                             }
@@ -151,7 +152,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (nm == null || Build.VERSION.SDK_INT < 26) return;
             for (NotificationChannel old : nm.getNotificationChannels()) {
                 if (old.getId().startsWith(CHANNEL_BASE) || old.getId().startsWith("mr_alarm_")
-                        || old.getId().equals(CHANNEL)) {
+                        || old.getId().startsWith("mr_alarm2_") || old.getId().equals(CHANNEL)) {
                     nm.deleteNotificationChannel(old.getId());
                 }
             }
