@@ -3,6 +3,7 @@ package com.morshed.teacher.nativeapp;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,31 +13,35 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * أذونات أول تشغيل — خطوة واحدة في كل مرة، بشريط تقدّم وأيقونة وشرح سطر واحد،
- * وكل خطوة ليها «سماح» و«مش دلوقتي». التطبيق شغال من غير أي إذن.
+ * أذونات التطبيق — شاشة واحدة:
+ * زر «سماح للكل» بيطلب اللي ينفع يتطلب بالترتيب (إشعارات → تنبيهات دقيقة → بطارية)،
+ * وتحته قايمة كل إذن بحالته وزرار لوحده. التطبيق شغال من غير أي إذن،
+ * والحالة دايمًا ظاهرة في «ضبط → أذونات التطبيق».
  */
 public class PermissionsActivity extends BaseActivity {
     private static final int RC_NOTIF = 4201;
 
     private static final String[] TITLES = {
-            "خلّي التنبيهات توصلك",
-            "خلّي التنبيه في دقيقته",
-            "خلّي التنبيه يصحى معاك",
-            "رنة الحصة تسمعك",
+            "التنبيهات",
+            "التنبيه في دقيقته",
+            "التنبيه يصحى معاك",
+            "رنة الحصة",
             "ملفاتك وصورتك"};
     private static final String[] DESCS = {
             "محتاجين إذن الإشعارات عشان تنبيه الحصة يظهر على الشاشة.",
-            "إذن التنبيهات الدقيقة بيخلي التنبيه ييجي في دقيقة الحصة بالظبط.",
-            "استثناء البطارية بيمنع النظام إنه يوقف التنبيهات لما الموبايل ينام.",
-            "رنة الحصص بتشتغل على قناة المنبه، فبتسمع بصوت عالي حتى لو الإشعارات ساكتة.",
-            "بنفتح منتقي النظام لتنزيل الملزمة والنماذج واختيار صورتك — من غير وصول لكل ملفاتك."};
+            "إذن التنبيهات الدقيقة بيخلي التنبيه ييجي في دقيقة الحصة بالظبط (بيفتح إعدادات النظام).",
+            "استثناء البطارية بيمنع النظام إنه يوقف التنبيهات لما الموبايل ينام (بيفتح إعدادات النظام).",
+            "رنة الحصص بتشتغل على قناة المنبه — مش محتاجة إذن.",
+            "بنفتح منتقي النظام لاختيار صورتك — من غير وصول لكل ملفاتك."};
     private static final int[] ICONS = {
             R.drawable.ic_bell, R.drawable.ic_calendar, R.drawable.ic_battery,
             R.drawable.ic_speaker, R.drawable.ic_pic};
 
     private float d;
-    private int step = 0;
     private LinearLayout root;
+    private final Handler h = new Handler();
+    /** 0 = مفيش تدفق شغال، 1 = مستني إذن الإشعارات، 2 = مستني رجوع من التنبيهات الدقيقة، 3 = مستني رجوع من البطارية */
+    private int phase = 0;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -47,7 +52,7 @@ public class PermissionsActivity extends BaseActivity {
         ((TextView) findViewById(R.id.pageTitle)).setText("أذونات التطبيق");
         ((TextView) findViewById(R.id.pageSub)).setText("دقيقة واحدة وتكون جاهز");
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { skipAll(); }
+            public void onClick(View v) { finishAll(); }
         });
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -61,125 +66,197 @@ public class PermissionsActivity extends BaseActivity {
     private void render() {
         root.removeAllViews();
 
-        // شريط التقدّم
-        LinearLayout top = new LinearLayout(this);
-        top.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+        // عنوان مختصر
+        TextView head = new TextView(this);
+        head.setText("إذنين بس محتاجين موافقتك");
+        head.setTextSize(16);
+        head.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        head.setTextColor(0xFF123B3F);
+        head.setGravity(Gravity.CENTER);
+        root.addView(head);
+
+        TextView sub = new TextView(this);
+        sub.setText("الباقي اختياري من «ضبط» وقت ما تحب");
+        sub.setTextSize(11.5f);
+        sub.setTypeface(Ui.typeface(this, Ui.W_MED));
+        sub.setTextColor(0xFF7E9A97);
+        sub.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.bottomMargin = (int) (18 * d);
-        root.addView(top, tlp);
+        slp.topMargin = (int) (5 * d);
+        slp.bottomMargin = (int) (16 * d);
+        root.addView(sub, slp);
 
-        TextView cnt = new TextView(this);
-        cnt.setText("خطوة " + ar(step + 1) + " من " + ar(TITLES.length));
-        cnt.setTextSize(11.5f);
-        cnt.setTypeface(Ui.typeface(this, Ui.W_BOLD));
-        cnt.setTextColor(0xFF7E9A97);
-        top.addView(cnt);
+        root.addView(simpleRow(0));   // التنبيهات
+        root.addView(simpleRow(3));   // رنة الحصة
 
-        FrameLayout track = new FrameLayout(this);
-        track.setBackground(round(0xFFE3F1EF, 4, 0, 0));
-        LinearLayout.LayoutParams trlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, (int) (6 * d));
-        trlp.topMargin = (int) (7 * d);
-        top.addView(track, trlp);
-
-        View fill = new View(this);
-        fill.setBackground(round(0xFF12A594, 4, 0, 0));
-        int w = getResources().getDisplayMetrics().widthPixels - (int) (72 * d);
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
-                (int) (w * (step + 1f) / TITLES.length), (int) (6 * d));
-        flp.gravity = Gravity.START;
-        track.addView(fill, flp);
-
-        // الكارت
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setBackground(round(0xFFFFFFFF, 20, 0xFFE7F3F1, 1));
-        card.setElevation(2 * d);
-        int p = (int) (20 * d);
-        card.setPadding(p, p, p, p);
-        root.addView(card, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        FrameLayout icWrap = new FrameLayout(this);
-        icWrap.setBackground(round(0xFFE7F8F6, 30, 0, 0));
-        ImageView ic = new ImageView(this);
-        ic.setImageResource(ICONS[step]);
-        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams((int) (30 * d), (int) (30 * d));
-        ilp.gravity = Gravity.CENTER;
-        icWrap.addView(ic, ilp);
-        LinearLayout.LayoutParams iwlp = new LinearLayout.LayoutParams((int) (60 * d), (int) (60 * d));
-        iwlp.bottomMargin = (int) (14 * d);
-        card.addView(icWrap, iwlp);
-
-        TextView title = new TextView(this);
-        title.setText(TITLES[step]);
-        title.setTextSize(18);
-        title.setGravity(Gravity.CENTER);
-        title.setTypeface(Ui.typeface(this, Ui.W_BOLD));
-        title.setTextColor(0xFF123B3F);
-        card.addView(title);
-
-        TextView desc = new TextView(this);
-        desc.setText(DESCS[step]);
-        desc.setTextSize(13);
-        desc.setGravity(Gravity.CENTER);
-        desc.setLineSpacing(4 * d, 1f);
-        desc.setTypeface(Ui.typeface(this, Ui.W_MED));
-        desc.setTextColor(0xFF7E9A97);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        dlp.topMargin = (int) (8 * d);
-        dlp.bottomMargin = (int) (18 * d);
-        card.addView(desc, dlp);
-
-        boolean granted = granted(step);
-        if (granted) {
-            TextView ok = new TextView(this);
-            ok.setText("مفعّل ✓");
-            ok.setTextSize(11.5f);
-            ok.setGravity(Gravity.CENTER);
-            ok.setTypeface(Ui.typeface(this, Ui.W_BOLD));
-            ok.setTextColor(0xFF1B7A45);
-            ok.setBackground(round(0xFFE7F8EE, 10, 0xFFBEE9CF, 1));
-            ok.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
-            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            glp.bottomMargin = (int) (10 * d);
-            card.addView(ok, glp);
-        }
-
-        TextView allow = new TextView(this);
-        allow.setText(granted ? "تمام" : "سماح");
-        allow.setTextSize(15);
-        allow.setGravity(Gravity.CENTER);
-        allow.setTypeface(Ui.typeface(this, Ui.W_BOLD));
-        allow.setTextColor(0xFFFFFFFF);
-        allow.setBackground(round(0xFF12A594, 14, 0, 0));
-        allow.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (granted(step)) { next(); return; }
-                ask(step);
-            }
+        // زر «سماح للكل»
+        TextView all = new TextView(this);
+        all.setText("سماح للكل");
+        all.setTextSize(16);
+        all.setGravity(Gravity.CENTER);
+        all.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        all.setTextColor(0xFFFFFFFF);
+        all.setBackground(round(0xFF12A594, 16, 0, 0));
+        all.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { allowAll(); }
         });
-        card.addView(allow, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, (int) (48 * d)));
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, (int) (52 * d));
+        alp.topMargin = (int) (18 * d);
+        root.addView(all, alp);
 
         TextView later = new TextView(this);
-        later.setText(step == TITLES.length - 1 ? "تمام، ابدأ" : "مش دلوقتي");
-        later.setTextSize(13.5f);
+        later.setText("مش دلوقتي");
+        later.setTextSize(14);
         later.setGravity(Gravity.CENTER);
         later.setTypeface(Ui.typeface(this, Ui.W_BOLD));
         later.setTextColor(0xFF7CA8A4);
-        later.setPadding(0, (int) (12 * d), 0, 0);
+        later.setPadding(0, (int) (16 * d), 0, (int) (10 * d));
         later.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { next(); }
+            public void onClick(View v) { finishAll(); }
         });
-        card.addView(later);
+        root.addView(later);
+
+        // الباقي من ضبط
+        TextView rest = new TextView(this);
+        rest.setText("التنبيهات الدقيقة واستثناء البطارية والصور\nمن «ضبط → أذونات التطبيق»");
+        rest.setTextSize(11.5f);
+        rest.setTypeface(Ui.typeface(this, Ui.W_MED));
+        rest.setTextColor(0xFF8AA8A4);
+        rest.setGravity(Gravity.CENTER);
+        rest.setLineSpacing(4 * d, 1f);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = (int) (10 * d);
+        root.addView(rest, rlp);
 
         Ui.foot(this, root);
         Ui.fonts(root, this);
+    }
+
+    /** صف بسيط: أيقونة + عنوان + سطر + حالة/زرار */
+    private View simpleRow(final int i) {
+        boolean ok = granted(i);
+        boolean real = i < 3;
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(round(0xFFFFFF, 18, 0xFFE7F3F1, 1));
+        card.setElevation(1 * d);
+        int p = (int) (14 * d);
+        card.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.bottomMargin = (int) (12 * d);
+        card.setLayoutParams(clp);
+
+        FrameLayout ic = new FrameLayout(this);
+        ic.setBackground(round(0xFFE7F8F6, 22, 0, 0));
+        ImageView im = new ImageView(this);
+        im.setImageResource(ICONS[i]);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams((int) (20 * d), (int) (20 * d));
+        ilp.gravity = Gravity.CENTER;
+        ic.addView(im, ilp);
+        LinearLayout.LayoutParams iclp = new LinearLayout.LayoutParams((int) (40 * d), (int) (40 * d));
+        iclp.leftMargin = (int) (2 * d);
+        card.addView(ic, iclp);
+
+        LinearLayout txt = new LinearLayout(this);
+        txt.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.rightMargin = (int) (10 * d);
+        card.addView(txt, tlp);
+
+        TextView t = new TextView(this);
+        t.setText(TITLES[i]);
+        t.setTextSize(14);
+        t.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        t.setTextColor(0xFF123B3F);
+        txt.addView(t);
+
+        TextView dsc = new TextView(this);
+        dsc.setText(i == 0 ? "تنبيه الحصة يظهر على الشاشة" : "قناة المنبه — مش محتاجة إذن");
+        dsc.setTextSize(11);
+        dsc.setTypeface(Ui.typeface(this, Ui.W_MED));
+        dsc.setTextColor(0xFF7E9A97);
+        txt.addView(dsc);
+
+        if (!real) {
+            TextView chip = new TextView(this);
+            chip.setText("تلقائي");
+            chip.setTextSize(10.5f);
+            chip.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            chip.setTextColor(0xFF7E9A97);
+            chip.setBackground(round(0xFFF1F4F4, 10, 0xFFE0E8EA, 1));
+            chip.setPadding((int) (9 * d), (int) (4 * d), (int) (9 * d), (int) (4 * d));
+            card.addView(chip);
+        } else if (ok) {
+            TextView chip = new TextView(this);
+            chip.setText("مفعّل ✓");
+            chip.setTextSize(10.5f);
+            chip.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            chip.setTextColor(0xFF1B7A45);
+            chip.setBackground(round(0xFFE7F8EE, 10, 0xFFBEE9CF, 1));
+            chip.setPadding((int) (9 * d), (int) (4 * d), (int) (9 * d), (int) (4 * d));
+            card.addView(chip);
+        } else {
+            TextView btn = new TextView(this);
+            btn.setText("سماح");
+            btn.setTextSize(12.5f);
+            btn.setGravity(Gravity.CENTER);
+            btn.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+            btn.setTextColor(0xFF0E9E93);
+            btn.setBackground(round(0xFFEAF7F5, 12, 0, 0));
+            btn.setPadding((int) (14 * d), (int) (7 * d), (int) (14 * d), (int) (7 * d));
+            btn.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { ask(i); }
+            });
+            card.addView(btn);
+        }
+        return card;
+    }
+
+    /** سماح للكل: إشعارات (نافذة) → تنبيهات دقيقة (إعدادات) → بطارية (إعدادات) */
+    private void allowAll() {
+        if (!Perms.notifGranted(this)) {
+            phase = 1;
+            Perms.requestNotif(this, RC_NOTIF);
+            return;
+        }
+        openExactThenBattery();
+    }
+
+    private void openExactThenBattery() {
+        if (!Perms.exact(this)) {
+            phase = 2;
+            Perms.openExact(this);
+            // لو النظام ما فتحش شاشة (بيرجع فورًا)، نكمّل بعد لحظة
+            h.postDelayed(new Runnable() {
+                public void run() {
+                    if (phase == 2) openBattery();
+                }
+            }, 1500);
+        } else {
+            openBattery();
+        }
+    }
+
+    private void openBattery() {
+        if (!Perms.battery(this)) {
+            phase = 3;
+            Perms.openBattery(this);
+            h.postDelayed(new Runnable() {
+                public void run() {
+                    if (phase == 3) { phase = 0; render(); }
+                }
+            }, 1500);
+        } else {
+            phase = 0;
+            render();
+        }
     }
 
     private boolean granted(int s) {
@@ -190,19 +267,11 @@ public class PermissionsActivity extends BaseActivity {
     }
 
     private void ask(int s) {
-        if (s == 0) Perms.requestNotif(this, RC_NOTIF);
-        else if (s == 1) { Perms.openExact(this); next(); }
-        else if (s == 2) { Perms.openBattery(this); next(); }
-        else next();
+        if (s == 0) { phase = 1; Perms.requestNotif(this, RC_NOTIF); }
+        else if (s == 1) { phase = 2; Perms.openExact(this); }
+        else if (s == 2) { phase = 3; Perms.openBattery(this); }
+        else render();
     }
-
-    private void next() {
-        if (step >= TITLES.length - 1) { finishAll(); return; }
-        step++;
-        render();
-    }
-
-    private void skipAll() { finishAll(); }
 
     private void finishAll() {
         Prefs.setPermOnboarded(this, true);
@@ -233,18 +302,42 @@ public class PermissionsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (root != null) render();
+        if (root == null) return;
+        render();
+        if (phase == 2) {
+            // رجعنا من إعدادات التنبيهات الدقيقة → نكمّل للبطارية
+            h.postDelayed(new Runnable() {
+                public void run() {
+                    if (phase == 2) openBattery();
+                }
+            }, 600);
+        } else if (phase == 3) {
+            phase = 0;
+            h.postDelayed(new Runnable() {
+                public void run() { render(); }
+            }, 400);
+        }
     }
 
     @Override
     public void onRequestPermissionsResult(int rc, String[] p, int[] res) {
         super.onRequestPermissionsResult(rc, p, res);
         if (rc == RC_NOTIF) {
-            if (Perms.notifGranted(this)) next();
-            else { step++; render(); }
+            phase = 0;
+            render();
+            if (!Perms.notifGranted(this)) return;   // المستخدم رفض — منكمّلش تلقائي
+            h.postDelayed(new Runnable() {
+                public void run() { openExactThenBattery(); }
+            }, 500);
         }
     }
 
     @Override
-    public void onBackPressed() { skipAll(); }
+    protected void onDestroy() {
+        h.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() { finishAll(); }
 }
