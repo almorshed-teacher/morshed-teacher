@@ -166,6 +166,26 @@ public class HomeActivity extends BaseActivity {
         }
         panelIsClasses = classes;
         p.setVisibility(View.VISIBLE);
+        renderPanel(classes);
+    }
+
+    /** إعادة رسم اللوحة اللي ظاهرة (بعد ما الشيت بيحفظ مثلًا) */
+    private void refreshPanel() {
+        View p = findViewById(R.id.tabPanel);
+        if (p != null && p.getVisibility() == View.VISIBLE) renderPanel(panelIsClasses);
+    }
+
+    /** شيت «اختار الفصل» زي ١٢٩٩ */
+    private void showClassSheet() {
+        android.widget.FrameLayout layer =
+                (android.widget.FrameLayout) findViewById(R.id.sheetLayer);
+        ClassSheet.show(this, layer, new ClassSheet.OnDone() {
+            public void onDone() { refreshPanel(); }
+        });
+    }
+
+    private void renderPanel(boolean classes) {
+        View p = findViewById(R.id.tabPanel);
         LinearLayout panel = (LinearLayout) p;
         panel.removeAllViews();
         float d = getResources().getDisplayMetrics().density;
@@ -232,14 +252,13 @@ public class HomeActivity extends BaseActivity {
             TextView cap = new TextView(this);
             StringBuilder sb = new StringBuilder();
             for (String ln : raw.split("\n")) {
-                String[] f = ln.split("\\|");
-                if (f.length < 3) continue;
-                try {
-                    int sub = Integer.parseInt(f[1]), gr = Integer.parseInt(f[2]);
-                    if (sb.length() > 0) sb.append("، ");
-                    sb.append(Lang.t(this, Ui.SUBJECTS[Math.max(0, Math.min(Ui.SUBJECTS.length - 1, sub))]))
-                            .append(' ').append(Ui.gradeNameFor(this, gr));
-                } catch (Exception e) { }
+                int[] f = ClassSheet.parse(ln);
+                if (f == null) continue;
+                if (sb.length() > 0) sb.append(" · ");
+                sb.append(Lang.t(this, ClassSheet.SHORT[Math.max(0,
+                        Math.min(ClassSheet.SHORT.length - 1, f[1]))]));
+                sb.append(' ').append(arNum(f[2]));
+                if (f[3] > 0) sb.append('/').append(arNum(f[3]));
             }
             cap.setText(sb.length() == 0 ? getString(R.string.no_classes_yet) : sb.toString());
             cap.setTextSize(11.5f);
@@ -267,12 +286,12 @@ public class HomeActivity extends BaseActivity {
             etlp.setMarginStart((int) (7 * d));
             edit.addView(et, etlp);
             edit.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    Prefs.setEditClass(HomeActivity.this, -1);
-                    open(PickActivity.class);
-                }
+                public void onClick(View v) { showClassSheet(); }
             });
             card.addView(edit);
+            card.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { showClassSheet(); }
+            });
 
             panel.addView(card);
         } else {

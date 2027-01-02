@@ -58,12 +58,30 @@ public class Prefs {
     }
 
     public static void addClass(Context c, int stage, int sub, int grade) {
-        String line = stage + "|" + sub + "|" + grade;
+        addClass(c, stage, sub, grade, 0);
+    }
+
+    /** إضافة فصل بالمادة والصف والفصل (السكشن) — زي mr_cls في ١٢٩٩ */
+    public static void addClass(Context c, int stage, int sub, int grade, int sec) {
+        String line = stage + "|" + sub + "|" + grade + "|" + sec;
         String cur = classesRaw(c);
         String[] parts = cur.split("\n");
         for (String x : parts) if (x.trim().equals(line)) return;
         String next = cur.length() == 0 ? line : cur + "\n" + line;
         p(c).edit().putString(KEY_CLASSES, next).apply();
+    }
+
+    /** هل الفصل ده متسجل بالفعل؟ */
+    public static boolean hasClass(Context c, int sub, int grade, int sec) {
+        for (String x : classLines(c)) {
+            String[] f = x.split("\\|");
+            if (f.length < 4) continue;
+            try {
+                if (Integer.parseInt(f[1]) == sub && Integer.parseInt(f[2]) == grade
+                        && Integer.parseInt(f[3]) == sec) return true;
+            } catch (Exception e) { }
+        }
+        return false;
     }
 
     /** عدد أيام العمل: ٥ (الأحد ← الخميس) أو ٦ (السبت ← الخميس) — زي ١٢٩٩ */
