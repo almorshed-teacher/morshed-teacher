@@ -20,8 +20,8 @@ cat > "$WORK/pom.xml" <<'POM'
   <dependencies>
     <dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.14.1</version></dependency>
     <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version></dependency>
-    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.1</version></dependency>
-    <dependency><groupId>androidx.test</groupId><artifactId>core</artifactId><version>1.5.0</version></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.1</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>core</artifactId><version>1.5.0</version><type>aar</type></dependency>
     <dependency><groupId>androidx.annotation</groupId><artifactId>annotation</artifactId><version>1.7.1</version></dependency>
   </dependencies>
 </project>
