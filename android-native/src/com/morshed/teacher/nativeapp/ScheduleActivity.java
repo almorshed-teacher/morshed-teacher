@@ -519,57 +519,96 @@ public class ScheduleActivity extends BaseActivity {
         } catch (Exception e) { }
     }
 
-    /** رسم صورة الجدول من الـJSON (زي drawSnap في ١٢٩٩) */
+    /** رسم صورة الجدول من الـJSON (زي drawSnap في ١٢٩٩): أسماء الأيام + الحصص + المادة والفصل */
     private static android.graphics.Bitmap drawSnap(android.app.Activity a, JSONObject k, JSONObject times) {
-        int cols = 6, rows = 6;
-        int cw = 120, rh = 74, head = 46;
-        int w = cols * cw, h = head + rows * rh + 40;
+        final String[] days = {"الأحد", "الاتنين", "التلات", "الأربع", "الخميس"};
+        final String[] periods = {"الأولى", "التانية", "التالتة", "الرابعة", "الخامسة", "السادسة", "السابعة"};
+        int dayCol = 130, cw = 130, rh = 86, head = 70, title = 56, foot = 46;
+        int w = dayCol + periods.length * cw;
+        int h = title + head + days.length * rh + foot;
         android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(w, h,
                 android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas cv = new android.graphics.Canvas(bm);
         cv.drawColor(0xFFFFFFFF);
         android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xFFE9F6F4);
-        cv.drawRect(0, 0, w, head, p);
-        p.setColor(0xFF1B7A71);
-        p.setTextSize(20);
         p.setTextAlign(android.graphics.Paint.Align.CENTER);
-        cv.drawText("مرشد المعلم — جدولي", w / 2f, head - 14, p);
-        String[] days = {"الأحد", "الاتنين", "التلات", "الأربع", "الخميس"};
-        p.setColor(0xFFEEF4F4);
-        for (int r = 0; r < rows; r++) cv.drawRect(0, head + r * rh, 40 + 0, head + (r + 1) * rh, p);
-        p.setColor(0xFF7E9A97);
-        p.setTextSize(16);
-        for (int r = 0; r < days.length; r++) {
-            cv.drawText(days[r], 0 + 0, 0, p);
+
+        // العنوان
+        p.setColor(0xFFE9F6F4);
+        cv.drawRect(0, 0, w, title, p);
+        p.setColor(0xFF1B7A71);
+        p.setTextSize(26);
+        cv.drawText("مرشد المعلم — جدولي", w / 2f, title - 18, p);
+
+        // رأس الحصص
+        p.setColor(0xFFF2F8F7);
+        cv.drawRect(0, title, w, title + head, p);
+        p.setColor(0xFF333333);
+        p.setTextSize(20);
+        cv.drawText("اليوم", dayCol / 2f, title + head / 2f + 7, p);
+        for (int c = 0; c < periods.length; c++) {
+            float cx = dayCol + c * cw + cw / 2f;
+            cv.drawText(periods[c], cx, title + head / 2f - 4, p);
+            String tm = null;
+            try {
+                JSONObject x = times == null ? null : times.optJSONObject(String.valueOf(c));
+                if (x != null) tm = x.optString("f", "");
+            } catch (Exception e) { }
+            if (tm != null && tm.length() >= 4) {
+                p.setColor(0xFF7E9A97);
+                p.setTextSize(15);
+                cv.drawText(tm, cx, title + head / 2f + 20, p);
+                p.setColor(0xFF333333);
+                p.setTextSize(20);
+            }
         }
-        // خطوط
-        p.setColor(0xFFE7F3F1);
-        p.setStrokeWidth(2);
-        for (int c = 0; c <= cols; c++) cv.drawLine(c * cw, head, c * cw, head + rows * rh, p);
-        for (int r = 0; r <= rows; r++) cv.drawLine(0, head + r * rh, w, head + r * rh, p);
-        // المحتوى
-        p.setColor(0xFF103330);
-        p.setTextSize(18);
+
+        // الصفوف
         for (int r = 0; r < days.length; r++) {
-            for (int c = 0; c < 5; c++) {
+            float y0 = title + head + r * rh;
+            p.setColor(r % 2 == 0 ? 0xFFFFFFFF : 0xFFFBFDFD);
+            cv.drawRect(0, y0, w, y0 + rh, p);
+            p.setColor(0xFFF2F8F7);
+            cv.drawRect(0, y0, dayCol, y0 + rh, p);
+            p.setColor(0xFF333333);
+            p.setTextSize(18);
+            cv.drawText(days[r], dayCol / 2f, y0 + rh / 2f + 6, p);
+            for (int c = 0; c < periods.length; c++) {
                 String key = days[r] + ":" + (c + 1);
                 JSONObject cell = k.optJSONObject(key);
                 if (cell == null) continue;
                 String sub = cell.optString("s", "");
                 String cls = cell.optString("c", "");
-                float cx = w - (c * cw) - cw / 2f;
-                cv.drawText(sub, cx, head + r * rh + rh / 2f - 4, p);
-                p.setColor(0xFF5E7A78);
-                p.setTextSize(14);
-                cv.drawText(cls, cx, head + r * rh + rh / 2f + 18, p);
+                if (sub.length() == 0) continue;
+                float cx = dayCol + c * cw + cw / 2f;
                 p.setColor(0xFF103330);
-                p.setTextSize(18);
+                p.setTextSize(19);
+                cv.drawText(sub, cx, y0 + rh / 2f - 4, p);
+                if (cls.length() > 0) {
+                    p.setColor(0xFF5E7A78);
+                    p.setTextSize(15);
+                    cv.drawText(cls, cx, y0 + rh / 2f + 20, p);
+                }
             }
         }
+
+        // الخطوط
+        p.setColor(0xFFE7F3F1);
+        p.setStrokeWidth(2);
+        cv.drawLine(0, title + head, w, title + head, p);
+        for (int c = 0; c <= periods.length; c++) {
+            float x = dayCol + c * cw;
+            cv.drawLine(x, title, x, title + head + days.length * rh, p);
+        }
+        cv.drawLine(dayCol, title, dayCol, title + head + days.length * rh, p);
+        for (int r = 0; r <= days.length; r++) {
+            float y = title + head + r * rh;
+            cv.drawLine(0, y, w, y, p);
+        }
+
         p.setColor(0xFF9AB6B3);
-        p.setTextSize(14);
-        cv.drawText("مرشد المعلم", w / 2f, h - 12, p);
+        p.setTextSize(15);
+        cv.drawText("مرشد المعلم", w / 2f, h - 16, p);
         return bm;
     }
 

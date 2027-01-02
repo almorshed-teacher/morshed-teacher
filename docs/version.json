@@ -1,6 +1,6 @@
 {
-  "versionCode": 68,
-  "versionName": "6.8",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v68.apk",
-  "notes": "تحديث v68: «جدولك» و«فصولك» مطابقين ١٢٩٩ — توقيت ٣ أرقام + تعديل حصة بالساعة، الخانة بالمادة والفصل مع دمج المتتالي، مودال خانة بفصولي وإدخال يدوي، النسخ السابقة (JSON {d,t,k} + صورة + تنزيل PNG + ٤٠ نسخة)، وفصولك مجمّعة بالمادة بعدّاد و«+ مادة تانية» وتخزين mr_cls."
+  "versionCode": 69,
+  "versionName": "6.9",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v69.apk",
+  "notes": "تحديث v69: تصليح رسم صورة «النسخ السابقة» — الجدول بيطلع بأسماء الأيام والحصص ومواعيدها والمادة والفصل، مش فاضي."
 }
