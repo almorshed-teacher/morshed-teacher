@@ -192,16 +192,26 @@ public class ScheduleActivity extends BaseActivity {
             TextView dn = td(a, Days.name(a, day), 9.5f, 0xFF333333, R.drawable.bg_th_day, d);
             dn.setLayoutParams(new LinearLayout.LayoutParams((int) (40 * d), dh));
             row.addView(dn);
-            for (int p = 1; p <= PERIODS; p++) {
+            // كل صف: بندمج الخانات المتتالية اللي ليها نفس المادة ونفس الفصل (زي ١٢٩٩)
+            int p = 1;
+            while (p <= PERIODS) {
                 final int pp = p;
                 int sub = lessonOf(a, dayAr, p);
+                String cls = cellClass(a, dayAr, p);
+                int run = 1;
+                if (sub >= 0 && sub < Ui.SUBJECTS.length) {
+                    while (p + run <= PERIODS && lessonOf(a, dayAr, p + run) == sub
+                            && eq(cls, cellClass(a, dayAr, p + run))) run++;
+                }
                 boolean filled = sub >= 0 && sub < Ui.SUBJECTS.length;
                 int bg = (day % 2 == 1) ? R.drawable.bg_td_alt : R.drawable.bg_td;
                 android.widget.FrameLayout box = new android.widget.FrameLayout(a);
                 box.setBackgroundResource(bg);
-                box.setLayoutParams(new LinearLayout.LayoutParams(0, dh, 1f));
+                box.setLayoutParams(new LinearLayout.LayoutParams(0, dh, (float) run));
                 if (filled) {
-                    TextView tv = td(a, Lang.t(a, Ui.SUBJECTS[sub]), 10.5f, 0xFF103330, 0, d);
+                    String label = Lang.t(a, Ui.SUBJECTS[sub]);
+                    if (cls != null && cls.length() > 0) label = label + "\n" + cls;
+                    TextView tv = td(a, label, 10.5f, 0xFF103330, 0, d);
                     tv.setBackgroundColor(0x00000000);
                     android.widget.FrameLayout.LayoutParams tlp =
                             new android.widget.FrameLayout.LayoutParams(
@@ -224,6 +234,7 @@ public class ScheduleActivity extends BaseActivity {
                     });
                 }
                 row.addView(box);
+                p += run;
             }
             wrap.addView(row);
         }
@@ -656,9 +667,35 @@ public class ScheduleActivity extends BaseActivity {
         sub.setPadding(0, (int) (2 * d), 0, (int) (8 * d));
         card.addView(sub);
 
-        // ٧ حصص — من / إلى لكل حصة (نفس شكل gadwali_times_v1 في ١٢٩٩)
+        // زي ١٢٩٩: ٣ أرقام بس — بداية اليوم، مدة الحصة، استراحة قصيرة — والباقي يتحسب
+        final JSONObject o = tf(a);
+        addTfRow(a, card, host, d, o, "start", R.string.tf_start, f12(o.optString("start", "07:45")), 5, true);
+        addTfRow(a, card, host, d, o, "dur", R.string.tf_dur,
+                arDigits(String.valueOf(o.optInt("dur", 45))) + " " + a.getString(R.string.tf_min), 5, false);
+        addTfRow(a, card, host, d, o, "brk", R.string.tf_brk,
+                arDigits(String.valueOf(o.optInt("brk", 0))) + " " + a.getString(R.string.tf_mins), 5, false);
+
+        // تعديل حصة بعينها بالساعة (اختياري)
+        final LinearLayout perPeriod = new LinearLayout(a);
+        perPeriod.setOrientation(LinearLayout.VERTICAL);
+        perPeriod.setVisibility(View.GONE);
         final JSONObject times = curTimes(a);
-        for (int i = 0; i < PERIODS; i++) card.addView(periodRow(a, host, d, times, i));
+        for (int i = 0; i < PERIODS; i++) perPeriod.addView(periodRow(a, host, d, times, i));
+        card.addView(perPeriod);
+
+        TextView adv = new TextView(a);
+        adv.setText("تعديل حصة بعينها بالساعة");
+        adv.setTextSize(11.5f);
+        adv.setGravity(Gravity.CENTER);
+        adv.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        adv.setTextColor(0xFF00A99D);
+        adv.setPadding(0, (int) (9 * d), 0, (int) (9 * d));
+        adv.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                perPeriod.setVisibility(perPeriod.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            }
+        });
+        card.addView(adv);
 
         // «كمّل الباقي تلقائيًا»
         TextView fill = new TextView(a);
@@ -675,9 +712,9 @@ public class ScheduleActivity extends BaseActivity {
         fill.setLayoutParams(flp);
         fill.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                autoFill(times);
-                saveTimes(a, times);
-                Ui.toast(a, "اتكملت المواعيد — راجعها واضغط حفظ");
+                saveTf(a, tf(a));
+                applyTimes(a);
+                Ui.toast(a, "اتحسبت مواعيد السبع حصص من الأرقام دي");
                 buildInline(a, host);
             }
         });
@@ -698,7 +735,8 @@ public class ScheduleActivity extends BaseActivity {
         save.setLayoutParams(svlp);
         save.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                saveTimes(a, times);
+                saveTf(a, tf(a));
+                applyTimes(a);
                 Ui.toast(a, "المواعيد اتحفظت — تنبيه الحصص هيشتغل على المواعيد دي");
                 buildInline(a, host);
             }
@@ -949,26 +987,171 @@ public class ScheduleActivity extends BaseActivity {
         } catch (Exception e) { return -1; }
     }
 
+    /** فصل الخانة (زي «٤/١») — مخزّن جنب المادة */
+    private static String cellClass(android.app.Activity a, String dayAr, int period) {
+        try {
+            JSONObject o = new JSONObject(Prefs.p(a).getString("schedule", "{}"));
+            return o.optString(dayAr + ":" + period + "|c", "");
+        } catch (Exception e) { return ""; }
+    }
+
+    private static boolean eq(String a, String b) {
+        String x = a == null ? "" : a.trim(), y = b == null ? "" : b.trim();
+        return x.equals(y);
+    }
+
+    /** حفظ خانة: المادة + الفصل (أو مسحها لو sub < 0) */
+    private static void putCell(android.app.Activity a, String dayAr, int period, int sub, String cls) {
+        try {
+            JSONObject o = new JSONObject(Prefs.p(a).getString("schedule", "{}"));
+            if (sub < 0) {
+                o.remove(dayAr + ":" + period);
+                o.remove(dayAr + ":" + period + "|c");
+            } else {
+                o.put(dayAr + ":" + period, sub);
+                if (cls != null && cls.length() > 0) o.put(dayAr + ":" + period + "|c", cls);
+                else o.remove(dayAr + ":" + period + "|c");
+            }
+            Prefs.p(a).edit().putString("schedule", o.toString()).apply();
+            Sync.background(a);
+            syncLessons(a);
+        } catch (Exception e) { }
+    }
+
+    /** مودال الخانة: «فصولي» بضغطة، أو إدخال يدوي (مادة ← صف ← فصل)، مع تم/مسح/إلغاء */
     private static void pickCell(final android.app.Activity a, final String dayAr, final int period,
                                  final LinearLayout host) {
-        final String[] items = new String[Ui.SUBJECTS.length + 1];
-        for (int i = 0; i < Ui.SUBJECTS.length; i++) items[i] = Lang.t(a, Ui.SUBJECTS[i]);
-        items[Ui.SUBJECTS.length] = a.getString(R.string.clear_period);
-        new AlertDialog.Builder(a)
-                .setTitle(Lang.t(a, dayAr) + " · " + (Lang.on(a) ? "Period " + period : "الحصة " + AR[period]))
-                .setItems(items, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dlg, int which) {
-                        try {
-                            JSONObject o = new JSONObject(Prefs.p(a).getString("schedule", "{}"));
-                            if (which == Ui.SUBJECTS.length) o.remove(dayAr + ":" + period);
-                            else o.put(dayAr + ":" + period, which);
-                            Prefs.p(a).edit().putString("schedule", o.toString()).apply();
-                            Sync.background(a);
-                            syncLessons(a);
-                        } catch (Exception e) { }
+        final float d = a.getResources().getDisplayMetrics().density;
+        String title = "الحصة " + AlarmScheduler.periodName(period - 1) + " · " + Lang.t(a, dayAr);
+
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * d);
+        box.setPadding(pad, pad, pad, pad);
+
+        TextView head = new TextView(a);
+        head.setText("فصولي");
+        head.setTextSize(11.5f);
+        head.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        head.setTextColor(0xFF7E9A97);
+        box.addView(head);
+
+        final java.util.List<String> mine = Prefs.classLines(a);
+        if (mine.isEmpty()) {
+            TextView none = new TextView(a);
+            none.setText("لسه مفيش فصول محفوظة — استخدم «إدخال يدوي» أو «فصولك» من الرئيسية.");
+            none.setTextSize(11.5f);
+            none.setTypeface(Ui.typeface(a, Ui.W_MED));
+            none.setTextColor(0xFF9A6A2E);
+            none.setPadding(0, (int) (6 * d), 0, (int) (8 * d));
+            box.addView(none);
+        } else {
+            LinearLayout chips = new LinearLayout(a);
+            chips.setOrientation(LinearLayout.HORIZONTAL);
+            chips.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            int n = 0;
+            for (final String line : mine) {
+                if (n++ >= 8) break;
+                TextView c = new TextView(a);
+                c.setText(line);
+                c.setTextSize(11.5f);
+                c.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+                c.setTextColor(0xFF0E9E93);
+                c.setBackgroundResource(R.drawable.bg_tf_def);
+                c.setPadding((int) (10 * d), (int) (6 * d), (int) (10 * d), (int) (6 * d));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMarginEnd((int) (6 * d));
+                lp.topMargin = (int) (6 * d);
+                c.setLayoutParams(lp);
+                c.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        // سطر الفصل زي «عربي ٤/١» → نفصل المادة عن الفصل
+                        int idx = subjectIndexFor(a, line);
+                        String cls = classPartOf(line);
+                        putCell(a, dayAr, period, idx, cls);
                         buildInline(a, host);
                     }
+                });
+                chips.addView(c);
+            }
+            box.addView(chips);
+        }
+
+        final AlertDialog dlg = new AlertDialog.Builder(a)
+                .setTitle(title)
+                .setView(box)
+                .setPositiveButton("تم", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface x, int w) { buildInline(a, host); }
+                })
+                .setNeutralButton("مسح", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface x, int w) {
+                        putCell(a, dayAr, period, -1, null);
+                        buildInline(a, host);
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .create();
+        dlg.show();
+
+        // «إدخال يدوي» جوه نفس المودال
+        TextView manual = new TextView(a);
+        manual.setText("إدخال يدوي (مادة ← صف ← فصل)");
+        manual.setTextSize(12.5f);
+        manual.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        manual.setTextColor(0xFF0E9E93);
+        manual.setPadding(0, (int) (14 * d), 0, (int) (4 * d));
+        box.addView(manual);
+        manual.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                dlg.dismiss();
+                pickSubjectThenClass(a, dayAr, period, host);
+            }
+        });
+    }
+
+    /** إدخال يدوي: مادة ← صف ← فصل */
+    private static void pickSubjectThenClass(final android.app.Activity a, final String dayAr,
+                                             final int period, final LinearLayout host) {
+        final String[] items = new String[Ui.SUBJECTS.length];
+        for (int i = 0; i < Ui.SUBJECTS.length; i++) items[i] = Lang.t(a, Ui.SUBJECTS[i]);
+        new AlertDialog.Builder(a)
+                .setTitle("المادة")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface x, final int which) {
+                        final String[] grades = {"أولى", "تانية", "تالتة", "رابعة", "خامسة", "سادسة"};
+                        new AlertDialog.Builder(a)
+                                .setTitle("الصف")
+                                .setItems(grades, new DialogInterface.OnClickListener() {
+                                    public void onClick(DialogInterface y, final int g) {
+                                        final String[] secs = {"١", "٢", "٣", "٤"};
+                                        new AlertDialog.Builder(a)
+                                                .setTitle("الفصل")
+                                                .setItems(secs, new DialogInterface.OnClickListener() {
+                                                    public void onClick(DialogInterface z, int s) {
+                                                        String cls = grades[g] + "/" + secs[s];
+                                                        putCell(a, dayAr, period, which, cls);
+                                                        buildInline(a, host);
+                                                    }
+                                                }).show();
+                                    }
+                                }).show();
+                    }
                 }).show();
+    }
+
+    /** «عربي ٤/١» → فهرس المادة لو موجود */
+    private static int subjectIndexFor(android.app.Activity a, String line) {
+        for (int i = 0; i < Ui.SUBJECTS.length; i++) {
+            if (line.contains(Ui.SUBJECTS[i])) return i;
+        }
+        return 0;
+    }
+
+    /** «عربي ٤/١» → «٤/١» */
+    private static String classPartOf(String line) {
+        String[] parts = line.split("\\s+");
+        return parts.length > 1 ? parts[parts.length - 1] : "";
     }
 
     private void build() {
