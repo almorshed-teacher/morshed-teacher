@@ -173,7 +173,11 @@ public class ScheduleActivity extends BaseActivity {
         head.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         head.addView(corner(a, d, hh));
         for (int p = 0; p < PERIODS; p++) {
-            TextView c = td(a, PSHORT[p], 10, 0xFF333333, R.drawable.bg_th_head, d);
+            // رأس الجدول: اسم الحصة + وقت بدايتها (لو المواعيد متظبطة)
+            String label = PSHORT[p];
+            String tf0 = ScheduleStore.timeFor(a, p);
+            if (tf0 != null) label = label + "\n" + f12(tf0);
+            TextView c = td(a, label, 10, 0xFF333333, R.drawable.bg_th_head, d);
             c.setLayoutParams(new LinearLayout.LayoutParams(0, hh, 1f));
             head.addView(c);
         }
@@ -652,32 +656,56 @@ public class ScheduleActivity extends BaseActivity {
         sub.setPadding(0, (int) (2 * d), 0, (int) (8 * d));
         card.addView(sub);
 
-        final JSONObject o = tf(a);
-        addTfRow(a, card, host, d, o, "start", R.string.tf_start, f12(o.optString("start", "07:45")), 5, true);
-        addTfRow(a, card, host, d, o, "dur", R.string.tf_dur, arDigits(String.valueOf(o.optInt("dur", 45))) + " " + a.getString(R.string.tf_min), 5, false);
-        addTfRow(a, card, host, d, o, "brk", R.string.tf_brk, arDigits(String.valueOf(o.optInt("brk", 0))) + " " + a.getString(R.string.tf_mins), 5, false);
-        addTfRow(a, card, host, d, o, "big", R.string.tf_big, arDigits(String.valueOf(o.optInt("big", 20))) + " " + a.getString(R.string.tf_min), 5, false);
+        // ٧ حصص — من / إلى لكل حصة (نفس شكل gadwali_times_v1 في ١٢٩٩)
+        final JSONObject times = curTimes(a);
+        for (int i = 0; i < PERIODS; i++) card.addView(periodRow(a, host, d, times, i));
 
-        TextView go = new TextView(a);
-        go.setText(R.string.tf_fill);
-        go.setTextSize(13);
-        go.setGravity(Gravity.CENTER);
-        go.setTypeface(Ui.typeface(a, Ui.W_BOLD));
-        go.setTextColor(0xFFFFFFFF);
-        go.setBackgroundResource(R.drawable.bg_tf_go);
-        go.setPadding(0, (int) (11 * d), 0, (int) (11 * d));
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+        // «كمّل الباقي تلقائيًا»
+        TextView fill = new TextView(a);
+        fill.setText("كمّل الباقي تلقائيًا");
+        fill.setTextSize(13);
+        fill.setGravity(Gravity.CENTER);
+        fill.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        fill.setTextColor(0xFFFFFFFF);
+        fill.setBackgroundResource(R.drawable.bg_tf_go);
+        fill.setPadding(0, (int) (11 * d), 0, (int) (11 * d));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        glp.topMargin = (int) (8 * d);
-        go.setLayoutParams(glp);
-        go.setOnClickListener(new View.OnClickListener() {
+        flp.topMargin = (int) (10 * d);
+        fill.setLayoutParams(flp);
+        fill.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                applyTimes(a);
+                autoFill(times);
+                saveTimes(a, times);
+                Ui.toast(a, "اتكملت المواعيد — راجعها واضغط حفظ");
                 buildInline(a, host);
             }
         });
-        card.addView(go);
+        card.addView(fill);
 
+        // «حفظ»
+        TextView save = new TextView(a);
+        save.setText("حفظ المواعيد");
+        save.setTextSize(13);
+        save.setGravity(Gravity.CENTER);
+        save.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        save.setTextColor(0xFF00A99D);
+        save.setBackgroundResource(R.drawable.bg_tf_def);
+        save.setPadding(0, (int) (10 * d), 0, (int) (10 * d));
+        LinearLayout.LayoutParams svlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        svlp.topMargin = (int) (8 * d);
+        save.setLayoutParams(svlp);
+        save.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                saveTimes(a, times);
+                Ui.toast(a, "المواعيد اتحفظت — تنبيه الحصص هيشتغل على المواعيد دي");
+                buildInline(a, host);
+            }
+        });
+        card.addView(save);
+
+        // «افتراضي»
         TextView def = new TextView(a);
         def.setText(R.string.tf_reset);
         def.setTextSize(11.5f);
@@ -692,20 +720,141 @@ public class ScheduleActivity extends BaseActivity {
         def.setLayoutParams(dlp);
         def.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                try {
-                    o.put("start", "07:45");
-                    o.put("dur", 45);
-                    o.put("brk", 0);
-                    o.put("big", 20);
-                    o.put("bigAfter", 2);
-                } catch (Exception e) { }
-                saveTf(a, o);
-                applyTimes(a);
+                JSONObject d0 = defaultTimes();
+                saveTimes(a, d0);
                 buildInline(a, host);
             }
         });
         card.addView(def);
         return card;
+    }
+
+    // ===== ٧ حصص: من / إلى =====
+
+    private static JSONObject defaultTimes() {
+        JSONObject t = new JSONObject();
+        int start = 7 * 60 + 45, dur = 45;
+        for (int i = 0; i < PERIODS; i++) {
+            try {
+                JSONObject x = new JSONObject();
+                x.put("f", hhmm(start));
+                x.put("t", hhmm(start + dur));
+                t.put(String.valueOf(i), x);
+                start += dur;
+            } catch (Exception e) { }
+        }
+        return t;
+    }
+
+    /** المواعيد المحفوظة، ولو فاضية نبنيها من الافتراضي */
+    private static JSONObject curTimes(android.app.Activity a) {
+        try {
+            JSONObject t = new JSONObject(ScheduleStore.p(a).getString("times", "{}"));
+            if (t.length() > 0) return t;
+        } catch (Exception e) { }
+        return defaultTimes();
+    }
+
+    private static void saveTimes(android.app.Activity a, JSONObject t) {
+        ScheduleStore.p(a).edit().putString("times", t.toString()).apply();
+        try { AlarmScheduler.reschedule(a); } catch (Exception e) { }
+        Sync.background(a);
+    }
+
+    /** بيكمّل أي حصة فاضية من نهاية اللي قبلها + مدة ٤٥ دقيقة */
+    private static void autoFill(JSONObject t) {
+        int dur = 45;
+        String lastEnd = null;
+        for (int i = 0; i < PERIODS; i++) {
+            try {
+                JSONObject x = t.optJSONObject(String.valueOf(i));
+                String f = x == null ? "" : x.optString("f", "");
+                String to = x == null ? "" : x.optString("t", "");
+                if (f.length() < 4) {
+                    int startMin = lastEnd != null ? toMin(lastEnd) : 7 * 60 + 45;
+                    f = hhmm(startMin);
+                    if (to.length() < 4) to = hhmm(startMin + dur);
+                    if (x == null) { x = new JSONObject(); t.put(String.valueOf(i), x); }
+                    x.put("f", f);
+                    x.put("t", to);
+                } else if (to.length() < 4) {
+                    to = hhmm(toMin(f) + dur);
+                    x.put("t", to);
+                }
+                lastEnd = to;
+            } catch (Exception e) { }
+        }
+    }
+
+    private static View periodRow(final android.app.Activity a, final LinearLayout host,
+                                 final float d, final JSONObject times, final int i) {
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, (int) (5 * d), 0, (int) (5 * d));
+
+        TextView name = new TextView(a);
+        name.setText("الحصة " + AlarmScheduler.periodName(i));
+        name.setTextSize(12);
+        name.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        name.setTextColor(0xFF1B7A71);
+        row.addView(name, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        JSONObject x = times.optJSONObject(String.valueOf(i));
+        final String f0 = x == null ? "" : x.optString("f", "");
+        final String t0 = x == null ? "" : x.optString("t", "");
+
+        TextView from = timePill(a, d, f0.length() >= 4 ? f12(f0) : "من");
+        TextView to = timePill(a, d, t0.length() >= 4 ? f12(t0) : "إلى");
+        row.addView(from);
+        row.addView(to);
+
+        from.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { pickTime(a, host, times, i, true); }
+        });
+        to.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { pickTime(a, host, times, i, false); }
+        });
+        return row;
+    }
+
+    private static TextView timePill(android.app.Activity a, float d, String label) {
+        TextView tv = new TextView(a);
+        tv.setText(label);
+        tv.setTextSize(11.5f);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+        tv.setTextColor(0xFF00A99D);
+        tv.setBackgroundResource(R.drawable.bg_tf_def);
+        tv.setPadding((int) (9 * d), (int) (6 * d), (int) (9 * d), (int) (6 * d));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart((int) (5 * d));
+        tv.setLayoutParams(lp);
+        return tv;
+    }
+
+    private static void pickTime(final android.app.Activity a, final LinearLayout host,
+                                 final JSONObject times, final int i, final boolean isFrom) {
+        int h = 7, m = 45;
+        try {
+            JSONObject x = times.optJSONObject(String.valueOf(i));
+            String v = x == null ? "" : x.optString(isFrom ? "f" : "t", "");
+            if (v.length() >= 4) { int mm = toMin(v); h = mm / 60; m = mm % 60; }
+        } catch (Exception e) { }
+        new android.app.TimePickerDialog(a, new android.app.TimePickerDialog.OnTimeSetListener() {
+            public void onTimeSet(android.widget.TimePicker tp, int hh, int mm) {
+                try {
+                    JSONObject x = times.optJSONObject(String.valueOf(i));
+                    if (x == null) { x = new JSONObject(); times.put(String.valueOf(i), x); }
+                    x.put(isFrom ? "f" : "t", hhmm(hh * 60 + mm));
+                    saveTimes(a, times);
+                } catch (Exception e) { }
+                buildInline(a, host);
+            }
+        }, h, m, false).show();
     }
 
     private static void addTfRow(final android.app.Activity a, LinearLayout card, final LinearLayout host,

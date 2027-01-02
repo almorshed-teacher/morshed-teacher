@@ -1,6 +1,6 @@
 {
-  "versionCode": 65,
-  "versionName": "6.5",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v65.apk",
-  "notes": "تحديث v65: «سماح للكل» بيعمل الخمسة بالترتيب (إشعارات → تنبيهات دقيقة → بطارية → قناة الرنة → الصور)، وإعادة الطلب في كل فتحة لو فيه إذن ناقص، وتحذير «الرنة مش مضمونة» في ضبط، وإرشاد شاومي/ريدمي جوه التطبيق."
+  "versionCode": 66,
+  "versionName": "6.6",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v66.apk",
+  "notes": "تحديث v66: «توقيت الحصص» في «جدولك» بقى ٧ حصص لكل واحدة «من/إلى» زي ١٢٩٩ + «كمّل الباقي تلقائيًا» + «حفظ المواعيد» + «افتراضي»، والمواعيد بتظهر في رأس الجدول، ومفتاح «تنبيه الحصص» بيشتغل على المواعيد دي."
 }
