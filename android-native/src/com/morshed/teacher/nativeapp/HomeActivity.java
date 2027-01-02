@@ -395,7 +395,7 @@ public class HomeActivity extends BaseActivity {
             badge.setText("تجربة مجانية");
             badge.setTextSize(9f);
             badge.setTypeface(Ui.typeface(this, Ui.W_BOLD));
-            badge.setTextColor(0xFF8A6412);
+            badge.setTextColor(0xFF0E9E93);
             badge.setBackgroundResource(R.drawable.bg_badge_trial);
             badge.setPadding((int) (7 * getResources().getDisplayMetrics().density),
                     (int) (2 * getResources().getDisplayMetrics().density),
@@ -410,7 +410,7 @@ public class HomeActivity extends BaseActivity {
         }
         sheetRow(list, R.drawable.ic_speaker, getString(R.string.radio_title), RadioActivity.class);
         sheetRow(list, R.drawable.ic_calendar, getString(R.string.holidays_title), HolidaysActivity.class);
-        View pk = sheetRow(list, R.drawable.ic_book, getString(R.string.packet_title), PacketActivity.class);
+        View pk = sheetRow(list, R.drawable.ic_doc, getString(R.string.packet_title), PacketActivity.class);
         if (pk != null) {
             View cv = pk.findViewById(R.id.sheetChev);
             if (cv instanceof android.widget.ImageView) {
@@ -439,7 +439,7 @@ public class HomeActivity extends BaseActivity {
         list.addView(share);
         View settings = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
         ((android.widget.ImageView) settings.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_gear);
-        ((android.widget.TextView) settings.findViewById(R.id.sheetLabel)).setText(R.string.settings_title);
+        ((android.widget.TextView) settings.findViewById(R.id.sheetLabel)).setText("الإعدادات");
         settings.setOnClickListener(new View.OnClickListener() {
             public void onClick(View x) { hideSheet(); open(SettingsActivity.class); }
         });
