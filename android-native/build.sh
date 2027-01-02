@@ -7,8 +7,9 @@ cd "$(dirname "$0")"
 BT=${BT:-/workspace/sdk/android-VanillaIceCream}
 AJ=${AJ:-/workspace/sdk/android-35/android.jar}
 JDK=${JDK:-/workspace/sdk/jdk-17.0.21.1+2}
-KS=${KS:-build/morshed-native.jks}
-KPF=${KPF:-build/keystore.pass}
+# مفتاح التوقيع محفوظ في /workspace/keys (بيفضل موجود بعد إعادة بناء البيئة)
+KS=${KS:-/workspace/keys/morshed-native.jks}
+KPF=${KPF:-/workspace/keys/keystore.pass}
 export JAVA_HOME=$JDK
 export PATH=$JDK/bin:$PATH
 
