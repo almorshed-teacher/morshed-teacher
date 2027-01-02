@@ -23,6 +23,11 @@ cat > "$WORK/pom.xml" <<'POM'
     <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.1</version><type>aar</type></dependency>
     <dependency><groupId>androidx.test</groupId><artifactId>core</artifactId><version>1.5.0</version><type>aar</type></dependency>
     <dependency><groupId>androidx.annotation</groupId><artifactId>annotation</artifactId><version>1.7.1</version></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>annotation</artifactId><version>1.0.1</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.annotation</groupId><artifactId>annotation-experimental</artifactId><version>1.1.0</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.tracing</groupId><artifactId>tracing</artifactId><version>1.0.0</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.0</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.test.services</groupId><artifactId>storage</artifactId><version>1.4.2</version><type>aar</type></dependency>
   </dependencies>
 </project>
 POM
