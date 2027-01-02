@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "5.8",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v58.apk",
-  "notes": "تحديث v58: الدرع الذهبي في شاشة «ضبط» بقى يفتح لوحة التحكم (ونفس الشاشة من شيت المزيد)، وهيدر «ضبط» بقى أقصر ومسافاته مضبوطة."
+  "versionCode": 59,
+  "versionName": "5.9",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v59.apk",
+  "notes": "تحديث v59: كتب الوزارة بقارئ داخلي صفحة صفحة، مربعات الأدوات بخلفية ١٢٩٩ و«كتب الوزارة» في مكانها، زر المشاركة فوق الشريط، أيقونة وسهم ملزمة المرشد — فوق إصلاحات v58 (الدرع يفتح لوحة التحكم) وv57 (الاسم، المساحة السفلية، الخط، الكل)."
 }
