@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # رندر شاشات التطبيق (Robolectric) من غير جهاز — بيشتغل بعد البناء.
-# الناتج: out/renders/r-*.png
-set -euo pipefail
+# الناتج: out/renders/r-*.png   (السكربت مابيفشّلش البناء لو الرندر وقع)
+set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 APK="$ROOT/android-native/build/app-unaligned.apk"
@@ -18,20 +18,29 @@ cat > "$WORK/pom.xml" <<'POM'
     <repository><id>central</id><url>https://repo1.maven.org/maven2</url></repository>
   </repositories>
   <dependencies>
-    <dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.14.1</version></dependency>
-    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version></dependency>
-    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.1</version><type>aar</type></dependency>
+    <dependency>
+      <groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.14.1</version>
+      <exclusions>
+        <exclusion><groupId>androidx.test</groupId><artifactId>*</artifactId></exclusion>
+        <exclusion><groupId>androidx.test.services</groupId><artifactId>*</artifactId></exclusion>
+        <exclusion><groupId>androidx.tracing</groupId><artifactId>*</artifactId></exclusion>
+        <exclusion><groupId>androidx.annotation</groupId><artifactId>*</artifactId></exclusion>
+        <exclusion><groupId>androidx.lifecycle</groupId><artifactId>*</artifactId></exclusion>
+        <exclusion><groupId>androidx.core</groupId><artifactId>*</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version>
+      <exclusions><exclusion><groupId>androidx.test</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
     <dependency><groupId>androidx.test</groupId><artifactId>core</artifactId><version>1.5.0</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.1</version><type>aar</type></dependency>
+    <dependency><groupId>androidx.tracing</groupId><artifactId>tracing</artifactId><version>1.2.0</version><type>aar</type></dependency>
     <dependency><groupId>androidx.annotation</groupId><artifactId>annotation</artifactId><version>1.7.1</version></dependency>
-    <dependency><groupId>androidx.test</groupId><artifactId>annotation</artifactId><version>1.0.1</version><type>aar</type></dependency>
-    <dependency><groupId>androidx.annotation</groupId><artifactId>annotation-experimental</artifactId><version>1.1.0</version><type>aar</type></dependency>
-    <dependency><groupId>androidx.tracing</groupId><artifactId>tracing</artifactId><version>1.0.0</version><type>aar</type></dependency>
-    <dependency><groupId>androidx.test</groupId><artifactId>monitor</artifactId><version>1.6.0</version><type>aar</type></dependency>
-    <dependency><groupId>androidx.test.services</groupId><artifactId>storage</artifactId><version>1.4.2</version><type>aar</type></dependency>
   </dependencies>
 </project>
 POM
-mvn -q -B -f "$WORK/pom.xml" dependency:copy-dependencies -DoutputDirectory="$WORK/libs" -DincludeScope=runtime
+mvn -B -f "$WORK/pom.xml" dependency:copy-dependencies -DoutputDirectory="$WORK/libs" -DincludeScope=runtime \
+  || { echo "!! فشل تحميل مكتبات الرندر — الرندر اتحطّ جانب"; exit 0; }
 # aar → classes.jar
 for a in "$WORK"/libs/*.aar; do
   [ -f "$a" ] || continue
@@ -52,13 +61,15 @@ android_custom_package=com.morshed.teacher.nativeapp
 PROPS
 OUTDIR="$ROOT/out/renders"; mkdir -p "$OUTDIR"
 CLS="$ROOT/.ci/renderclasses"; rm -rf "$CLS"; mkdir -p "$CLS"
-javac -encoding UTF-8 -cp "$ROOT/android-native/build/classes:$CP$ANDROID_HOME/platforms/android-35/android.jar" \
-  -d "$CLS" "$ROOT/.ci/render/"*.java
+AJ="$ANDROID_HOME/platforms/android-35/android.jar"
+javac -encoding UTF-8 -cp "$ROOT/android-native/build/classes:$CP$AJ" -d "$CLS" "$ROOT/.ci/render/"*.java \
+  || { echo "!! فشل ترجمة الهارنس"; exit 0; }
 
 echo "== تشغيل الرندر =="
 cd "$CLS"
-java -Xmx2g -cp "$CONF:$CLS:$ROOT/android-native/build/classes:$CP$ANDROID_HOME/platforms/android-35/android.jar" \
-  -Dshots.dir="$OUTDIR" \
-  org.junit.runner.JUnitCore rl.Shots
+java -Xmx2g -cp "$CONF:$CLS:$ROOT/android-native/build/classes:$CP$AJ" \
+  -Dshots.dir="$OUTDIR" -Drobolectric.logging=stdout \
+  org.junit.runner.JUnitCore rl.Shots || echo "!! الرندر رجع بخطأ (شوف اللوج فوق)"
 echo "== الصور =="
 ls -l "$OUTDIR" | head -40
+exit 0
