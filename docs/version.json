@@ -1,6 +1,6 @@
 {
-  "versionCode": 39,
-  "versionName": "3.9",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v39.apk",
-  "notes": "تحديث v39: لوحة التحكم للأدمن جوّه التطبيق (المشتركين، الأكواد، المدفوعات) بنفس وظايف الموقع."
+  "versionCode": 41,
+  "versionName": "4.1",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v41.apk",
+  "notes": "تحديث v41: تبويب إحصائيات التطبيق في لوحة التحكم، تصليح شاشة الحساب (مزامنة/خروج كانوا ظاهرين من غير دخول)، و«نسيت كلمة السر» بيفتح واتساب مباشرة."
 }
