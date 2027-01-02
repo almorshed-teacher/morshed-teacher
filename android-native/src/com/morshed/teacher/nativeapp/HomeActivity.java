@@ -493,6 +493,8 @@ public class HomeActivity extends BaseActivity {
         new Thread(new Runnable() {
             public void run() {
                 if (!Sync.signedIn(HomeActivity.this)) { Prefs.setAdmin(HomeActivity.this, false); return; }
+                // نجدد الجلسة قبل أي طلب (التوكن بيعيش ساعة)
+                try { Sync.ensureSession(HomeActivity.this); } catch (Exception e) { }
                 Object r = Sync.rpc(HomeActivity.this, "am_i_admin", new org.json.JSONObject());
                 boolean adm = false;
                 if (r instanceof org.json.JSONObject) {

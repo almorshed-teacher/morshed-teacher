@@ -56,9 +56,35 @@ public class AdminActivity extends BaseActivity {
     private String diag(String raw) {
         String email = "";
         try { email = Prefs.p(this).getString("sb_email", ""); } catch (Exception e) { }
+        String em = (email == null || email.length() == 0 || "null".equals(email)) ? "—" : email;
         return "تشخيص: داخل=" + (Sync.signedIn(this) ? "أيوه" : "لأ")
-                + " • الحساب=" + email
+                + " • الحساب=" + em
+                + " • " + Sync.tokenState(this)
                 + " • رد السيرفر=" + raw;
+    }
+
+    private View loginButton() {
+        TextView b = new TextView(this);
+        b.setText("تسجيل الدخول");
+        b.setTextSize(14);
+        b.setGravity(android.view.Gravity.CENTER);
+        b.setTypeface(Ui.typeface(this, Ui.W_BOLD));
+        b.setTextColor(0xFFFFFFFF);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        g.setColor(0xFF12A594);
+        g.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+        b.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) (46 * getResources().getDisplayMetrics().density));
+        lp.topMargin = (int) (10 * getResources().getDisplayMetrics().density);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(AdminActivity.this, LoginActivity.class));
+            }
+        });
+        return b;
     }
 
     private View retryButton() {
@@ -89,14 +115,18 @@ public class AdminActivity extends BaseActivity {
         box.addView(center("بنتأكد من الصلاحية…"));
         new Thread(new Runnable() {
             public void run() {
+                try { Sync.ensureSession(AdminActivity.this); } catch (Exception e) { }
                 final Object r = Sync.rpc(AdminActivity.this, "am_i_admin", new JSONObject());
                 runOnUiThread(new Runnable() {
                     public void run() {
                         if (r == null) {
                             box.removeAllViews();
-                            box.addView(center("مش قادر أوصل للسيرفر.\nاتأكد من النت وجرّب تاني.\n\n"
-                                    + diag("null")));
-                            box.addView(retryButton());
+                            boolean in = Sync.signedIn(AdminActivity.this);
+                            box.addView(center(in
+                                    ? "مش قادر أوصل للسيرفر.\nاتأكد من النت وجرّب تاني.\n\n" + diag("null")
+                                    : "الجلسة انتهت — سجّل دخول تاني.\n\n" + diag("null")));
+                            box.addView(in ? retryButton() : loginButton());
+                            if (in) box.addView(loginButton());
                             Ui.foot(AdminActivity.this, box);
                             return;
                         }

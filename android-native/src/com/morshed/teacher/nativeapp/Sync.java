@@ -155,6 +155,46 @@ public class Sync {
         p(c).edit().remove(P_ACCESS).remove(P_REFRESH).remove(P_UID).apply();
     }
 
+
+    /** وقت انتهاء التوكن (مللي ثانية) من الـJWT نفسه — 0 لو مش معروف */
+    public static long tokenExpMs(Context c) {
+        try {
+            String t = token(c);
+            int i = t.indexOf('.');
+            if (i < 0) return 0;
+            int j = t.indexOf('.', i + 1);
+            if (j < 0) return 0;
+            String payload = t.substring(i + 1, j);
+            byte[] raw = android.util.Base64.decode(payload, android.util.Base64.URL_SAFE
+                    | android.util.Base64.NO_PADDING | android.util.Base64.NO_WRAP);
+            JSONObject o = new JSONObject(new String(raw, "UTF-8"));
+            long exp = o.optLong("exp", 0);
+            return exp > 0 ? exp * 1000L : 0;
+        } catch (Exception e) { return 0; }
+    }
+
+    /** حالة الجلسة بكلام مفهوم — بتظهر في سطر التشخيص */
+    public static String tokenState(Context c) {
+        if (!signedIn(c)) return "مفيش توكن (مش مسجل دخول)";
+        long exp = tokenExpMs(c);
+        if (exp == 0) return "فيه توكن (مدة غير معروفة)";
+        long now = System.currentTimeMillis();
+        String at = new java.text.SimpleDateFormat("h:mm a", new java.util.Locale("ar", "EG"))
+                .format(new java.util.Date(exp));
+        if (exp <= now) return "التوكن منتهي من " + at;
+        long mins = (exp - now) / 60000L;
+        return "التوكن سليم لحد " + at + " (باقي " + mins + " دقيقة)";
+    }
+
+    /** بيتأكد إن التوكن صالح، وبيجدده لو قرب يخلص أو خلص. بيرجع true لو الجلسة شغالة */
+    public static boolean ensureSession(Context c) {
+        if (!signedIn(c)) return false;
+        long exp = tokenExpMs(c);
+        long now = System.currentTimeMillis();
+        if (exp > 0 && exp - now > 5 * 60 * 1000L) return true;   // باقي أكتر من ٥ دقايق
+        return refreshSession(c);
+    }
+
     private static void storeSession(Context c, JSONObject r) {
         try {
             String at = r.optString("access_token", "");
@@ -200,6 +240,9 @@ public class Sync {
             body.put("payload", Store.snapshot(c));
             String table = c.getString(R.string.sb_table);
             JSONObject r = post(c, "/rest/v1/" + table + "?on_conflict=user_id", body, token(c), true);
+            if (r == null && refreshSession(c)) {
+                r = post(c, "/rest/v1/" + table + "?on_conflict=user_id", body, token(c), true);
+            }
             if (r == null) return "المزامنة ما تمتش";
             p(c).edit().putLong("synced_at", System.currentTimeMillis()).apply();
             return null;
@@ -216,6 +259,9 @@ public class Sync {
         try {
             String table = c.getString(R.string.sb_table);
             JSONObject r = get(c, "/rest/v1/" + table + "?user_id=eq." + uid + "&select=payload", token(c));
+            if (r == null && refreshSession(c)) {
+                r = get(c, "/rest/v1/" + table + "?user_id=eq." + uid + "&select=payload", token(c));
+            }
             if (r == null) return "المزامنة ما تمتش";
             org.json.JSONArray arr = r.optJSONArray("_array");
             if (arr == null || arr.length() == 0) return null;

@@ -1,6 +1,6 @@
 {
-  "versionCode": 60,
-  "versionName": "6.0",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v60.apk",
-  "notes": "تحديث v60: كتب الوزارة بالقارئ الداخلي + مربعات الأدوات + زر المشاركة + أيقونة ملزمة المرشد، مع الدرع الذهبي اللي يفتح لوحة التحكم وإصلاحات الدخول والهيدر وحجم الخط. موقّعة بنفس مفتاح النسخ السابقة (بصمة الشهادة bb4613cc…) عشان تتثبت فوقها من غير تعارض."
+  "versionCode": 61,
+  "versionName": "6.1",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v61.apk",
+  "notes": "تحديث v61: تجديد تلقائي للجلسة في كل الطلبات (لوحة التحكم والمزامنة)، ولو الجلسة خلصت بتظهر رسالة «الجلسة انتهت — سجّل دخول تاني» مع زر دخول، وسطر تشخيص بيقول حالة التوكن ووقت انتهائه."
 }
