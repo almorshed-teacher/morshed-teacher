@@ -65,9 +65,11 @@ public class ReaderActivity extends BaseActivity {
     private void show() {
         TextView title = (TextView) findViewById(R.id.pageTitle);
         TextView sub = (TextView) findViewById(R.id.pageSub);
-        String name = getString(book == null ? R.string.books_title : R.string.books_title);
-        title.setText(name);
-        sub.setText(getString(R.string.reader_short, ar(page), ar(pages)));
+        // زي ١٢٩٩: اسم الكتاب في الهيدر + «الصفحة ١ من ١٥٤» تحته
+        String name = BooksActivity.titleOf(book);
+        if (name.length() == 0) name = getString(R.string.books_title);
+        title.setText(name + " ٢٠٢٦/٢٠٢٧");
+        sub.setText(getString(R.string.reader_page_of, ar(page), ar(pages)));
         label.setText(getString(R.string.reader_page_of, ar(page), ar(pages)));
 
         final String cur = url(page);

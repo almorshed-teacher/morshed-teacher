@@ -332,7 +332,7 @@
       <!-- خانة «جدولي» الفاضية في ١٢٩٩ (myslot) — بتخلي المربعات في نفس مكانها -->
       <Space
           android:layout_width="match_parent"
-          android:layout_height="114dp" />
+          android:layout_height="56dp" />
 
       <LinearLayout
           android:layout_width="match_parent"

@@ -27,8 +27,9 @@ public class ScheduleActivity extends BaseActivity {
         setContentView(R.layout.activity_list);
         d = getResources().getDisplayMetrics().density;
         Ui.fonts(findViewById(android.R.id.content), this);
-        ((TextView) findViewById(R.id.pageTitle)).setText(R.string.schedule_title);
-        ((TextView) findViewById(R.id.pageSub)).setText(Ui.subLine(this));
+        // زي ١٢٩٩: مفيش هيدر «جدولك» جوه اللوحة
+        findViewById(R.id.pageTitle).setVisibility(View.GONE);
+        findViewById(R.id.pageSub).setVisibility(View.GONE);
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
@@ -98,24 +99,8 @@ public class ScheduleActivity extends BaseActivity {
             });
             optrow.addView(bBack);
         } else {
-            TextView bView = pill(a, a.getString(R.string.tab_view), R.drawable.ic_eye, true, d);
-            TextView bEdit = pill(a, a.getString(R.string.fill_schedule), R.drawable.ic_pencil, false, d);
-            LinearLayout.LayoutParams h1 = new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            h1.setMarginEnd((int) (4 * d));
-            bView.setLayoutParams(h1);
-            LinearLayout.LayoutParams h2 = new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            h2.setMarginStart((int) (4 * d));
-            bEdit.setLayoutParams(h2);
-            bView.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { editMode = false; dirty = false; buildInline(a, host); }
-            });
-            bEdit.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { editMode = true; dirty = false; buildInline(a, host); }
-            });
-            optrow.addView(bView);
-            optrow.addView(bEdit);
+            // زي ١٢٩٩: في وضع العرض مفيش زراير فوق الجدول — بس «ضبط» صغيرة تحته
+            optrow.setVisibility(View.GONE);
         }
         host.addView(optrow);
 
@@ -127,6 +112,26 @@ public class ScheduleActivity extends BaseActivity {
         }
         else {
             host.addView(underrow(a, host, d));
+
+            // زرار «ضبط» الصغير (زي ١٢٩٩) — بيفتح وضع التعديل
+            LinearLayout er = new LinearLayout(a);
+            er.setOrientation(LinearLayout.HORIZONTAL);
+            er.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            LinearLayout.LayoutParams erp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            erp.topMargin = (int) (6 * d);
+            erp.setMarginStart((int) (10 * d));
+            er.setLayoutParams(erp);
+            TextView editPill = pill(a, "ضبط", R.drawable.ic_pencil, false, d);
+            LinearLayout.LayoutParams eplp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            editPill.setLayoutParams(eplp);
+            editPill.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { editMode = true; dirty = false; buildInline(a, host); }
+            });
+            er.addView(editPill);
+            host.addView(er);
+
             host.addView(togglerow(a, host, d));
         }
     }
@@ -1179,6 +1184,27 @@ public class ScheduleActivity extends BaseActivity {
         int pad = (int) (16 * d);
         box.setPadding(pad, pad, pad, pad);
 
+        // القيمة الحالية للخانة (زي قائمة ١٢٩٩ المنسدلة)
+        int curSub = lessonOf(a, dayAr, period);
+        String curCls = cellClass(a, dayAr, period);
+        if (curSub >= 0 && curSub < Ui.SUBJECTS.length) {
+            String cur = Ui.SUBJECTS[curSub];
+            if (curCls != null && curCls.length() > 0) cur = cur + " — " + curCls;
+            TextView curV = new TextView(a);
+            curV.setText(cur + "  ⌄");
+            curV.setTextSize(13);
+            curV.setGravity(Gravity.CENTER);
+            curV.setTypeface(Ui.typeface(a, Ui.W_BOLD));
+            curV.setTextColor(0xFF0E9E93);
+            curV.setBackgroundResource(R.drawable.bg_tf_def);
+            curV.setPadding((int) (10 * d), (int) (10 * d), (int) (10 * d), (int) (10 * d));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.bottomMargin = (int) (10 * d);
+            curV.setLayoutParams(clp);
+            box.addView(curV);
+        }
+
         TextView head = new TextView(a);
         head.setText("فصولي");
         head.setTextSize(11.5f);
@@ -1203,7 +1229,7 @@ public class ScheduleActivity extends BaseActivity {
             for (final String line : mine) {
                 if (n++ >= 8) break;
                 TextView c = new TextView(a);
-                c.setText(line);
+                c.setText(prettyClass(line));
                 c.setTextSize(11.5f);
                 c.setTypeface(Ui.typeface(a, Ui.W_BOLD));
                 c.setTextColor(0xFF0E9E93);
@@ -1291,7 +1317,33 @@ public class ScheduleActivity extends BaseActivity {
     }
 
     /** «عربي ٤/١» → فهرس المادة لو موجود */
+    /** «1|0|4|1» → «عربي ٤/١» (زي ١٢٩٩) */
+    private static String prettyClass(String line) {
+        String[] f = line.split("\\|");
+        if (f.length >= 4) {
+            try {
+                int s = Integer.parseInt(f[1].trim());
+                int g = Integer.parseInt(f[2].trim());
+                String sec = f[3].trim();
+                String nm = (s >= 0 && s < Ui.SUBJECTS.length) ? Ui.SUBJECTS[s] : "";
+                return nm + " " + f12(g) + "/" + f12(Integer.parseInt(sec));
+            } catch (Exception e) { }
+        }
+        return line;
+    }
+
+    private static String f12(int n) {
+        String ar = "٠١٢٣٤٥٦٧٨٩";
+        StringBuilder b = new StringBuilder();
+        for (char ch : String.valueOf(n).toCharArray()) b.append(ar.charAt(ch - '0'));
+        return b.toString();
+    }
+
     private static int subjectIndexFor(android.app.Activity a, String line) {
+        String[] f = line.split("\\|");
+        if (f.length >= 2) {
+            try { return Integer.parseInt(f[1].trim()); } catch (Exception e) { }
+        }
         for (int i = 0; i < Ui.SUBJECTS.length; i++) {
             if (line.contains(Ui.SUBJECTS[i])) return i;
         }

@@ -88,6 +88,27 @@ public class BooksActivity extends BaseActivity {
 
     private void row(LinearLayout box, final String target, String title, String meta) {
         View r = Rows.add(this, box, R.drawable.tb_books, title, meta, target.length() > 0);
+        // زي ١٢٩٩: مربع ذهبي ٤٤×٤٤ بأيقونة بيضا + سهم في دايرة فاتحة على الشمال
+        int d = (int) getResources().getDisplayMetrics().density;
+        android.widget.ImageView ic = (android.widget.ImageView) r.findViewById(R.id.rowIcon);
+        if (ic != null) {
+            ic.setLayoutParams(new LinearLayout.LayoutParams(44 * d, 44 * d));
+            ic.setBackgroundResource(R.drawable.bg_gold_sq);
+            ic.setPadding(11 * d, 11 * d, 11 * d, 11 * d);
+            ic.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        }
+        TextView nm = (TextView) r.findViewById(R.id.rowName);
+        if (nm != null) nm.setMaxLines(2);
+        android.widget.ImageView go = (android.widget.ImageView) r.findViewById(R.id.rowGo);
+        if (go != null && target.length() > 0) {
+            go.setVisibility(View.VISIBLE);
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(30 * d, 30 * d);
+            glp.setMarginStart(8 * d);
+            go.setLayoutParams(glp);
+            go.setBackgroundResource(R.drawable.bg_circle_soft2);
+            go.setPadding(8 * d, 8 * d, 8 * d, 8 * d);
+            go.setImageTintList(android.content.res.ColorStateList.valueOf(0xFF0E9E93));
+        }
         if (target.length() == 0) return;
         r.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -101,6 +122,14 @@ public class BooksActivity extends BaseActivity {
                 }
             }
         });
+    }
+
+    /** اسم الكتاب من مفتاحه (للـهيدر في القارئ) */
+    static String titleOf(String key) {
+        String tag = "k:" + key;
+        for (String[] it : AR_T1) if (it[0].equals(tag)) return it[1];
+        for (String[] it : AR_T2) if (it[0].equals(tag)) return it[1];
+        return "";
     }
 
     static int pagesOf(String key) {
