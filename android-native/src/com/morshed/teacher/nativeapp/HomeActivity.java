@@ -355,7 +355,18 @@ public class HomeActivity extends BaseActivity {
         });
         list.addView(settings);
         // زيادة على ١٢٩٩: شاشة الحساب والمزامنة (الموقع بيفتحها في صفحة لوحده)
-        sheetRow(list, R.drawable.ic_eye, getString(R.string.account_title), LoginActivity.class);
+        View acc = android.view.LayoutInflater.from(this).inflate(R.layout.row_sheet, list, false);
+        ((android.widget.ImageView) acc.findViewById(R.id.sheetIcon)).setImageResource(R.drawable.ic_eye);
+        ((android.widget.TextView) acc.findViewById(R.id.sheetLabel)).setText(R.string.account_title);
+        acc.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
+                hideSheet();
+                Intent i = new Intent(HomeActivity.this, LoginActivity.class);
+                i.putExtra("account", true);   // شاشة الحساب عن قصد (مش دخول أول مرة)
+                startActivity(i);
+            }
+        });
+        list.addView(acc);
         // آخر صف من غير خط فاصل، والإصدار تحت زي ١٢٩٩
         if (list.getChildCount() > 0) {
             View last = list.getChildAt(list.getChildCount() - 1);

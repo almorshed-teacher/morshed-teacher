@@ -1,6 +1,6 @@
 {
-  "versionCode": 47,
-  "versionName": "4.7",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v47.apk",
-  "notes": "تحديث v47: بعد الدخول الناجح التطبيق بيفتح الرئيسية على طول (قبل كده كان بيفضل على شاشة الدخول فمفيش حاجة بتحصل)، وأي فشل بيظهر في نافذة واضحة فيها كود الخطأ ورد السيرفر، وتطبيع الرقم بقى بيشيل 00 كمان."
+  "versionCode": 50,
+  "versionName": "5.0",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v50.apk",
+  "notes": "تحديث v50: لو فيه جلسة سليمة التطبيق بيفتح الرئيسية على طول من غير شاشة دخول، وشاشة «الحساب» بقت تعرض حالة واضحة (إنت داخل بحسابك + مزامنة + تسجيل خروج) بدل كارت فاضي من غير أزرار."
 }

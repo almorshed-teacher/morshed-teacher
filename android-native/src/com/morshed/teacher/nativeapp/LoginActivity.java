@@ -40,6 +40,32 @@ public class LoginActivity extends BaseActivity {
         btnSync = (TextView) findViewById(R.id.btnSync);
         btnSignOut = (TextView) findViewById(R.id.btnSignOut);
 
+        // لو فيه جلسة محفوظة: نتأكد منها ونروح الرئيسية على طول — مش شاشة دخول
+        // (إلا لو المستخدم فتح «الحساب» عن قصد من شيت المزيد)
+        boolean onPurpose = getIntent() != null && getIntent().getBooleanExtra("account", false);
+        if (Sync.signedIn(this) && !onPurpose) {
+            status.setVisibility(View.VISIBLE);
+            status.setText("بنتأكد من حسابك…");
+            new Thread(new Runnable() {
+                public void run() {
+                    final boolean ok = Sync.sessionValid(LoginActivity.this);
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (ok) {
+                                Intent home = new Intent(LoginActivity.this, HomeActivity.class);
+                                home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                startActivity(home);
+                                finish();
+                            } else {
+                                Sync.signOut(LoginActivity.this);
+                                refresh();
+                            }
+                        }
+                    });
+                }
+            }).start();
+        }
+
         btnSignIn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { doSignIn(); }
         });
@@ -191,6 +217,13 @@ public class LoginActivity extends BaseActivity {
         }
     }
 
+    private void hide(int id, boolean hidden) {
+        try {
+            View v = findViewById(id);
+            if (v != null) v.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        } catch (Exception e) { }
+    }
+
     private void refresh() {
         boolean in = Sync.signedIn(this);
         btnSignIn.setVisibility(in ? View.GONE : View.VISIBLE);
@@ -199,7 +232,14 @@ public class LoginActivity extends BaseActivity {
         pass.setVisibility(in ? View.GONE : View.VISIBLE);
         btnSync.setVisibility(in ? View.VISIBLE : View.GONE);
         btnSignOut.setVisibility(in ? View.VISIBLE : View.GONE);
+        // في حالة «داخل»: نخفي عناوين الحقول وزرار النسيان والعين — الشكل يبقى واضح مش نص فاضي
+        hide(R.id.lblId, in);
+        hide(R.id.lblPass, in);
+        hide(R.id.btnForgot, in);
+        hide(R.id.btnEye, in);
         if (in) {
+            status.setVisibility(View.VISIBLE);
+            status.setText("إنت داخل بحسابك بالفعل. تقدر تروح الرئيسية أو تسجّل خروج.");
             // نتأكد إن الجلسة لسه شغالة — لو خلصت نرجّع شاشة الدخول
             new Thread(new Runnable() {
                 public void run() {
