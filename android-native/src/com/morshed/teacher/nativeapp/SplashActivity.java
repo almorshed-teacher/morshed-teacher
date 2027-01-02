@@ -12,6 +12,20 @@ public class SplashActivity extends BaseActivity {
     private final Runnable go = new Runnable() {
         public void run() {
             // أول تشغيل: شاشة الأذونات الأول، وبعدها الرئيسية
+            // تنضيف: لو فيه جلسة محفوظة بقت بايظة، نشيلها عشان ما نعلقش على شاشة دخول ميتة
+            try {
+                if (Sync.signedIn(SplashActivity.this)) {
+                    new Thread(new Runnable() {
+                        public void run() {
+                            try {
+                                if (!Sync.sessionValid(SplashActivity.this)) {
+                                    Sync.signOut(SplashActivity.this);
+                                }
+                            } catch (Exception e) { }
+                        }
+                    }).start();
+                }
+            } catch (Exception e) { }
             Class<?> next = Prefs.permOnboarded(SplashActivity.this)
                     ? HomeActivity.class : PermissionsActivity.class;
             startActivity(new Intent(SplashActivity.this, next));

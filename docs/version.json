@@ -1,6 +1,6 @@
 {
-  "versionCode": 50,
-  "versionName": "5.0",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v50.apk",
-  "notes": "تحديث v50: لو فيه جلسة سليمة التطبيق بيفتح الرئيسية على طول من غير شاشة دخول، وشاشة «الحساب» بقت تعرض حالة واضحة (إنت داخل بحسابك + مزامنة + تسجيل خروج) بدل كارت فاضي من غير أزرار."
+  "versionCode": 52,
+  "versionName": "5.2",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v52.apk",
+  "notes": "تحديث v52: بعد الدخول الناجح بيفتح الرئيسية فورًا ومفيش رجوع لشاشة الدخول مع جلسة سليمة، «نسيت كلمة السر» بقى شاشة جوه التطبيق (تحقق من الرقم + طلب إعادة تعيين)، و«مزامنة الآن» بتعرض وقت آخر مزامنة حقيقي، وتنضيف الجلسات البايظة عند الفتح."
 }

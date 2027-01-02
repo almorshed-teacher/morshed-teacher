@@ -28,8 +28,11 @@ public class LoginActivity extends BaseActivity {
                         .setColorFilter(hidden ? 0xFF0F8B82 : 0xFF9BBEBB);
             }
         });
+        // «نسيت كلمة السر» → شاشة إعادة تعيين جوه التطبيق (مش لينك واتساب)
         findViewById(R.id.btnForgot).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { openWhatsApp(); }
+            public void onClick(View v) {
+                startActivity(new Intent(LoginActivity.this, ResetActivity.class));
+            }
         });
 
         email = (EditText) findViewById(R.id.loginEmail);
@@ -165,6 +168,16 @@ public class LoginActivity extends BaseActivity {
         }).start();
     }
 
+    private String lastSyncText() {
+        try {
+            long t = Prefs.p(this).getLong("synced_at", 0);
+            if (t <= 0) return "دلوقتي";
+            java.text.SimpleDateFormat f =
+                    new java.text.SimpleDateFormat("h:mm a", new java.util.Locale("ar", "EG"));
+            return f.format(new java.util.Date(t));
+        } catch (Exception e) { return "دلوقتي"; }
+    }
+
     private void doSync() {
         status.setVisibility(View.VISIBLE);
         status.setText(R.string.sync_working);
@@ -174,8 +187,10 @@ public class LoginActivity extends BaseActivity {
                 final String err2 = Sync.push(LoginActivity.this);
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        if (err1 == null && err2 == null) status.setText(R.string.sync_done);
-                        else status.setText(err1 != null ? err1 : err2);
+                        if (err1 == null && err2 == null) {
+                            status.setText("اتزامنت البيانات ✓ آخر مزامنة "
+                                    + lastSyncText());
+                        } else status.setText(err1 != null ? err1 : err2);
                     }
                 });
             }

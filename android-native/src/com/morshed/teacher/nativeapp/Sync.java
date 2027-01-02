@@ -280,6 +280,39 @@ public class Sync {
         }
     }
 
+
+    /** نفس rpc لكن بيشتغل من غير تسجيل دخول (زي phone_registered) */
+    public static Object rpcPublic(Context c, String fn, JSONObject body) {
+        if (!configured(c)) return null;
+        try {
+            URL u = new URL(url(c) + "/rest/v1/rpc/" + fn);
+            HttpURLConnection con = (HttpURLConnection) u.openConnection();
+            con.setRequestMethod("POST");
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(20000);
+            con.setDoOutput(true);
+            con.setRequestProperty("Content-Type", "application/json");
+            con.setRequestProperty("apikey", anon(c));
+            con.setRequestProperty("Authorization", "Bearer " + anon(c));
+            OutputStream os = con.getOutputStream();
+            os.write((body == null ? new JSONObject() : body).toString().getBytes("UTF-8"));
+            os.flush();
+            os.close();
+            int code = con.getResponseCode();
+            if (code >= 400) return null;
+            String text = read(con.getInputStream());
+            text = text == null ? "" : text.trim();
+            if (text.startsWith("[")) return new org.json.JSONArray(text);
+            if (text.startsWith("{")) return new JSONObject(text);
+            JSONObject wrap = new JSONObject();
+            if ("true".equals(text)) wrap.put("value", true);
+            else if ("false".equals(text)) wrap.put("value", false);
+            return wrap;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private static String token(Context c) {
         String t = p(c).getString(P_ACCESS, "");
         return t == null ? "" : t;
