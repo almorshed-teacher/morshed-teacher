@@ -61,6 +61,8 @@ public class Sync {
     /** نفس طريقة الموقع: رقم الموبايل → <20xxxxxxxxx>@teachers.morshed.app */
     public static String emailFor(String phone) {
         String d = normNum(phone);
+        // 0020xxxxxxxxx أو 020xxxxxxxxx → نشيل الأصفار الزيادة
+        while (d.startsWith("00")) d = d.substring(2);
         if (d.startsWith("0")) d = "20" + d.substring(1);
         return d + "@teachers.morshed.app";
     }
@@ -117,9 +119,14 @@ public class Sync {
             JSONObject r = post(c, "/auth/v1/token?grant_type=password", body, null, false);
             if (r == null) return "مش قادر أوصل للسيرفر. جرّب لما النت يرجع.";
             if (r.has("error") || r.optString("error_description", "").length() > 0) {
-                return arabicError(r.optString("error_description", r.optString("msg", "بيانات الدخول غلط")));
+                String raw = r.optString("error_description", r.optString("msg",
+                        r.optString("message", "بيانات الدخول غلط")));
+                return arabicError(raw) + detail(r, raw);
             }
-            if (!r.has("access_token")) return arabicError(r.optString("msg", "بيانات الدخول غلط"));
+            if (!r.has("access_token")) {
+                String raw = r.optString("msg", r.optString("message", "بيانات الدخول غلط"));
+                return arabicError(raw) + detail(r, raw);
+            }
             storeSession(c, r);
             p(c).edit().putString(P_EMAIL, identifier(id)).apply();
             return null;
@@ -160,6 +167,15 @@ public class Sync {
             if (uid.length() > 0) e.putString(P_UID, uid);
             e.apply();
         } catch (Exception e) { }
+    }
+
+    /** تفاصيل تقنية صغيرة جنب الرسالة — تساعد في التشخيص (كود HTTP + رد السيرفر) */
+    private static String detail(JSONObject r, String raw) {
+        String code = r.has("error") ? String.valueOf(r.optInt("error", 0)) : "";
+        String d = "";
+        if (code.length() > 0 && !"0".equals(code)) d += " [" + code + "]";
+        if (raw != null && raw.length() > 0 && !d.contains(raw)) d += " " + raw;
+        return d;
     }
 
     private static String arabicError(String s) {

@@ -78,15 +78,30 @@ public class LoginActivity extends BaseActivity {
                         if (err != null) {
                             status.setVisibility(View.VISIBLE);
                             status.setText(err + "\n" + getString(R.string.login_try_signup));
-                            Ui.toast(LoginActivity.this, err);
+                            showFail("مش قادر أدخّل", err);
                             return;
                         }
-                        refresh();
-                        doSync();
+                        // الدخول نجح — نروح للرئيسية على طول (مش نقعد على شاشة الدخول)
+                        Ui.toast(LoginActivity.this, "تم الدخول");
+                        Intent home = new Intent(LoginActivity.this, HomeActivity.class);
+                        home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(home);
+                        finish();
                     }
                 });
             }
         }).start();
+    }
+
+    /** رسالة فشل واضحة — نافذة مش سطر صغير ممكن ميتشافش */
+    private void showFail(String title, String msg) {
+        try {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(title)
+                    .setMessage(msg + "\n\nالرقم اللي اتبعت: " + Sync.identifier(email.getText().toString().trim()))
+                    .setPositiveButton("تمام", null)
+                    .show();
+        } catch (Exception e) { }
     }
 
     private void doSignUp() {
@@ -107,7 +122,7 @@ public class LoginActivity extends BaseActivity {
                         if (err != null) {
                             status.setVisibility(View.VISIBLE);
                             status.setText(err);
-                            Ui.toast(LoginActivity.this, err);
+                            showFail("مش قادر أعمل الحساب", err);
                             return;
                         }
                         // حساب جديد: نكمّل بيانات المعلم (تخصص/نوع/نظام عمل) زي ١٢٩٩

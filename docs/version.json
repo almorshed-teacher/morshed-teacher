@@ -1,6 +1,6 @@
 {
-  "versionCode": 46,
-  "versionName": "4.6",
-  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v46.apk",
-  "notes": "تحديث v46: تصليح قراءة رد السيرفر المفرد (true/false) — «لوحة التحكم» بقت تظهر فعلًا للأدمن جوه التطبيق، وكانت متخبية بسبب خطأ في قراءة رد am_i_admin."
+  "versionCode": 47,
+  "versionName": "4.7",
+  "apk": "https://almorshed-teacher.github.io/morshed-teacher/morshed-teacher-native-v47.apk",
+  "notes": "تحديث v47: بعد الدخول الناجح التطبيق بيفتح الرئيسية على طول (قبل كده كان بيفضل على شاشة الدخول فمفيش حاجة بتحصل)، وأي فشل بيظهر في نافذة واضحة فيها كود الخطأ ورد السيرفر، وتطبيع الرقم بقى بيشيل 00 كمان."
 }
